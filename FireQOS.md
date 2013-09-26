@@ -30,6 +30,8 @@ interface eth2 adsl-in input rate 10500kbit adsl remote pppoe-llcsnap
 
    class default max 90% # unmatched traffic goes here ('default' is a special name)
 
+   # I define torrents, bellow the default class, because I want them to slow down when
+   # the default class is willing to get bandwidth
    class torrents max 90%
        match port 51414 # my torrent client
 
