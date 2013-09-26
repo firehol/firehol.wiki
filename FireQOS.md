@@ -164,8 +164,29 @@ The following options can be given to both interfaces and classes.
  * for interfaces it defaults to the **rate** speed of the interface
  * for classes it defaults to the ceil of the their interfaces
 
+* **governor [name]** or **pfifo** or **pfifo_fast** or **bfifo** or **sfq**
+
+ the governor defines the method to distribute class bandwidth to its sockets. It is applied within the class and is useful in cases a class gets saturated. For information about these, check: http://www.tldp.org/HOWTO/Traffic-Control-HOWTO/classless-qdiscs.html
+
+ governor can be given at the interface level, to set the default for all its classes. It is useful only for classes though.
+
+* **linklayer [name]** or **ethernet** or **atm**
+
+* **adsl [local or remote] [encapsulation]** 
+
+ **adsl** is a special **linklayer** that automatically calculates ATM overheads for the link.
+ * **local** is used when the ADSL modem is directly attached to your computer (for example a PCI card, or a USB modem), while **remote** is used you have an ADSL router attached to an ethernet port of your computer. These is a special case, where one is using PPPoE passthrough, so there is an ethernet ADSL modem (not router) and PPP is running on the linux box. For this special case, I don't really know what is proper to use. My guess is that this should be considered **local**. Experiment a bit and if you find out, let me know to update this page. In practice, this parameter lets the kernel know that the packets it sees, have already an ethernet header to them.
+ * encapsulation can be (all the labels on the same line, are aliases to each other):
+
+  * IPoA-VC/Mux or ipoa-vcmux or ipoa-vc or ipoa-mux
+  * IPoA-LLC/SNAP or ipoa-llcsnap or ipoa-llc or ipoa-snap
+  * Bridged-VC/Mux or bridged-vcmux or bridged-vc or bridged-mux
+  * Bridged-LLC/SNAP or bridged-llcsnap or bridged-llc or bridged-snap
+  * PPPoA-VC/Mux or pppoa-vcmux or pppoa-vc or pppoa-mux
+  * PPPoA-LLC/SNAP or pppoa-llcsnap or pppoa-llc or pppoa-snap
+  * PPPoE-VC/Mux or pppoe-vcmux or pppoe-vc or pppoe-mux
+  * PPPoE-LLC/SNAP or pppoe-llcsnap or pppoe-llc or pppoe-snap
 
 
 ### optional match parameters
-
 
