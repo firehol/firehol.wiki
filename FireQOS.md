@@ -164,11 +164,11 @@ The following options can be given to both interfaces and classes.
  * for interfaces it defaults to the **rate** speed of the interface
  * for classes it defaults to the ceil of the their interfaces
 
-* **governor [name]** or **pfifo** or **pfifo_fast** or **bfifo** or **sfq**
+* **qdisc[name]** or **pfifo** or **pfifo_fast** or **bfifo** or **sfq**
 
- the governor defines the method to distribute class bandwidth to its sockets. It is applied within the class and is useful in cases a class gets saturated. For information about these, check: http://www.tldp.org/HOWTO/Traffic-Control-HOWTO/classless-qdiscs.html
+ the qdisc defines the method to distribute class bandwidth to its sockets. It is applied within the class itself and is useful in cases a class gets saturated. For information about these, check: http://www.tldp.org/HOWTO/Traffic-Control-HOWTO/classless-qdiscs.html
 
- governor can be given at the interface level, to set the default for all its classes. It is useful only for classes though.
+ qdisc can be given at the interface level, to set the default for all its classes. It is useful only for classes though.
 
 * **linklayer [name]** or **ethernet** or **atm**
 
