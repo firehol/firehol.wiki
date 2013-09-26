@@ -2,6 +2,19 @@ FireQOS is a method to configure traffic shaping on Linux.
 
 FireQOS is currently in the development tree of FireHOL, at https://github.com/ktsaou/firehol/tree/development
 
+---
+
+To download it, run:
+```sh
+cd /tmp/
+git clone https://github.com/ktsaou/firehol.git firehol.git
+cd firehol.git
+git checkout development
+```
+Now you should have fireqos.sh in the current directory.
+
+---
+
 It has the following features:
 
 - a very simple language to express traffic shaping
