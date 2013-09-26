@@ -143,6 +143,8 @@ interface eth0 lan-in input rate 1Gbit
 ```
  this creates an input policy on eth0, capable of delivering up to 1Gbit of traffic.
 
+ To achieve best results with shaping, you should not use 100% of the available bandwidth at the interface level. If you do this, at 100% utilization the neighbor routers will start queuing packets. This will destroy prioritization. I prefer to limit my bandwidth to 85% or 90% of the total bandwidth. This will force all neighbor router to have empty queues, so this host will be the only one that controls the traffic.
+
 * **class** [name] [optional class parameters]
 
  The sequence that classes appear in the configuration, defines their priority. The first class is the most important one, that will (unless otherwise limited) get all available bandwidth, if it needs to. The second one is less important than the first, the third is even less important than the second, etc.
@@ -201,6 +203,7 @@ The following options can be given to both interfaces and classes.
    PPPoE-LLC/SNAP or pppoe-llcsnap or pppoe-llc or pppoe-snap
 ```
  If your adsl router can give you the mtu, it would be nice to add an mtu parameter too. For detailed info, goto  http://ace-host.stuart.id.au/russell/files/tc/tc-atm/
+
 
 * **mtu [bytes]**
 
