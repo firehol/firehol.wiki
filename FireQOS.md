@@ -43,8 +43,10 @@ interface eth0 lan-in input rate 1Gbit
  The sequence that classes appear in the configuration, defines their priority. The first class is the most important one, that will (unless otherwise limited) get all available bandwidth, if it needs to. The second one is less important than the first, the third is even less important than the second, etc.
  The idea is very simple: just put the classes in the order of importance to you.
 
+ All classes in FireQOS share the interface bandwidth. However, every class has a committed rate (the minimum guaranteed speed it will get if it needs to) and a ceiling, or the maximum rate this class can reach, provided there is capacity available.
+
  * **name** is the name you want to give it and is used only for displaying status information about it
- * the following optional class parameters are inherited from interfaces: **ceil**, **burst**, **cburst**, **quantum**, **governor**. All other optional rule parameters are not inherited.
+ * the following optional class parameters are inherited from interface the class is in: **ceil**, **burst**, **cburst**, **quantum**, **governor**. This means, that if you define a burst at the interface level, then all classes within the interface will get this burst as the default (of course, this can be overwritten if you define the same parameter at the class too). All other optional rule parameters are not inherited from interfaces.
 
 * **match** [optional match parameters]
 
@@ -52,6 +54,12 @@ interface eth0 lan-in input rate 1Gbit
 The following options can be given to both interfaces and classes.
 
 * **rate <speed>** or **commit <speed>** or **min <speed>**
+
+ rate defines the committed speed for this class or interface.
+  * for interfaces this is required to be defined in the configuration file
+  * for classes, this defaults to 1/100th of the interface capacity. When a class gets a committed rate, it means that this bandwidth will be given to this class, when it needs it. If the class does not need this bandwidth, it will be available for any other class to use.
+
+
 
 ### optional match parameters
 
