@@ -192,10 +192,35 @@ The following options can be given to both interfaces and classes.
  If your adsl router can give you the mtu, it would be nice to add an mtu parameter too. For detailed info, goto  http://ace-host.stuart.id.au/russell/files/tc/tc-atm/
 
 * **mtu [bytes]**
+
  the MTU of the interface
 
 * **mpu [bytes]**
+
  the MPU of the interface
+
+* **tsize [size]**
+
+* **r2q [factor]**
+
+ FireQOS calculates the proper r2q, so that you can control speeds in steps of 1/100th of the interface speed (if that is possible). Anyway, most probably you will never have to set it yourself.
+
+* **burst [bytes]**
+* **cburst [bytes]**
+* **quantum [bytes]**
+
+### speeds
+FireQOS speeds can be expressed as:
+
+* **bps**, or just a number, bytes per second
+* **kbps**, **Kbps**, kilobytes per second
+* **mbps**, **Mbps**, megabytes per second
+* **gbps**, **Gbps**, gigabytes per second
+* **bit**, bits per second
+* **kbit**, **Kbit**, kilobit per second
+* **mbit**, **Mbit**, megabit per second
+* **gbit**, **Gbit**, gigabit per second
+* a percentage, only for classes (not interfaces), that defines that percentage of the interface rate.
 
 
 ### optional match parameters
