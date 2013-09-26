@@ -145,7 +145,7 @@ interface eth0 lan-in input rate 1Gbit
  All classes in FireQOS share the interface bandwidth. However, every class has a committed rate (the minimum guaranteed speed it will get if it needs to) and a ceiling, or the maximum rate this class can reach, provided there is capacity available.
 
  * **name** is the name you want to give it and is used only for displaying status information about it
- * the following optional class parameters are inherited from interface the class is in: **ceil**, **burst**, **cburst**, **quantum**, **governor**. This means, that if you define a burst at the interface level, then all classes within the interface will get this burst as the default (of course, this can be overwritten if you define the same parameter at the class too). All other optional rule parameters are not inherited from interfaces.
+ * the following optional class parameters are inherited from interface the class is in: **ceil**, **burst**, **cburst**, **quantum**, **qdisc**. This means, that if you define a burst at the interface level, then all classes within the interface will get this burst as the default (of course, this can be overwritten if you define the same parameter at the class too). All other optional rule parameters are not inherited from interfaces.
 
 * **match** [optional match parameters]
 
