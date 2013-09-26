@@ -41,12 +41,17 @@ interface eth0 lan-in input rate 1Gbit
 * **class** <name> [optional class parameters]
 
  The sequence that classes appear in the configuration, defines their priority. The first class is the most important one, that will (unless otherwise limited) get all available bandwidth, if it needs to. The second one is less important than the first, the third is even less important than the second, etc.
+ The idea is very simple: just put the classes in the order of importance to you.
 
  * **name** is the name you want to give it and is used only for displaying status information about it
+ * the following optional class parameters are inherited from interfaces: **ceil**, **burst**, **cburst**, **quantum**, **governor**. All other optional rule parameters are not inherited.
 
 * **match** [optional match parameters]
 
 ### optional class parameters
+The following options can be given to both interfaces and classes.
+
+* **rate <speed>** or **commit <speed>** or **min <speed>**
 
 ### optional match parameters
 
