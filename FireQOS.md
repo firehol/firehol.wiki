@@ -143,7 +143,7 @@ interface eth0 lan-in input rate 1Gbit
 ```
  this creates an input policy on eth0, capable of delivering up to 1Gbit of traffic.
 
- To achieve best results with shaping, you should not use 100% of the available bandwidth at the interface level. If you do this, at 100% utilization the neighbor routers will start queuing packets. This will destroy prioritization. I prefer to limit my bandwidth to 85% or 90% of the total bandwidth. This will force all neighbor router to have empty queues, so this host will be the only one that controls the traffic.
+ **IMPORTANT**: To achieve best results with shaping, you should not use 100% of the available bandwidth at the interface level. If you do this, at 100% utilization the neighbor routers will start queuing packets. This will destroy prioritization. I prefer to limit my bandwidth to 85% or 90% of the total bandwidth. This will force all neighbor routers to have empty queues, so this host will be the only one that controls the traffic. This way you will have total control of both your incoming and outgoing traffic.
 
 * **class** [name] [optional class parameters]
 
