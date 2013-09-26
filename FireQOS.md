@@ -145,6 +145,8 @@ interface eth0 lan-in input rate 1Gbit
 
  **IMPORTANT**: To achieve best results with incoming traffic shaping, you should not use 100% of the available bandwidth at the interface level. If you use all there is, at 100% utilization of the link, the neighbor routers will start queuing packets. This will destroy prioritization. I prefer to limit my bandwidth to 85% or 90% of the total bandwidth. This will force all neighbor routers to have empty queues, so FireQOS will be the only one that controls the traffic. This way you will have total control of your incoming traffic.
 
+ In my case for example, my ADSL router has 12Mbit incoming and 880Kbit outgoing. I prefer to use 10500Kbit incomming and 750Kbit outgoing. This gives me perfect VoIP quality even when the link is actually congested.
+
 * **class** [name] [optional class parameters]
 
  The sequence that classes appear in the configuration, defines their priority. The first class is the most important one, that will (unless otherwise limited) get all available bandwidth, if it needs to. The second one is less important than the first, the third is even less important than the second, etc.
