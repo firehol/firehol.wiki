@@ -26,18 +26,21 @@ Save your configuration in /etc/firehol/fireqos.conf
 
 It is shell script file (you can write loops or whatever Linux shell accepts is such files) with the following special commands:
 
-* **interface** device name direction [optional class parameters]
+* **interface** <device> <name> <direction> [optional class parameters]
  * **device** is the device to apply shaping to (e.g. eth0, ppp1, etc)
  * **name** is the name you want to give (anything, just a single word). This is only used for getting status information later
  * **direction** is either the word **input**, or **output**
- * the **rate** option in the following class parameters is required for interfaces
+ * the **rate** option in the class parameters is required for interfaces (see bellow for the definition of parameters)
 
  example:
 ```sh
 interface eth0 lan-in input rate 1Gbit
 ```
+ this creates an input policy on eth0, capable of delivering up to 1Gbit of traffic.
 
-* **class** name [optional class parameters]
+* **class** <name> [optional class parameters]
+ The sequence that classes appear in the configuration, defines their priority. The first class is the most important one, that will (unless otherwise limited) get all available bandwidth, if it needs to.
+ * **name** is the name you want to give it and is used only for displaying status information about it
 
 * **match** [optional match parameters]
 
