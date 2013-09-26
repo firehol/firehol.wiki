@@ -26,10 +26,10 @@ Save your configuration in /etc/firehol/fireqos.conf
 
 It is shell script file (you can write loops or whatever Linux shell accepts is such files) with the following special commands:
 
-* **interface** <device> <name> <direction> [optional class parameters]
+* **interface** [device] [name] [direction] [optional class parameters]
  * **device** is the device to apply shaping to (e.g. eth0, ppp1, etc)
  * **name** is the name you want to give (anything, just a single word). This is only used for getting status information later
- * **direction** is either the word **input**, or **output**
+ * **direction** is either the word **input**, or **output**. Input is used to shape traffic coming in an interface, while output is used to shape traffic going out via the interface
  * the **rate** option in the class parameters is required for interfaces (see bellow for the definition of parameters)
 
  example:
@@ -38,7 +38,7 @@ interface eth0 lan-in input rate 1Gbit
 ```
  this creates an input policy on eth0, capable of delivering up to 1Gbit of traffic.
 
-* **class** <name> [optional class parameters]
+* **class** [name] [optional class parameters]
 
  The sequence that classes appear in the configuration, defines their priority. The first class is the most important one, that will (unless otherwise limited) get all available bandwidth, if it needs to. The second one is less important than the first, the third is even less important than the second, etc.
  The idea is very simple: just put the classes in the order of importance to you.
@@ -53,7 +53,7 @@ interface eth0 lan-in input rate 1Gbit
 ### optional class parameters
 The following options can be given to both interfaces and classes.
 
-* **rate <speed>** or **commit <speed>** or **min <speed>**
+* **rate [speed]** or **commit [speed]** or **min [speed]**
 
  rate defines the committed speed for this class or interface.
   * for interfaces this is required to be defined in the configuration file
