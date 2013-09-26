@@ -153,7 +153,8 @@ interface eth0 lan-in input rate 1Gbit
 
  With match statements you assign traffic to its class. The match statements that appear after a class, forward all traffic matched to this class.
 
- You can add as many match statements as you like. All match parameters are attached to the interface. Visually you see them under a class, but in reality the are attached to the interface and they just classify the packets to their class. The match statements are executed in the order they appear, although their execution order can be changed by giving them a priority.
+ You can add as many match statements as you like. All match rules are attached to the interface. Visually you see them under a class, but in reality the are attached to the interface and they just classify the packets to their class. The match statements are executed in the order they appear, although their execution order can be changed by giving them a priority.
+
 
 ### optional class parameters
 The following options can be given to both interfaces and classes.
