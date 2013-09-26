@@ -6,6 +6,7 @@ It has the following features:
 - shapes traffic on the output of every interface you wish
 - shapes traffic on the input (!) of every interface you wish. Shaping incoming traffic is classfull, i.e. you have all the control available, similar to outgoing traffic
 - it has its own packet matching mechanism to classify packets, but you can also use iptables CLASSIFY targets
+- FireQOS is standalone. It is distributed with firehol, but you don't need firehol to use it
 
 ***
 
