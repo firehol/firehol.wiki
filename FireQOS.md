@@ -51,6 +51,32 @@ interface eth2 adsl-out output rate 750kbit adsl remote pppoe-llc
        match port 51414 # my torrent client
 ```
 
+Status information about it:
+```sh
+# ./fireqos.sh status adsl-in
+
+adsl-in: eth2 input => ifb0, type: adsl, overhead: 26
+Rate: 10500Kbit/s, min: 105Kbit/s, R2Q: 8 (min rate 105Kbit/s)
+Values in Kbit/s
+
+  CLASS    voip realtim clients torrent default
+PRIORIT       1       2       3       5       4
+ COMMIT     105    1050    1050     105     105
+    MAX   10500   10500   10500    9450    9450
+
+
+   adsl-in (eth2 input => ifb0) - values in Kbit/s
+  TOTAL    voip realtim clients torrent default
+     46       -       7       -      39       -
+     50       -       5       -      42       3
+     80       -       9       -      60      11
+     75       -       6       -      65       4
+    103      19       3       -      79       2
+     56       -       3       -      50       3
+     84       -       5       -      70       9
+
+```
+
 ***
 
 ## Using FireQOS
