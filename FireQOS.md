@@ -40,7 +40,8 @@ interface eth0 lan-in input rate 1Gbit
 
 * **class** <name> [optional class parameters]
 
- The sequence that classes appear in the configuration, defines their priority. The first class is the most important one, that will (unless otherwise limited) get all available bandwidth, if it needs to.
+ The sequence that classes appear in the configuration, defines their priority. The first class is the most important one, that will (unless otherwise limited) get all available bandwidth, if it needs to. The second one is less important than the first, the third is even less important than the second, etc.
+
  * **name** is the name you want to give it and is used only for displaying status information about it
 
 * **match** [optional match parameters]
