@@ -189,13 +189,12 @@ The following options can be given to both interfaces and classes.
    PPPoE-VC/Mux or pppoe-vcmux or pppoe-vc or pppoe-mux
    PPPoE-LLC/SNAP or pppoe-llcsnap or pppoe-llc or pppoe-snap
 ```
- if your adsl router can give you the mtu, it would be nice to add an mtu parameter too.
- For detailed info, goto  http://ace-host.stuart.id.au/russell/files/tc/tc-atm/
+ If your adsl router can give you the mtu, it would be nice to add an mtu parameter too. For detailed info, goto  http://ace-host.stuart.id.au/russell/files/tc/tc-atm/
 
- * **mtu [bytes]**
+* **mtu [bytes]**
  the MTU of the interface
 
- * **mpu [bytes]**
+* **mpu [bytes]**
  the MPU of the interface
 
 
