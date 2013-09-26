@@ -8,7 +8,7 @@ It has the following features:
 - it has its own packet matching mechanism to classify packets, but you can also use iptables CLASSIFY targets
 - FireQOS is standalone. It is distributed with firehol, but you don't need firehol to use it
 
-Example:
+Example /etc/firehol/fireqos.conf
 ```sh
 # incoming traffic from my ADSL router
 interface eth2 adsl-in input rate 10500kbit adsl remote pppoe-llcsnap
@@ -51,9 +51,36 @@ interface eth2 adsl-out output rate 750kbit adsl remote pppoe-llc
        match port 51414 # my torrent client
 ```
 
+Activation:
+```sh
+FireQOS v1.0 DEVELOPMENT
+(C) 2013 Costa Tsaousis, GPL
+
+
+: Setting up input on interface 'eth2' (real device 'ifb0'):
+:       processing class 1:11 'voip'
+:       processing class 1:12 'realtime'
+:       processing class 1:13 'clients'
+:       processing class 1:9999 'default'
+:       processing class 1:15 'torrents'
+
+: Setting up output on interface 'eth2' (real device 'eth2'):
+:       processing class 2:11 'voip'
+:       processing class 2:12 'realtime'
+:       processing class 2:13 'clients'
+:       processing class 2:9999 'default'
+:       processing class 2:15 'torrents'
+
+All Done!. Enjoy...
+bye...
+```
+
 Status information about it:
 ```sh
 # ./fireqos.sh status adsl-in
+FireQOS v1.0 DEVELOPMENT
+(C) 2013 Costa Tsaousis, GPL
+
 
 adsl-in: eth2 input => ifb0, type: adsl, overhead: 26
 Rate: 10500Kbit/s, min: 105Kbit/s, R2Q: 8 (min rate 105Kbit/s)
