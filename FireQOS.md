@@ -5,6 +5,7 @@ It has the following features:
 - a very simple language to express traffic shaping
 - shapes traffic on the output of every interface you wish
 - shapes traffic on the input (!) of every interface you wish. Shaping incoming traffic is classfull, i.e. you have all the control available, similar to outgoing traffic
+- any number of classes can be configured
 - it has its own packet matching mechanism to classify packets, but you can also use iptables CLASSIFY targets
 - FireQOS is standalone. It is distributed with firehol, but you don't need firehol to use it
 
@@ -156,6 +157,12 @@ The following options can be given to both interfaces and classes.
  rate defines the committed speed for this class or interface.
   * for interfaces this is required to be defined in the configuration file
   * for classes, this defaults to 1/100th of the interface capacity. When a class gets a committed rate, it means that this bandwidth will be given to this class, when it needs it. If the class does not need this bandwidth, it will be available for any other class to use.
+
+* **ceil [speed]** or **max [speed]**
+
+ ceil defines the maximum speed a class can use. Even there is available bandwidth, a class will not exceed its ceil speed.
+ * for interfaces it defaults to the **rate** speed of the interface
+ * for classes it defaults to the ceil of the their interfaces
 
 
 
