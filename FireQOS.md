@@ -22,7 +22,7 @@ It has the following features:
 - it has its own packet matching mechanism to classify packets, but you can also use iptables CLASSIFY targets
 - FireQOS is standalone. It is distributed with firehol, but you don't need firehol to use it
 
-Example /etc/firehol/fireqos.conf
+Example `/etc/firehol/fireqos.conf`
 ```sh
 # incoming traffic from my ADSL router
 interface eth2 adsl-in input rate 10500kbit adsl remote pppoe-llcsnap
@@ -126,7 +126,7 @@ PRIORIT       1       2       3       5       4
 ***
 
 ## Using FireQOS
-FireQOS reads its configuration from /etc/firehol/fireqos.conf
+FireQOS reads its configuration from `/etc/firehol/fireqos.conf`
 
 The following command line options are available:
 
@@ -142,10 +142,10 @@ Save your configuration in /etc/firehol/fireqos.conf
 
 It is shell script file (you can write loops or whatever Linux shell accepts is such files) with the following special commands:
 
-* **interface** [device] [name] [direction] [optional class parameters]
+* `interface device name direction [optional class parameters]`
  * **device** is the device to apply shaping to (e.g. eth0, ppp1, etc)
  * **name** is the name you want to give (anything, just a single word). This is only used for getting status information later
- * **direction** is either the word **input**, or **output**. Input is used to shape traffic coming in an interface, while output is used to shape traffic going out via the interface
+ * **direction** is either the word `input`, or `output`. `input` is used to shape traffic coming in an interface, while `output` is used to shape traffic going out via the interface
  * the **rate** option in the class parameters is required for interfaces (see bellow for the definition of parameters)
 
  example:
@@ -158,7 +158,7 @@ interface eth0 lan-in input rate 1Gbit
 
  In my case for example, my ADSL router has 12Mbit incoming and 880Kbit outgoing. I prefer to use 10500Kbit incomming and 750Kbit outgoing. This gives me perfect VoIP quality even when the link is actually congested.
 
-* **class** [name] [optional class parameters]
+* `class name [optional class parameters]`
 
  The sequence that classes appear in the configuration, defines their priority. The first class is the most important one, that will (unless otherwise limited) get all available bandwidth, if it needs to. The second one is less important than the first, the third is even less important than the second, etc.
  The idea is very simple: just put the classes in the order of importance to you.
@@ -166,9 +166,9 @@ interface eth0 lan-in input rate 1Gbit
  All classes in FireQOS share the interface bandwidth. However, every class has a committed rate (the minimum guaranteed speed it will get if it needs to) and a ceiling, or the maximum rate this class can reach, provided there is capacity available.
 
  * **name** is the name you want to give it and is used only for displaying status information about it
- * the following optional class parameters are inherited from interface the class is in: **ceil**, **burst**, **cburst**, **quantum**, **qdisc**. This means, that if you define a burst at the interface level, then all classes within the interface will get this burst as the default (of course, this can be overwritten if you define the same parameter at the class too). All other optional rule parameters are not inherited from interfaces.
+ * the following optional class parameters are inherited from interface the class is in: `ceil`, `burst`, `cburst`, `quantum`, `qdisc`. This means, that if you define a burst at the interface level, then all classes within the interface will get this burst as the default (of course, this can be overwritten if you define the same parameter at the class too). All other optional rule parameters are not inherited from interfaces.
 
-* **match** [optional match parameters]
+* `match [optional match parameters]`
 
  With match statements you assign traffic to its class. The match statements that appear after a class, forward all traffic matched to this class.
 
