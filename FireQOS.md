@@ -150,6 +150,8 @@ interface eth0 lan-in input rate 1Gbit
  * the following optional class parameters are inherited from interface the class is in: **ceil**, **burst**, **cburst**, **quantum**, **qdisc**. This means, that if you define a burst at the interface level, then all classes within the interface will get this burst as the default (of course, this can be overwritten if you define the same parameter at the class too). All other optional rule parameters are not inherited from interfaces.
 
 * **match** [optional match parameters]
+ With match statements you assign traffic to its class. The match statements that appear after a class, forward all traffic matched to this class.
+ You can add as many match statements as you like. All match parameters are attached to the interface. Visually you see them under a class, but in reality the are attached to the interface and they just classify the packets to their class. The match statements are executed in the order they appear, although their execution order can be changed by giving them a priority.
 
 ### optional class parameters
 The following options can be given to both interfaces and classes.
