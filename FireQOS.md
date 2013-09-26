@@ -32,6 +32,11 @@ It is shell script file (you can write loops or whatever Linux shell accepts is 
  * **direction** is either the word **input**, or **output**
  * the **rate** option in the following class parameters is required for interfaces
 
+ example:
+```sh
+interface eth0 lan-in input rate 1Gbit
+```
+
 * **class** name [optional class parameters]
 
 * **match** [optional match parameters]
