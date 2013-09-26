@@ -8,6 +8,49 @@ It has the following features:
 - it has its own packet matching mechanism to classify packets, but you can also use iptables CLASSIFY targets
 - FireQOS is standalone. It is distributed with firehol, but you don't need firehol to use it
 
+Example:
+```sh
+# incoming traffic from my ADSL router
+interface eth2 adsl-in input rate 10500kbit adsl remote pppoe-llcsnap
+   class voip commit 100kbit pfifo
+       match udp ports 5060,10000:10100 # asterisk sip and rtp
+       match udp ports 16393:16402 # apple facetime
+
+   class realtime commit 10%
+       match tcp port 22,1195:1198,1753 # ssh, openvpn, pptp
+       match udp port 53 # dns
+       match proto GRE
+       match icmp
+
+   class clients commit 10%
+       match tcp port 20,21,25,80,143,443,465,873,993 # mail, web, ftp, etc
+
+   class default max 90% # unmatched traffic goes here ('default' is a special name)
+
+   class torrents max 90%
+       match port 51414 # my torrent client
+
+# outgoing traffic to my ADSL router
+interface eth2 adsl-out output rate 750kbit adsl remote pppoe-llc
+   class voip commit 100kbit pfifo
+       match udp ports 5060,10000:10100 # asterisk sip and rtp
+       match udp ports 16393:16402 # apple facetime
+
+   class realtime commit 10%
+       match tcp port 22,1195:1198,1753 # ssh, openvpn, pptp
+       match udp port 53 # dns
+       match proto GRE
+       match icmp
+
+   class clients commit 10%
+       match tcp port 20,21,25,80,143,443,465,873,993 # mail, web, ftp, etc
+
+   class default max 90% # unmatched traffic goes here ('default' is a special name)
+
+   class torrents max 90%
+       match port 51414 # my torrent client
+```
+
 ***
 
 ## Using FireQOS
