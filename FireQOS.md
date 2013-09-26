@@ -226,3 +226,14 @@ FireQOS speeds can be expressed as:
 
 
 ### optional match parameters
+
+* **proto [name [name] ...]** or **protocol [name [name] ...]** or **tcp** or **udp** or **icmp**
+* **tos [id [id] ...]**
+* **mark [id [id] ...]**
+* **ports [id,id,...]**
+* **sports [id,id,...]**
+* **dports [id,id,...]**
+* **ip [net [net] ...]** or **net [net [net] ...]** or **host [net [net] ...]**
+* **src [net [net] ...]**
+* **dst [net [net] ...]**
+* **prio [id]**
