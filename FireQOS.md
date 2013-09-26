@@ -53,6 +53,7 @@ interface eth2 adsl-out output rate 750kbit adsl remote pppoe-llc
 
 Activation:
 ```sh
+# ./fireqos.sh start
 FireQOS v1.0 DEVELOPMENT
 (C) 2013 Costa Tsaousis, GPL
 
