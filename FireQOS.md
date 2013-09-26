@@ -172,6 +172,8 @@ The following options can be given to both interfaces and classes.
 
 * **linklayer [name]** or **ethernet** or **atm**
 
+ **linklayer** can only be given on interfaces. It is used by the kernel to calculate the overheads in the packets.
+
 * **adsl [local or remote] [encapsulation]** 
 
  **adsl** is a special **linklayer** that automatically calculates ATM overheads for the link.
@@ -187,6 +189,14 @@ The following options can be given to both interfaces and classes.
    PPPoE-VC/Mux or pppoe-vcmux or pppoe-vc or pppoe-mux
    PPPoE-LLC/SNAP or pppoe-llcsnap or pppoe-llc or pppoe-snap
 ```
+ if your adsl router can give you the mtu, it would be nice to add an mtu parameter too.
+ For detailed info, goto  http://ace-host.stuart.id.au/russell/files/tc/tc-atm/
+
+ * **mtu [bytes]**
+ the MTU of the interface
+
+ * **mpu [bytes]**
+ the MPU of the interface
+
 
 ### optional match parameters
-
