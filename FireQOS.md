@@ -39,6 +39,7 @@ interface eth0 lan-in input rate 1Gbit
  this creates an input policy on eth0, capable of delivering up to 1Gbit of traffic.
 
 * **class** <name> [optional class parameters]
+
  The sequence that classes appear in the configuration, defines their priority. The first class is the most important one, that will (unless otherwise limited) get all available bandwidth, if it needs to.
  * **name** is the name you want to give it and is used only for displaying status information about it
 
