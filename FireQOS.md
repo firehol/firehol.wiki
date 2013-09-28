@@ -263,6 +263,7 @@ FireQOS speeds can be expressed as:
 * **src [net [net] ...]**
 * **dst [net [net] ...]**
 * **prio [id]**
+
  All match statements are attached to the interface. They forward traffic to their class, but they are actually executed for all packets are leaving the interface (note: input matches are actually output matches on an IFB device).
 
  By default, the priority they are executed, is the priority they appear in the configuration file, i.e. the first match of the first class is executed first, then the rest matches of the first class in the sequence they appear, then the matches of the second class, etc.
