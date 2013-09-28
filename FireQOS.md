@@ -263,3 +263,34 @@ FireQOS speeds can be expressed as:
 * **src [net [net] ...]**
 * **dst [net [net] ...]**
 * **prio [id]**
+ All match statements are attached to the interface. They forward traffic to their class, but they are actually executed for all packets are leaving the interface (note: input matches are actually output matches on an IFB device).
+
+ By default, the priority they are executed, is the priority they appear in the configuration file, i.e. the first match of the first class is executed first, then the rest matches of the first class in the sequence they appear, then the matches of the second class, etc.
+
+ It is sometimes required, to control the order of matches. For example, when you want host 1.2.3.4 to be assigned the first class, except port tcp/1234 which should be assigned the second class. Lets see it:
+```sh
+interface eth0 lan rate 1Gbit
+    class high
+        match host 1.2.3.4
+
+    class low
+        match host 1.2.3.4 port 1234
+```
+
+ In this case, the first match is assigned prio 10 and the second prio 20. The second match will never match anything, since all traffic for host 1.2.3.4 is already matched by the first one.
+
+ `prio` allows you to change the order in which the matches are executed. FireQOS gives priority 10 to first match of every interface, 20 to second match, 30 to third match, etc. So the default is 10 x the sequence number. You can set `prio` to overwrite this number.
+
+ To force executing the second match before the first, just add a lower prio to it. For example:
+```sh
+interface eth0 lan rate 1Gbit
+    class high
+        match host 1.2.3.4
+
+    class low
+        match host 1.2.3.4 port 1234 prio 1
+```
+
+ Now the second match is executed before the first.
+
+ 
