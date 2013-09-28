@@ -270,7 +270,7 @@ FireQOS speeds can be expressed as:
 
  It is sometimes required, to control the order of matches. For example, when you want host 1.2.3.4 to be assigned the first class, except port tcp/1234 which should be assigned the second class. Lets see it:
 ```sh
-interface eth0 lan rate 1Gbit
+interface eth0 lan output rate 1Gbit
     class high
         match host 1.2.3.4
 
@@ -284,7 +284,7 @@ interface eth0 lan rate 1Gbit
 
  To force executing the second match before the first, just add a lower prio to it. For example:
 ```sh
-interface eth0 lan rate 1Gbit
+interface eth0 lan output rate 1Gbit
     class high
         match host 1.2.3.4
 
