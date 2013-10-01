@@ -49,7 +49,7 @@ interface eth2 adsl-in input rate 10500kbit adsl remote pppoe-llc
        match port 51414 # my torrent client
 
 # outgoing traffic to my ADSL router
-interface eth2 adsl-out output rate 750kbit adsl remote pppoe-llc
+interface eth2 adsl-out output rate 800kbit adsl remote pppoe-llc
    class voip commit 100kbit pfifo
        match udp ports 5060,10000:10100 # asterisk sip and rtp
        match udp ports 16393:16402 # apple facetime
@@ -158,7 +158,7 @@ interface eth0 lan-in input rate 1Gbit
 
  **IMPORTANT**: To achieve best results with incoming traffic shaping, you should not use 100% of the available bandwidth at the interface level. If you use all there is, at 100% utilization of the link, the neighbor routers will start queuing packets. This will destroy prioritization. I prefer to limit my bandwidth to 85% or 90% of the total bandwidth. This will force all neighbor routers to have empty queues, so FireQOS will be the only one that controls the traffic. This way you will have total control of your incoming traffic.
 
- In my case for example, my ADSL router has 12Mbit incoming and 880Kbit outgoing. I prefer to use 10500Kbit incomming and 750Kbit outgoing. This gives me perfect VoIP quality even when the link is actually congested.
+ In my case for example, my ADSL router has 12Mbit incoming and 880Kbit outgoing. I prefer to use 10500Kbit incomming and 800Kbit outgoing. This gives me perfect VoIP quality even when the link is actually congested.
 
 * `class name [optional class parameters]`
 
