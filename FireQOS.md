@@ -27,7 +27,7 @@ It has the following features:
 Example `/etc/firehol/fireqos.conf`
 ```sh
 # incoming traffic from my ADSL router
-interface eth2 adsl-in input rate 10500kbit adsl remote pppoe-llcsnap
+interface eth2 adsl-in input rate 10500kbit adsl remote pppoe-llc
    class voip commit 100kbit pfifo
        match udp ports 5060,10000:10100 # asterisk sip and rtp
        match udp ports 16393:16402 # apple facetime
