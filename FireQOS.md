@@ -15,13 +15,14 @@ Now you should have fireqos.sh in the current directory.
 
 It has the following features:
 
-- a very simple language to express traffic shaping
-- shapes traffic on the output of every interface you wish
-- shapes traffic on the input (!) of every interface you wish. Shaping incoming traffic is classfull, i.e. you have all the control available, similar to outgoing traffic
-- any number of classes can be configured
-- it has its own packet matching mechanism to classify packets, but you can also use iptables CLASSIFY targets
+- a very simple language to express traffic shaping.
+- shapes traffic on the output of every interface you wish.
+- shapes traffic on the input (!) of every interface you wish. Shaping incoming traffic is classfull, i.e. you have all the control available, similar to outgoing traffic.
+- it supports overheads calculation. This means it can perfectly shape incoming and outgoing from a linux box behind an ADSL router, or on a linux box with an ADSL modem attached.
+- any number of interfaces, any number of classes and any number of classification rules can be configured.
+- it has its own packet matching mechanism to classify packets, but you can also use iptables CLASSIFY targets, or MARKs.
 - [HTB](http://luxik.cdi.cz/~devik/qos/htb/manual/userg.htm) is used for all classes
-- FireQOS is standalone. It is distributed with firehol, but you don't need firehol to use it
+- FireQOS is standalone. It is distributed with firehol, but you don't need firehol to use it. Just one file is needed (fireqos.sh) and you are done.
 
 Example `/etc/firehol/fireqos.conf`
 ```sh
