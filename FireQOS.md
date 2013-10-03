@@ -177,11 +177,11 @@ interface eth0 lan rate 1Gbit
     class voip commit 1Mbit
         match udp ports 5060,10000:10100
 
-    class group servers commit 50%
+    class group servers commit 50%  # the keyword 'group' defines a parent class
         match tcp                   # <<< bring traffic to the child classes
         
         class mail commit 50%       # <<< 50% of its parent (class 'servers')
-             match port 25          # <<< can only match traffic of its parent
+             match port 25          # <<< matches traffic of its parent class parent (class 'servers')
 
         class web commit 50%
              match port 80
@@ -272,6 +272,8 @@ The following options can be given to both interfaces and classes.
 
 * **tsize [size]**
 
+* **overhead [bytes]**
+
 * **r2q [factor]**
 
  FireQOS calculates the proper r2q, so that you can control speeds in steps of 1/100th of the interface speed (if that is possible). Anyway, most probably you will never have to set it yourself.
@@ -295,6 +297,30 @@ FireQOS speeds can be expressed as:
 
 
 ### optional match parameters
+
+* **at [root|name]**
+
+ By default a `match` is attached to its parent class parent. For example, if its parent is a class directly under the interface, then the `match` is attached to the interface and is compared against all traffic of the interface. For nested classes, a `match` of a leaf, is attached to the parent class and is compared against all traffic of this parent class.
+
+ With the `at` parameter, a `match` can be attached any class. The `name` parameter should be a class name. The `root` parameter, attaches the `match` to the interface.
+
+* **class name**
+
+ Defines the name of the class that will get the packets matched by this `match`.
+
+ By default it is the name of the class the `match` statement appears under.
+
+* **syn** or **syns**
+
+ Match TCP SYN packets. Note that the `tcp` parameter must be specified.
+
+ If the same match statement includes more protocols than TCP, then this match will work for the TCP packets (it will be silently ignored for all other protocols).
+
+ Example: `match tcp syn` or `match proto tcp,udp syn` (in this example, `syn` is ignored when generating the UDP filter).
+
+* **ack** or **acks**
+
+ Same as **syn**, but it matches TCP ACK packets.
 
 * **proto [name [name] ...]** or **protocol [name [name] ...]** or **tcp** or **udp** or **icmp**
 * **tos [id [id] ...]**
