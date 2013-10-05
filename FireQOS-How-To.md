@@ -5,7 +5,7 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
 
 2. Put all your classes in the order of importance to you. Don't be afraid that the high priority classes will monopolize all available traffic. Do not add rate or ceiling at the moment. We will fix that later. 
 
-Example:
+ Example:
 ```sh
 interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
     class voip
