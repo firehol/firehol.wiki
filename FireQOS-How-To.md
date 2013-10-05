@@ -1,3 +1,5 @@
+
+## FireQOS Tutorial
 1. If you are using a DSL technology, set the right overhead. This will allow the Linux kernel to know how to calculate the exact bandwidth the traffic is using on your link. Without proper overheads calculation, there is no way to get it right. Example:
 ```sh
 interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
@@ -35,9 +37,12 @@ If you overbook the available traffic, FireQOS will print a warning. If you do n
 
  Personaly, I prefer to give all spare bandwidth to the highest priority class. This policy gives the filling that the link is always idle. When you perform an important task, you will get all the spare bandwidth.
 
-4. If you use torrents, consider this: torrents cannot be matched. The torrent clients exchange traffic at random ports and they use encryption, making it impossible to match them at a firewall. What can you do then? The only available tool you have, is to prioritize other traffic that can be matched, and leave the torrents go to the default class.
 
- FireQOS does have a `default` class. It is automatically added to every interface, but you can also add it yourself if you like. In reality, the above config is this:
+## FireQOS and torrents
+
+If you use torrents, consider this: torrents cannot be matched. The torrent clients exchange traffic at random ports and they use encryption, making it impossible to match them at a firewall. What can you do then? The only available tool you have, is to prioritize other traffic that can be matched, and leave the torrents go to the default class.
+
+FireQOS does have a `default` class. It is automatically added to every interface, but you can also add it yourself if you like. In reality, the above config is this:
 ```sh
 interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
     class voip commit 100kbit # 100kbit is 3 concurrent calls with g.729
@@ -48,13 +53,13 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
     class default
 ```
 
- Normally, if you properly matched the traffic on all classes, torrents will end up in this `default` class. Thid is good. Torrents will get traffic, only when all the others have something to spare.
+Normally, if you properly matched the traffic on all classes, torrents will end up in this `default` class. Thid is good. Torrents will get traffic, only when all the others have something to spare.
 
- Especially for torrents, I would like to have their download, preferred over the upload. I don't want my downloads to compete with uploads. This "competition" happens because even when you download something, your client needs to sent confirmations that it got the traffic. This is called ACK.
+Especially for torrents, I would like to have their download, preferred over the upload. I don't want my downloads to compete with uploads. This "competition" happens because even when you download something, your client needs to sent confirmations that it got the traffic. This is called ACK.
 
- At the same time, the default class may end up having also traffic that we failed to match. I want this traffic to be somewhat preferred compared to the huge transfers torrents are doing.
+At the same time, the default class may end up having also traffic that we failed to match. I want this traffic to be somewhat preferred compared to the huge transfers torrents are doing.
 
- To accomplish this, I prioritize SYN and ACK packets, like this:
+To accomplish this, I prioritize SYN and ACK packets, like this:
 ```sh
 interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
     class voip commit 100kbit # 100kbit is 3 concurrent calls with g.729
@@ -68,9 +73,9 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
     class default
 ```
 
- These matches do not match all the SYN and ACK. They only match the SYN and ACK packets that would normally end up in class `default`. The SYN and ACK packets of my clients, are already matched in class `clients`.
+These matches do not match all the SYN and ACK. They only match the SYN and ACK packets that would normally end up in class `default`. The SYN and ACK packets of my clients, are already matched in class `clients`.
 
- If you control the torrent clients and your clients have a configuration for setting a fixed port for them, I suggest to take the opportunity and use a predefined port for each one. For example, I have mine set to use port 51414. Usually, this setting does not mean the torrent client will always use this port. Most of the time though, it will. If you do set a port for it, you can add a class `torrent` bellow the `default`. This will make torrents use even a lower priority class than the default, meaning that even if a site is listening on an unusual port, or you opened an online game that is using unusual ports, torrents will be restrained while this other application is moving data. Example:
+If you control the torrent clients and your clients have a configuration for setting a fixed port for them, I suggest to take the opportunity and use a predefined port for each one. For example, I have mine set to use port 51414. Usually, this setting does not mean the torrent client will always use this port. Most of the time though, it will. If you do set a port for it, you can add a class `torrent` bellow the `default`. This will make torrents use even a lower priority class than the default, meaning that even if a site is listening on an unusual port, or you opened an online game that is using unusual ports, torrents will be restrained while this other application is moving data. Example:
 ```sh
 interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
     class voip commit 100kbit # 100kbit is 3 concurrent calls with g.729
