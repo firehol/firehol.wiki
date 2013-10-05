@@ -19,12 +19,33 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
 3. Commit some traffic to each class. To decide how much traffic to commit to each one, think like this: **Lets assume that all classes need to use all the available bandwidth**. Every single class wants all the bandwidth there is. Under this extreme case, how you would like to distribute the available bandwidth among them? Use percentages if possible.
 ```sh
 interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
-    class voip commit 100kbit # 100kbit is 3 concurrent calls
-    class realtime commit 20%
-    class vpn commit 20%
+    class voip commit 100kbit # 100kbit is 3 concurrent calls with g.729
+    class realtime commit 10%
+    class vpn commit 30%
     class servers commit 20%
     class clients commit 30%
 ```
+If you overbook the available traffic, FireQOS will print a warning. If you do not overbook the interface traffic, the committed rate of each class, is really committed. Each class will always get the specified rate, no matter what.
 
+ Lets now consider what will happen if the link has bandwidth available. Lets say that all classes are using bandwidth at exactly their committed rate. Scenarios:
 
+ a. Class `clients` wants more bandwith, lets say because of a download. It will get all the bandwidth not used by any other class.
+ b. While class `clients` is using all the bandwidth, your VPN link, starts a file transfer too. Immediatelly, all the spare bandwidth that was been given to class `clients`, is now given to class `vpn`. This means that spare bandwidth is given to higher priority class that needs it. All of it.
+
+ FireQOS allows you to setup another mode, where the spare bandwidth a spread among classes, proportionaly (each class that needs more bandwidth than its committed rate, will get a percentage of the spare bandwidth, analogous to the committed rate they have). To do it, just add the same `prio` to the classes you need to spread bandwidth.
+
+ Personaly, I prefer to give all spare bandwidth to the highest priority class.
+
+4. If you use torrents, consider this: torrents cannot be matched. The torrent clients exchange traffic at random ports and they use encryption, making it impossible to match them at a firewall. What can you do then? The only available tool you have, is to prioritize other traffic that can be matched, and leave the torrents go to the default class.
+
+ FireQOS does have a `default` class. It is automatically added to every interface, but you can also add it yourself if you like. In reality, the above config is this:
+
+```sh
+interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
+    class voip commit 100kbit # 100kbit is 3 concurrent calls with g.729
+    class realtime commit 10%
+    class vpn commit 30%
+    class servers commit 20%
+    class clients commit 30%
+```
 
