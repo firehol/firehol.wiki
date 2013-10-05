@@ -69,3 +69,19 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
 ```
 
  These matches do not match all the SYN and ACK. They only match the SYN and ACK packets that would normally end up in class `default`. The SYN and ACK packets of my clients, are already matched in class `clients`.
+
+ If you control the torrent clients and your clients have a configuration for setting a fixed port for them, I suggest to take the opportunity and use a predefined port for each one. For example, I have mine set to use port 51414. Usually, this setting does not mean the torrent client will always use this port. Most of the time though, it will. If you do set a port for it, you can add a class `torrent` bellow the `default`. This will make torrents use even a lower priority class than the default, meaning that even if a site is listening on an unusual port, or you opened an online game that is using unusual ports, torrents will be restrained while this other application is moving data. Example:
+```sh
+interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
+    class voip commit 100kbit # 100kbit is 3 concurrent calls with g.729
+    class realtime commit 10%
+    class vpn commit 30%
+    class servers commit 20%
+    class clients commit 30%
+    class synacks
+        match tcp syn
+        match tcp ack
+    class default
+    class torrents
+        match port 51414
+```
