@@ -1,4 +1,4 @@
-## FireQOS Tutorial
+### FireQOS Tutorial
 1. If you are using a DSL technology, set the right overhead. This will allow the Linux kernel to know how to calculate the exact bandwidth the traffic is using on your link. Without proper overheads calculation, there is no way to get it right. Example:
 ```sh
 interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
@@ -37,7 +37,7 @@ If you overbook the available traffic, FireQOS will print a warning. If you do n
  Personaly, I prefer to give all spare bandwidth to the highest priority class. This policy gives the filling that the link is always idle. When you perform an important task, you will get all the spare bandwidth.
 
 
-## FireQOS and torrents
+### FireQOS and torrents
 
 If you use torrents, consider this: torrents cannot be matched. The torrent clients exchange traffic at random ports and they use encryption, making it impossible to match them at a firewall. What can you do then? The only available tool you have, is to prioritize other traffic that can be matched, and leave the torrents go to the default class.
 
