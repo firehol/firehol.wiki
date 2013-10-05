@@ -1,6 +1,6 @@
 Welcome to the firehol wiki!
 
-FireQOS wiki page [here](https://github.com/ktsaou/firehol/wiki/FireQOS).
+FireQOS its wiki page [here](https://github.com/ktsaou/firehol/wiki/FireQOS) and its tutorial [here](https://github.com/ktsaou/firehol/wiki/FireQOS-How-To).
 
 FireHOL documentation at http://firehol.sf.net/.
 
