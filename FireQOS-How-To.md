@@ -15,7 +15,7 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
     class servers
     class clients
 ```
- I use something like the above
+ I use something like the above, but you can define whatever you imagine and use. Keep in mind that for all classes you define, you must know how you can match their traffic, how you can identify their packets among all others. We will see this later.
 
 3. Commit some traffic to each class. To decide how much traffic to commit to each one, think like this: **Lets assume that all classes need to use all the available bandwidth**. Every single class wants all the bandwidth there is. Under this extreme case, how you would like to distribute the available bandwidth among them? Use percentages if possible.
 ```sh
@@ -35,6 +35,12 @@ If you overbook the available traffic, FireQOS will print a warning. If you do n
  FireQOS allows you to setup another mode, where the spare bandwidth a spread among classes, proportionaly (each class that needs more bandwidth than its committed rate, will get a percentage of the spare bandwidth, analogous to the committed rate they have). To do it, just add the same `prio` to the classes you need to spread bandwidth.
 
  Personaly, I prefer to give all spare bandwidth to the highest priority class. This policy gives the filling that the link is always idle. When you perform an important task, you will get all the spare bandwidth.
+
+### Classifying packets
+
+If you just run FireQOS with a config like above, you will end up having all traffic going through the `default` class. The `default` class is not shown in config above, but it is there. FireQOS adds it automatically if you don't add yourself.
+
+So, how can we assign traffic to classes? The process is called classification. In simple terms, you just define simple rules that will classify the traffic passing through to classes.
 
 
 ### FireQOS and torrents
