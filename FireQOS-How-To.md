@@ -28,7 +28,6 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
 If you overbook the available traffic, FireQOS will print a warning. If you do not overbook the interface traffic, the committed rate of each class, is really committed. Each class will always get the specified rate, no matter what.
 
  Lets now consider what will happen if the link has bandwidth available. Lets say that all classes are using bandwidth at exactly their committed rate. Scenarios:
-
   - Class `clients` wants more bandwith, lets say because of a download. It will get all the bandwidth not used by any other class.
 
   - While class `clients` is using all the bandwidth, your VPN link, starts a file transfer too. Immediatelly, all the spare bandwidth that was been given to class `clients`, is now given to class `vpn`. This means that **all spare bandwidth is given to the highest priority class that needs it**. All of it.
