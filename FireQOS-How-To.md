@@ -87,5 +87,6 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
         match tcp ack
     class default
     class torrents
-        match port 51414 # <<< my torrent client
+        match port 51414 prio 1 # <<< my torrent client
 ```
+I added `prio 1` to the torrents match, so that the torrents will be searched first when a packet is leaving the interface.
