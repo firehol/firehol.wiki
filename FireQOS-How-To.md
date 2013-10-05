@@ -42,7 +42,9 @@ FireQOS can setup classfull traffic shapping in both directions, both INPUT and 
 
 We all know that classfull QoS can only be applied to the output of an interface. How does FireQOS apply classfull traffic shaping on the INPUT of an interface?
 
-FireQOS utilizes Linux kernel magic. Modern Linux kernel have a special device called [IFB](http://www.linuxfoundation.org/collaborate/workgroups/networking/ifb). 
+FireQOS utilizes Linux kernel magic. Modern Linux kernel have a special device called [IFB](http://www.linuxfoundation.org/collaborate/workgroups/networking/ifb). These devices are completely transparent and they only be used to get incoming traffic from a real interface and provide you with the ability to shape traffic on their virtual output. It sound complicated. It is not. IFB devices do not interfere with routing and they does not require any change other the above. FireQOS handles everything about IFB devices for you.
+
+
 
 ### Classifying packets
 
