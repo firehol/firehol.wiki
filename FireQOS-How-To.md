@@ -40,14 +40,7 @@ If you overbook the available traffic, FireQOS will print a warning. If you do n
 
 If you just run FireQOS with a config like above, you will end up having all traffic going through the `default` class. The `default` class is not shown in config above, but it is there. FireQOS adds it automatically if you don't add yourself.
 
-So, how can we assign traffic to classes? The process is called classification. In simple terms, you just define simple rules that will classify the traffic passing through to classes.
-
-
-### FireQOS and torrents
-
-If you use torrents, consider this: torrents cannot be matched. The torrent clients exchange traffic at random ports and they use encryption, making it impossible to match them at a firewall. What can you do then? The only available tool you have, is to prioritize other traffic that can be matched, and leave the torrents go to the default class.
-
-FireQOS does have a `default` class. It is automatically added to every interface, but you can also add it yourself if you like. In reality, the above config is this:
+You can also add the `default` class yourself if you like. In reality, the above config is this:
 ```sh
 interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
     class voip commit 100kbit
@@ -58,7 +51,31 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
     class default                      # <<< the default class
 ```
 
-Normally, if you properly matched the traffic on all classes, torrents will end up in this `default` class. Thid is good. Torrents will get traffic, only when all the others have something to spare.
+So, how can we assign traffic to classes? The process is called classification. In simple terms, you just define simple rules that will classify the traffic passing through to classes.
+
+Lets get for example voip class. For VoIP I use SIP. SIP is using udp/5060 and RTP. I have configured RTP of my asterisk box to use ports 10000 to 10100 (RTP is using udp). I also use Apple's FaceTime. I googled around and found it uses ports 16393 to 16402. To express these, I'll have to write:
+
+```sh
+interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
+    class voip commit 100kbit
+        match udp ports 5060,10000:10100     # <<< match my VoIP traffic.
+        match udp ports 16393:16402          # <<< apple facetime
+
+    class realtime commit 10%
+    class vpn commit 30%
+    class servers commit 20%
+    class clients commit 30%
+    class default
+```
+Of course, I could write everything in one line, like this: `match udp ports 5060,10000:10100,16393:16402`.
+
+
+
+### FireQOS and torrents
+
+If you use torrents, consider this: torrents cannot be matched. The torrent clients exchange traffic at random ports and they use encryption, making it impossible to match them at a firewall. What can you do then? The only available tool you have, is to prioritize other traffic that can be matched, and leave the torrents go to the default class.
+
+Normally, if you properly classified the traffic on all classes, torrents will end up in this `default` class. Thid is good. Torrents will get traffic, only when all the others have something to spare.
 
 Especially for torrents, I would like to have their download, preferred over the upload. I don't want my downloads to compete with uploads. This "competition" happens because even when you download something, your client needs to sent confirmations that it got the traffic. This is called ACK.
 
