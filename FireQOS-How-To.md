@@ -10,17 +10,21 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
 interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
     class voip
     class realtime
+    class vpn
     class servers
     class clients
 ```
+ I use something like the above
 
-
-
- - Do not assign a max/ceil value to classes. Leave them use all the available bandwidth.
- - Put all classes in the order of importance to you. Don't be afraid that the high priority classes will monopolize all available traffic. We will fix that later. Example:
+3. Commit some traffic to each class. To decide how much traffic to commit to each one, think like this: **Lets assume that all classes need to use all the available bandwidth**. Every single class wants all the bandwidth there is. Under this extreme case, how you would like to distribute the available bandwidth among them? Use percentages if possible.
 ```sh
 interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
+    class voip commit 100kbit # 100kbit is 3 concurrent calls
+    class realtime commit 20%
+    class vpn commit 20%
+    class servers commit 20%
+    class clients commit 30%
 ```
- - Commit some traffic to each class. To decide which traffic commit to each, think like this: Lets say that all classes need to use all the available bandwidth. Every single class wants all the bandwidth there is. How the traffic should be distributed among them? Use percentages if possible.
- - 
+
+
 
