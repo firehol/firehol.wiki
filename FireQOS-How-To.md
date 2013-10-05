@@ -1,4 +1,3 @@
-
 ## FireQOS Tutorial
 1. If you are using a DSL technology, set the right overhead. This will allow the Linux kernel to know how to calculate the exact bandwidth the traffic is using on your link. Without proper overheads calculation, there is no way to get it right. Example:
 ```sh
@@ -73,7 +72,7 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
     class default
 ```
 
-These matches do not match all the SYN and ACK. They only match the SYN and ACK packets that would normally end up in class `default`. The SYN and ACK packets of my clients, are already matched in class `clients`.
+These matches do not match all the SYN and ACK. They only match the SYN and ACK packets that would normally end up in class `default`.
 
 If you control the torrent clients and your clients have a configuration for setting a fixed port for them, I suggest to take the opportunity and use a predefined port for each one. For example, I have mine set to use port 51414. Usually, this setting does not mean the torrent client will always use this port. Most of the time though, it will. If you do set a port for it, you can add a class `torrent` bellow the `default`. This will make torrents use even a lower priority class than the default, meaning that even if a site is listening on an unusual port, or you opened an online game that is using unusual ports, torrents will be restrained while this other application is moving data. Example:
 ```sh
