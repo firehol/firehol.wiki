@@ -20,11 +20,11 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
 3. Commit some traffic to each class. To decide how much traffic to commit to each one, think like this: **Lets assume that all classes need to use all the available bandwidth**. Every single class wants all the bandwidth there is. Under this extreme case, how you would like to distribute the available bandwidth among them? Use percentages if possible.
 ```sh
 interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
-    class voip commit 100kbit # 100kbit is 3 concurrent calls with g.729
-    class realtime commit 10%
-    class vpn commit 30%
-    class servers commit 20%
-    class clients commit 30%
+    class voip commit 100kbit     # <<< 100kbit is 3 concurrent calls with g.729
+    class realtime commit 10%     # <<< 10% of the interface rate
+    class vpn commit 30%          # <<< 30% of the interface rate
+    class servers commit 20%      # <<< 20% of the interface rate
+    class clients commit 30%      # <<< 30% of the interface rate
 ```
 If you overbook the available traffic, FireQOS will print a warning. If you do not overbook the interface traffic, the committed rate of each class, is really committed. Each class will always get the specified rate, no matter what.
 
@@ -50,12 +50,12 @@ If you use torrents, consider this: torrents cannot be matched. The torrent clie
 FireQOS does have a `default` class. It is automatically added to every interface, but you can also add it yourself if you like. In reality, the above config is this:
 ```sh
 interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
-    class voip commit 100kbit # 100kbit is 3 concurrent calls with g.729
+    class voip commit 100kbit
     class realtime commit 10%
     class vpn commit 30%
     class servers commit 20%
     class clients commit 30%
-    class default
+    class default                      # <<< the default class
 ```
 
 Normally, if you properly matched the traffic on all classes, torrents will end up in this `default` class. Thid is good. Torrents will get traffic, only when all the others have something to spare.
@@ -67,14 +67,14 @@ At the same time, the default class may end up having also traffic that we faile
 To accomplish this, I prioritize SYN and ACK packets, like this:
 ```sh
 interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
-    class voip commit 100kbit # 100kbit is 3 concurrent calls with g.729
+    class voip commit 100kbit
     class realtime commit 10%
     class vpn commit 30%
     class servers commit 20%
     class clients commit 30%
-    class synacks
-        match tcp syn
-        match tcp ack
+    class synacks                  # <<< the new synacks class
+        match tcp syn              # <<< match SYN packets
+        match tcp ack              # <<< match ACK packets
     class default
 ```
 
@@ -83,7 +83,7 @@ These matches do not match all the SYN and ACK. They only match the SYN and ACK 
 If you control the torrent clients and your clients have a configuration for setting a fixed port for them, I suggest to take the opportunity and use a predefined port for each one. For example, I have mine set to use port 51414. Usually, this setting does not mean the torrent client will always use this port. Most of the time though, it will. If you do set a port for it, you can add a class `torrents` bellow the `default`. This will make torrents use even a lower priority class than the default, meaning that even if a site is listening on an unusual port, or you opened an online game that is using unusual ports, and their traffic ended up in class `default`, torrents will be restrained while these other applications are moving data through the `default class`. Example:
 ```sh
 interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
-    class voip commit 100kbit # 100kbit is 3 concurrent calls with g.729
+    class voip commit 100kbit
     class realtime commit 10%
     class vpn commit 30%
     class servers commit 20%
@@ -92,7 +92,7 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
         match tcp syn
         match tcp ack
     class default
-    class torrents
-        match port 51414 prio 1 # <<< my torrent client
+    class torrents                   # <<< the new torrents class, bellow the default
+        match port 51414 prio 1      # <<< classification of my torrent client traffic
 ```
 I added `prio 1` to the torrents match, so that the torrents will be searched first when a packet is leaving the interface.
