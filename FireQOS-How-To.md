@@ -35,12 +35,11 @@ If you overbook the available traffic, FireQOS will print a warning. If you do n
 
  FireQOS allows you to setup another mode, where the spare bandwidth a spread among classes, proportionaly (each class that needs more bandwidth than its committed rate, will get a percentage of the spare bandwidth, analogous to the committed rate they have). To do it, just add the same `prio` to the classes you need to spread bandwidth.
 
- Personaly, I prefer to give all spare bandwidth to the highest priority class.
+ Personaly, I prefer to give all spare bandwidth to the highest priority class. This policy gives the filling that the link is always idle. When you perform an important task, you will get all the spare bandwidth.
 
 4. If you use torrents, consider this: torrents cannot be matched. The torrent clients exchange traffic at random ports and they use encryption, making it impossible to match them at a firewall. What can you do then? The only available tool you have, is to prioritize other traffic that can be matched, and leave the torrents go to the default class.
 
  FireQOS does have a `default` class. It is automatically added to every interface, but you can also add it yourself if you like. In reality, the above config is this:
-
 ```sh
 interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
     class voip commit 100kbit # 100kbit is 3 concurrent calls with g.729
@@ -48,5 +47,27 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
     class vpn commit 30%
     class servers commit 20%
     class clients commit 30%
+    class default
 ```
 
+ Normally, if you properly matched the traffic on all classes, torrents will end up in this `default` class. Thid is good. Torrents will get traffic, only when all the others have something to spare.
+
+ Especially for torrents, I would like to have their download, preferred over the upload. I don't want my downloads to compete with uploads. This "competition" happens because even when you download something, your client needs to sent confirmations that it got the traffic. This is called ACK.
+
+ At the same time, the default class may end up having also traffic that we failed to match. I want this traffic to be somewhat preferred compared to the huge transfers torrents are doing.
+
+ To accomplish this, I prioritize SYN and ACK packets, like this:
+```sh
+interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
+    class voip commit 100kbit # 100kbit is 3 concurrent calls with g.729
+    class realtime commit 10%
+    class vpn commit 30%
+    class servers commit 20%
+    class clients commit 30%
+    class synacks
+        match tcp syn
+        match tcp ack
+    class default
+```
+
+ These matches do not match all the SYN and ACK. They only match the SYN and ACK packets that would normally end up in class `default`. The SYN and ACK packets of my clients, are already matched in class `clients`.
