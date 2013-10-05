@@ -77,7 +77,7 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
     class default
 ```
 Of course, I could write everything in one line, like this: `match udp ports 5060,10000:10100,16393:16402`.
-Note that I didn't say if these ports are source or destination ports. FireQOS will match any of the two. In my real configuration I use `dports` on the INPUT interface and `sports` on the OUTPUT interface, which is a bit more optimal compared to just matching source or destination ports.
+Note that I didn't say if these ports are source or destination ports. FireQOS will match any of the two. In my real configuration I use `dports` on the INPUT interface and `sports` on the OUTPUT interface, which is a bit more optimal compared to searching both source and destination ports for a match.
 
 
 ### FireQOS and torrents
