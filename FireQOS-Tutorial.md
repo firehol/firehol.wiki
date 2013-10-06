@@ -284,3 +284,6 @@ interface ppp0 adsl-out output rate 800kbit adsl local pppoe-llc
         match sport 51414 prio 1              # <<< torrent replies
 
 ```
+In this example, input and output interfaces are symmetric. I have exactly the same configuration to both (I just changed `dport` to `sport` and vice versa.
+
+You can however design your classes in a totaly different way for incoming and ougoing traffic. It is up to you to decide what suits best your needs.
