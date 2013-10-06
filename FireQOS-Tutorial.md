@@ -128,7 +128,7 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
     class clients commit 10%
     class default
 ```
-Again, I used `dports` to match destination ports of incoming traffic. For outgoing traffic, I would use `sports` to match my machine source ports.
+Again, I used `dports` to match destination ports of incoming traffic. For outgoing traffic, I would use `sports` to match the source ports on packets my computer is sending.
 
 
 ### FireQOS and torrents
