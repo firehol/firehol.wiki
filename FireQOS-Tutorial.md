@@ -30,7 +30,7 @@ If you overbook the available traffic, FireQOS will print a warning. If you do n
 
  Lets now consider what will happen if the link has bandwidth available. Lets say that all classes are using half their committed rate. So the link is about 50% utilized.
   - Case 1: Class `clients` wants more bandwith, lets say because of a download. It will get all the bandwidth not used by any other class (spare bandwidth).
-  - Case 2: While class `clients` is using all the spare bandwidth, your VPN starts a file transfer too. Immediatelly, class `clients` will be shaped to its committed rate, and now all the spare bandwidth that the other class are not utilizing, and which was given to class `clients`, will now be given to class `vpn`.
+  - Case 2: While class `clients` is using all the spare bandwidth, your VPN starts a file transfer too. Immediatelly, class `clients` is shaped to its committed rate, and all the spare bandwidth (the bandwidth that the other classes are not utilizing) which was given to class `clients`, is now given to class `vpn`.
 
  In other words: **all spare bandwidth is given to the highest priority class that needs it**. At the same time, if a class needs capacity within its committed rate, this is not spare bandwidth and will be allocated to the class it is committed to.
 
