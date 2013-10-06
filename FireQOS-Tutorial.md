@@ -169,7 +169,7 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
         match tcp sports 0:1023               # <<< common internet servers
     class default
 ```
-I used `sports` to match the source port of packets comming in. In the output interface I would use `dports 0:1023` for matching the destination of packets going out.
+I used `sports` to match the source port of packets comming in from servers in the internet. At the output interface I would use `dports 0:1023` for matching the destination of packets going out.
 
 
 ### FireQOS and torrents
@@ -211,6 +211,76 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
         match tcp ack
     class default
     class torrents                   # <<< the new torrents class, bellow the default
-        match port 51414 prio 1      # <<< classification of my torrent client traffic
+        match dport 51414 prio 1     # <<< classification of my torrent client traffic
 ```
 I added `prio 1` to the torrents match, so that the torrents will be searched first when a packet is leaving the interface.
+
+### The final configuration
+
+```sh
+interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
+    class voip commit 100kbit
+        match udp port 5060                   # <<< SIP traffic requests and replies
+        match udp dports 10000:10100          # <<< RTP traffic
+        match udp ports 16393:16402           # <<< apple facetime
+
+    class realtime commit 30%
+        match udp port 53                     # <<< DNS requests and replies
+        match tcp port 22                     # <<< SSH requests and replies
+        match tcp sports 5222,5228            # <<< SMPP (gtalk) replies
+        match icmp                            # <<< pings
+
+    class vpn commit 30%
+        match udp dports 1195:1198            # <<< OpenVPN requests
+        match tcp dport 1723                  # <<< PPtP requests
+        match proto GRE                       # <<< GRE
+
+    class servers commit 20%
+        match tcp dports 80,443               # <<< requests to my WEB server
+
+    class clients commit 10%
+        match tcp sports 0:1023               # <<< replies from common internet servers
+
+    class synacks
+        match tcp syn
+        match tcp ack
+
+    class default
+
+    class torrents
+        match dport 51414 prio 1              # <<< torrent requests
+
+
+interface ppp0 adsl-out output rate 800kbit adsl local pppoe-llc
+    class voip commit 100kbit
+        match udp port 5060                   # <<< SIP traffic requests and replies
+        match udp sports 10000:10100          # <<< RTP traffic
+        match udp ports 16393:16402           # <<< apple facetime
+
+    class realtime commit 30%
+        match udp port 53                     # <<< DNS requests and replies
+        match tcp port 22                     # <<< SSH requests and replies
+        match tcp dports 5222,5228            # <<< SMPP (gtalk) requests
+        match icmp                            # <<< pings
+
+    class vpn commit 30%
+        match udp sports 1195:1198            # <<< OpenVPN server replies
+        match tcp sport 1723                  # <<< PPtP server replies
+        match proto GRE                       # <<< GRE
+
+    class servers commit 20%
+        match tcp sports 80,443               # <<< WEB server replies
+
+    class clients commit 10%
+        match tcp dports 0:1023               # <<< requests to common internet servers
+
+    class synacks
+        match tcp syn
+        match tcp ack
+
+    class default
+
+    class torrents
+        match sport 51414 prio 1              # <<< torrent replies
+
+```
