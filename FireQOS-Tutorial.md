@@ -21,10 +21,10 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
 ```sh
 interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
     class voip commit 100kbit     # <<< 100kbit is 3 concurrent calls with g.729
-    class realtime commit 10%     # <<< 10% of the interface rate
+    class realtime commit 30%     # <<< 30% of the interface rate
     class vpn commit 30%          # <<< 30% of the interface rate
     class servers commit 20%      # <<< 20% of the interface rate
-    class clients commit 30%      # <<< 30% of the interface rate
+    class clients commit 10%      # <<< 10% of the interface rate
 ```
 If you overbook the available traffic, FireQOS will print a warning. If you do not overbook the interface traffic, the committed rate of each class, is really committed. Each class will always get the specified rate, no matter what.
 
@@ -62,16 +62,16 @@ You can also add the `default` class yourself if you like. In reality, the above
 ```sh
 interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
     class voip commit 100kbit
-    class realtime commit 10%
+    class realtime commit 30%
     class vpn commit 30%
     class servers commit 20%
-    class clients commit 30%
+    class clients commit 10%
     class default                      # <<< the default class
 ```
 
 So, how can we assign traffic to classes? The process is called classification. In other words, you just define simple rules that will classify the traffic passing through to classes.
 
-#### voip
+#### voip class
 
 Lets get for example voip class. For VoIP I use SIP. SIP is using udp/5060 and RTP. I have configured RTP of my asterisk box to use ports 10000 to 10100 (RTP is using udp). I also use Apple's FaceTime. I googled around and found it uses ports 16393 to 16402. To express these, I'll have to write:
 
@@ -81,13 +81,33 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
         match udp port 5060                   # <<< SIP traffic
         match udp dports 10000:10100          # <<< RTP traffic
         match udp ports 16393:16402           # <<< apple facetime
-    class realtime commit 10%
+    class realtime commit 30%
     class vpn commit 30%
     class servers commit 20%
-    class clients commit 30%
+    class clients commit 10%
     class default
 ```
 Note that for SIP and facetime I didn't specified which kind of ports (source or destination) while for RTP I used `dports` (destination ports). Since this is the `input` interface, `dports` match the ports my machine is listening on. These specific RTP ports are configured by me on my asterisk. They are not generic. To match ports on my machine, I use `dports` on `input` interfaces and `sports` on `output` interfaces. `port` or `ports` match either or source or destination ports.
+
+#### realtime class
+
+I use this class for traffic that needs to be as interactive as possible, like DNS, SSH, instant messaging and ping.
+
+```sh
+interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
+    class voip commit 100kbit
+    class realtime commit 30%
+        match udp port 53                     # <<< DNS
+        match tcp port 22                     # <<< SSH
+        match tcp sports 5222,5228            # <<< SMPP (gtalk)
+        match icmp                            # <<< pings
+    class vpn commit 30%
+    class servers commit 20%
+    class clients commit 10%
+    class default
+```
+
+#### vpn class
 
 
 
@@ -105,10 +125,10 @@ To accomplish this, I prioritize SYN and ACK packets, like this:
 ```sh
 interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
     class voip commit 100kbit
-    class realtime commit 10%
+    class realtime commit 30%
     class vpn commit 30%
     class servers commit 20%
-    class clients commit 30%
+    class clients commit 10%
     class synacks                  # <<< the new synacks class
         match tcp syn              # <<< match SYN packets
         match tcp ack              # <<< match ACK packets
@@ -121,10 +141,10 @@ If you control the torrent clients and your clients have a configuration for set
 ```sh
 interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
     class voip commit 100kbit
-    class realtime commit 10%
+    class realtime commit 30%
     class vpn commit 30%
     class servers commit 20%
-    class clients commit 30%
+    class clients commit 10%
     class synacks
         match tcp syn
         match tcp ack
