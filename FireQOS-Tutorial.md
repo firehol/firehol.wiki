@@ -54,6 +54,8 @@ If you are too aggreesive in torrents and you care about VoIP quality a lot, you
 
 ### Classifying packets
 
+#### default class
+
 If you just run FireQOS with a config like above, you will end up having all traffic going through the `default` class. The `default` class is not shown in config above, but it is there. FireQOS adds it automatically if you don't add yourself.
 
 You can also add the `default` class yourself if you like. In reality, the above config is this:
@@ -68,6 +70,8 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
 ```
 
 So, how can we assign traffic to classes? The process is called classification. In other words, you just define simple rules that will classify the traffic passing through to classes.
+
+#### voip
 
 Lets get for example voip class. For VoIP I use SIP. SIP is using udp/5060 and RTP. I have configured RTP of my asterisk box to use ports 10000 to 10100 (RTP is using udp). I also use Apple's FaceTime. I googled around and found it uses ports 16393 to 16402. To express these, I'll have to write:
 
