@@ -28,13 +28,15 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
 ```
 If you overbook the available traffic, FireQOS will print a warning. If you do not overbook the interface traffic, the committed rate of each class, is really committed. Each class will always get the specified rate, no matter what.
 
- Lets now consider what will happen if the link has bandwidth available. Lets say that all classes are using bandwidth at exactly their committed rate. Scenarios:
-  - Class `clients` wants more bandwith, lets say because of a download. It will get all the bandwidth not used by any other class.
-  - While class `clients` is using all the bandwidth, your VPN link, starts a file transfer too. Immediatelly, all the spare bandwidth that was given to class `clients`, is now given to class `vpn`. This means that **all spare bandwidth is given to the highest priority class that needs it**. All of it.
+ Lets now consider what will happen if the link has bandwidth available. Lets say that all classes are using half their committed rate. So the link is about 50% utilized.
+  - Case 1: Class `clients` wants more bandwith, lets say because of a download. It will get all the bandwidth not used by any other class (spare bandwidth).
+  - Case 2: While class `clients` is using all the spare bandwidth, your VPN starts a file transfer too. Immediatelly, class `clients` will be shaped to its committed rate, and now all the spare bandwidth that the other class are not utilizing, and which was given to class `clients`, will now be given to class `vpn`.
 
- FireQOS allows you to setup another mode, where the spare bandwidth a spread among classes, proportionaly (each class that needs more bandwidth than its committed rate, will get a percentage of the spare bandwidth, analogous to the committed rate they have). To do it, just add the same `prio` to the classes you need to spread bandwidth.
+ In other words: **all spare bandwidth is given to the highest priority class that needs it**. At the same time, if a class needs capacity within its committed rate, this is not spare bandwidth and will be allocated to the class it is committed to.
 
- Personaly, I prefer to give all spare bandwidth to the highest priority class. This policy gives the filling that the link is always idle. When you perform an important task, you will get all the spare bandwidth.
+ FireQOS allows you to setup another mode, where the spare bandwidth a spread among classes, proportionaly (each class that needs more bandwidth than its committed rate, will get a percentage of the spare bandwidth, analogous to the committed rate they have). To do it, just add the same `prio` to the classes you need to spread bandwidth. You can even group classes together. For example, to spread bandwidth between voip and realtime, just give `prio 1` to both. Then to group classes vpn and servers give them both `prio 2`.
+
+ Personaly, I prefer to give all spare bandwidth to the highest priority class. This policy gives the filling that the link is always idle; when you perform an important task, you will get all the spare bandwidth there is.
 
 ### Shaping Input
 
@@ -72,16 +74,17 @@ Lets get for example voip class. For VoIP I use SIP. SIP is using udp/5060 and R
 ```sh
 interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
     class voip commit 100kbit
-        match udp ports 5060,10000:10100     # <<< match my VoIP traffic.
-        match udp ports 16393:16402          # <<< apple facetime
+        match udp port 5060                   # <<< SIP traffic
+        match udp dports 10000:10100          # <<< RTP traffic
+        match udp ports 16393:16402           # <<< apple facetime
     class realtime commit 10%
     class vpn commit 30%
     class servers commit 20%
     class clients commit 30%
     class default
 ```
-Of course, I could write everything in one line, like this: `match udp ports 5060,10000:10100,16393:16402`.
-Note that I didn't say if these ports are source or destination ports. FireQOS will match any of the two. In my real configuration I use `dports` on the INPUT interface and `sports` on the OUTPUT interface, which is a bit more optimal compared to searching both source and destination ports for a match.
+Note that for SIP and facetime I didn't specified which kind of ports (source or destination) while for RTP I used `dports` (destination ports). Since this is the `input` interface, `dports` match the ports my machine is listening on. These specific RTP ports are configured by me on my asterisk. They are not generic. To match ports on my machine, I use `dports` on `input` interfaces and `sports` on `output` interfaces. `port` or `ports` match either or source or destination ports.
+
 
 
 ### FireQOS and torrents
