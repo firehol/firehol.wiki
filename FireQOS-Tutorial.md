@@ -89,6 +89,8 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
 ```
 Note that for SIP and facetime I didn't specified which kind of ports (source or destination) while for RTP I used `dports` (destination ports). Since this is the `input` interface, `dports` match the ports my machine is listening on. These specific RTP ports are configured by me on my asterisk. They are not generic. To match ports on my machine, I use `dports` on `input` interfaces and `sports` on `output` interfaces. `port` or `ports` match either or source or destination ports.
 
+Most of the time, the voip class will be empty (I don't call all the time), so its bandwidth will be available for any other class that needs.
+
 #### realtime class
 
 I use this class for traffic that needs to be as interactive as possible, like DNS, SSH, instant messaging and ping.
@@ -106,9 +108,27 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
     class clients commit 10%
     class default
 ```
+Note that I used `sports` for SMPP. I wanted to match the source ports of incoming traffic. On the output interface I would use `dports` (i.e. the destination ports of outgoing traffic).
+
+realtime traffic will use short bursts and like the voip class, most of the time it will be empty.
 
 #### vpn class
 
+For VPN, I use OpenVPN and PPtP. OpenVPN uses only specific ports that are defined in its configuration. PPtP handshakes via port 1723 and then it exchanges traffic over the GRE protocol.
+
+```sh
+interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
+    class voip commit 100kbit
+    class realtime commit 30%
+    class vpn commit 30%
+        match udp dports 1195:1198            # <<< OpenVPN
+        match tcp dport 1723                  # <<< PPtP
+        match proto GRE                       # <<< GRE
+    class servers commit 20%
+    class clients commit 10%
+    class default
+```
+Again, I used `dports` to match destination ports of incoming traffic. For outgoing traffic, I would use `sports` to match my machine source ports.
 
 
 ### FireQOS and torrents
