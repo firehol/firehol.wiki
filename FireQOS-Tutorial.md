@@ -153,6 +153,23 @@ This class is also in the category of the bursty classes. Most of the time the c
 
 If I had a mail server, most probably I would prefer to have POP3 and IMAP defined in this server class, but for SMTP I would have created a dedicated smtp class, bellow the clients class. SMTP is able to work perfectly with limited capacity, so why to have it above something so interactive as the web clients?
 
+#### clients class 
+
+If you are not using torrents, the clients class can be ommitted.
+If you do use torrents though, the clients class is the one that will prioritize normal clients traffic over torrents.
+
+To achieve that, you need to match in clients class, all traffic you know it is more important than torrents. This includes web, mail, ftp, etc. Normally all these services use ports in the range 0 - 1023.
+```sh
+interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
+    class voip commit 100kbit
+    class realtime commit 30%
+    class vpn commit 30%
+    class servers commit 20%
+    class clients commit 10%
+        match tcp sports 0:1023               # <<< common internet servers
+    class default
+```
+I used `sports` to match the source port of packets comming in. In the output interface I would use `dports 0:1023` for matching the destination of packets going out.
 
 
 ### FireQOS and torrents
