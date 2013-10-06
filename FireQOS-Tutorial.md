@@ -34,7 +34,7 @@ If you overbook the available traffic, FireQOS will print a warning. If you do n
 
  In other words: **all spare bandwidth is given to the highest priority class that needs it**. At the same time, if a class needs capacity within its committed rate, this is not spare bandwidth and will be allocated to the class it is committed to.
 
- FireQOS allows you to setup another mode, where the spare bandwidth a spread among classes, proportionaly (each class that needs more bandwidth than its committed rate, will get a percentage of the spare bandwidth, analogous to the committed rate they have). To do it, just add the same `prio` to the classes you need to spread bandwidth. You can even group classes together. For example, to spread bandwidth between voip and realtime, just give `prio 1` to both. Then to group classes vpn and servers give them both `prio 2`.
+ FireQOS allows you to setup another mode, where the spare bandwidth is spread among classes, proportionaly (each class that needs more bandwidth than its committed rate, will get a percentage of the spare bandwidth, analogous to the committed rate they have). To do it, just add the same `prio` to the classes you need to spread bandwidth. You can even group classes together. For example, to spread bandwidth between voip and realtime, just give `prio 1` to both. Then to group classes vpn and servers give them both `prio 2`.
 
  Personaly, I prefer to give all spare bandwidth to the highest priority class. This policy gives the filling that the link is always idle; when you perform an important task, you will get all the spare bandwidth there is.
 
