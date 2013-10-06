@@ -46,7 +46,9 @@ FireQOS utilizes Linux kernel magic. Modern Linux kernels have a special device 
 
 When shaping incoming traffic, FireQOS will shape the incoming packets much like it does for outgoing traffic. However there is a little difference. New incoming sockets will briefly fill the queues of the previous router in you path. This cannot be avoided. Once a few of these packets arrive at FireQOS, the classes will be recalculated and shaped accordingly. During this process the previous router in your path will be de-queued. If you are in the middle of a voip call, you may hear a little glitch when this happens, because the parent router may drop a few voip packets when its queues are full.
 
-To minimize the time needed to dequeue the previous router, you should not use all the incoming bandwidth. If you give 90% of the bandwidth as the `rate` at the interface definition, there will be enough bandwidth for FireQOS to learn quickly there is new traffic comming in and shape the traffic faster to the desired rate for the parent router to be dequeued. VoIP will still glitches, but they will be a lot less annoying. If you are too aggreesive in torrents and you care about VoIP quality a lot, you should lower the incoming rate of the interface even more. To 80% for example. Experiment a bit, until you get the desired balance of speed, quality and adaptability to traffic changes.
+To minimize the time needed to dequeue the previous router, you should not use all the incoming bandwidth. If you give 90% of the bandwidth as the `rate` at the interface definition, there will be enough bandwidth for FireQOS to learn quickly there is new traffic comming in and shape the traffic faster to the desired rate for the parent router to be dequeued. VoIP will still have glitches, but they will be a lot less annoying.
+
+If you are too aggreesive in torrents and you care about VoIP quality a lot, you should lower the incoming rate of the interface even more. To 80% for example. Experiment a bit, until you get the desired balance of speed, quality and adaptability to traffic changes.
 
 ### Classifying packets
 
