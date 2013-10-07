@@ -108,9 +108,9 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
     class clients commit 10%
     class default
 ```
-Note that I used `sports` for SMPP. I wanted to match the source ports of incoming traffic. On the output interface I would use `dports` (i.e. the destination ports of outgoing traffic).
+Note that I used `sports` for SMPP. I wanted to match the source ports of incoming traffic. On the output interface I will use `dports` (i.e. the destination ports of outgoing traffic).
 
-For SSH, I used `port`, without specifying source or destination. This is because I also run an SSH server, which I would like to be matched. So this rule matches both ssh traffic when I am the client, but also ssh traffic when I am the server.
+For SSH, I used `port`, without specifying source or destination. This is because I also run an SSH server, which I would like to be matched. So this rule matches both ssh traffic when I am the client and also ssh traffic when I am the server.
 
 realtime traffic will use short bursts and like the voip class, most of the time it will be empty.
 
@@ -123,14 +123,14 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
     class voip commit 100kbit
     class realtime commit 30%
     class vpn commit 30%
-        match udp dports 1195:1198            # <<< OpenVPN
+        match udp dports 1195:1198            # <<< my OpenVPN tunnels
         match tcp dport 1723                  # <<< PPtP
         match proto GRE                       # <<< GRE
     class servers commit 20%
     class clients commit 10%
     class default
 ```
-Again, I used `dports` to match destination ports of incoming traffic. For outgoing traffic, I would use `sports` to match the source ports on packets my computer is sending.
+Again, I used `dports` to match destination ports of incoming traffic. For outgoing traffic, I will use `sports` to match the source ports on packets my computer is sending.
 
 Like all the classes so far, this class will mostly be empty. It will only have some traffic when I sync my email for my work or when I work remotely. This is why I need this to be higher priority than the ones bellow it.
 
@@ -147,7 +147,7 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
     class clients commit 10%
     class default
 ```
-I used `dports` to match the destination ports of incoming traffic. On the outgoing interface, I would match `sports` (the source ports of the traffic my machine is sending).
+I used `dports` to match the destination ports of incoming traffic. On the outgoing interface, I will use `sports` (the source ports of the traffic my machine is sending).
 
 This class is also in the category of the bursty classes. Most of the time the class will be emtpy (my web server is not that known).
 
@@ -158,7 +158,7 @@ If I had a mail server, most probably I would prefer to have POP3 and IMAP defin
 If you are not using torrents, the clients class can be ommitted.
 If you do use torrents though, the clients class is the one that will prioritize normal clients traffic over torrents.
 
-To achieve that, you need to match in clients class, all traffic you know it is more important than torrents. This includes web, mail, ftp, etc. Normally all these services use ports in the range 0 - 1023.
+To achieve that, you need to match in clients class, all traffic you know it is more important than torrents. This includes web, mail, ftp, etc. Normally all these services use tcp ports in the range 0 - 1023.
 ```sh
 interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
     class voip commit 100kbit
@@ -169,7 +169,7 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
         match tcp sports 0:1023               # <<< common internet servers
     class default
 ```
-I used `sports` to match the source port of packets comming in from servers in the internet. At the output interface I would use `dports 0:1023` for matching the destination of packets going out.
+I used `sports` to match the source port of packets comming in from servers in the internet. At the output interface I will use `dports 0:1023` to match the destination of packets going out.
 
 
 ### FireQOS and torrents
@@ -213,7 +213,7 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
     class torrents                   # <<< the new torrents class, bellow the default
         match dport 51414 prio 1     # <<< classification of my torrent client traffic
 ```
-I added `prio 1` to the torrents match, so that the torrents will be searched first when a packet is leaving the interface.
+I added `prio 1` to the torrents match, so that the torrents will be searched first when a packet is leaving the interface. Also, I didn't specify a protocol. This is because torrents use both TCP and UDP.
 
 ### The final configuration
 
@@ -248,7 +248,7 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
     class default
 
     class torrents
-        match dport 51414 prio 1              # <<< torrent requests
+        match dport 51414 prio 1              # <<< my torrent client
 
 
 interface ppp0 adsl-out output rate 800kbit adsl local pppoe-llc
@@ -281,7 +281,7 @@ interface ppp0 adsl-out output rate 800kbit adsl local pppoe-llc
     class default
 
     class torrents
-        match sport 51414 prio 1              # <<< torrent replies
+        match sport 51414 prio 1              # <<< my torrent client
 
 ```
 In this example, input and output interfaces are symmetric. I have exactly the same configuration to both (I just changed `dport` to `sport` and vice versa).
