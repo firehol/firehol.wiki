@@ -357,7 +357,7 @@ FireQOS speeds can be expressed as:
 
  **IMPORTANT**
 
- If the class these matches appear are ipv4, then only ipv4 IPs can be used. To overwrite use `match6 ... src/dst IPV6_IP`.
+ If the class these matches appear in are ipv4, then only ipv4 IPs can be used. To overwrite use `match6 ... src/dst IPV6_IP`.
 
  Similarly, the class is ipv6, then only ipv6 IPs can be used. To overwrite use `match4 ... src/dst IPV6_IP`.
 
@@ -374,7 +374,7 @@ interface46 eth0 lan rate 1Gbit # <<< ipv4 and ipv6 enabled interface
    class6 realtime # <<< ipv6 only class
       match src 2002:dead:beef::1 # <<< ipv6 only rule, since the class is ipv6-only
 ```
- To convert an ipv4 interface to ipv6, just replace `interface` with `interface6`. All the rules in that interface, will automatically inherit and new protocol.
+ To convert an ipv4 interface to ipv6, just replace `interface` with `interface6`. All the rules in that interface, will automatically inherit and new protocol. Of course,if you use IP addresses for matching packets, make sure they are IPv6 IPs too.
 
 * **prio [id]**
 
