@@ -365,6 +365,7 @@ FireQOS speeds can be expressed as:
 ```sh
 interface46 eth0 lan rate 1Gbit # <<< ipv4 and ipv6 enabled interface
    class voip # <<< ipv4 and ipv6 class, since the interface is ipv4 and ipv6
+      match udp port 53 # <<< ipv4 and ipv6 rule, since the class in ipv4 and ipv6
       match4 src 1.2.3.4 # <<< ipv4 only rule
       match6 src 2002:baad:beef::1 # <<< ipv6 only rule
 
