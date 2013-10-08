@@ -339,9 +339,11 @@ FireQOS speeds can be expressed as:
 
  Match to TOS field of ipv4 or the priority field of ipv6.
 
+ `id` can be `min-delay`, `minimize-delay`, `minimum-delay`, `low-delay`, `maximize-throughput`, `maximum-throughput`, `max-throughput`, `maximize-reliability`, `maximum-reliability`, `max-reliability`, `min-cost`, `minimize-cost`, `minimum-cost`, `low-cost`, `normal-service` or just `normal`.
+
 * **mark [id [id] ...]**
 
- Match an iptables MARK.
+ Match an iptables MARK. Matching iptables MARKs does not work on input interfaces. You can use them only on output. The IFB devices that are used for shaping inbound traffic do not have any iptables hooks to allow matching MARKs. If you try it, FireQOS will attempt to do it, but currently you will get an error from the tc command executed.
 
 * **ports [id,id,...]**
 * **sports [id,id,...]**
