@@ -361,7 +361,7 @@ FireQOS speeds can be expressed as:
 
  Similarly, the class is ipv6, then only ipv6 IPs can be used. To overwrite use `match4 ... src/dst IPV6_IP`.
 
- You can mix ipv4 and ip6 in any way you like. FireQOS supports inheritance, to figure out every time which is the default. Example:
+ You can mix ipv4 and ipv6 in any way you like. FireQOS supports inheritance, to figure out every time which is the default. Example:
 ```sh
 interface46 eth0 lan rate 1Gbit # <<< ipv4 and ipv6 enabled interface
    class voip # <<< ipv4 and ipv6 class, since the interface is ipv4 and ipv6
@@ -372,7 +372,7 @@ interface46 eth0 lan rate 1Gbit # <<< ipv4 and ipv6 enabled interface
    class4 realtime # <<< ipv4 only class
       match src 5.6.7.8 # <<< ipv4 only rule, since the class is ipv4-only
 
-   class6 realtime # <<< ipv6 only class
+   class6 servers # <<< ipv6 only class
       match src 2002:dead:beef::1 # <<< ipv6 only rule, since the class is ipv6-only
 ```
 
