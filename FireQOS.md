@@ -341,7 +341,7 @@ FireQOS speeds can be expressed as:
 
  `id` can be:
  - `min-delay`, `minimize-delay`, `minimum-delay`, `low-delay`, or `interactive`
- - `maximize-throughput`, `maximum-throughput`, `max-throughput`, or `high-throughput`
+ - `maximize-throughput`, `maximum-throughput`, `max-throughput`, `high-throughput`, or `bulk`
  - `maximize-reliability`, `maximum-reliability`, `max-reliability`, or `reliable`
  - `min-cost`, `minimize-cost`, `minimum-cost`, `low-cost`, or `cheap`
  - `normal-service` or `normal`.
