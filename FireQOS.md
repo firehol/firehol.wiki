@@ -243,7 +243,7 @@ The following options can be given to both interfaces and classes.
  * for interfaces it defaults to the **rate** speed of the interface
  * for classes it defaults to the ceil of the their interfaces
 
-* **qdisc[name]** or **pfifo** or **pfifo_fast** or **bfifo** or **sfq**
+* **qdisc[name]** or **pfifo** or **bfifo** or **sfq**
 
  the qdisc defines the method to distribute class bandwidth to its sockets. It is applied within the class itself and is useful in cases a class gets saturated. For information about these, check: http://www.tldp.org/HOWTO/Traffic-Control-HOWTO/classless-qdiscs.html
 
