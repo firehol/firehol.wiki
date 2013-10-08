@@ -339,7 +339,12 @@ FireQOS speeds can be expressed as:
 
  Match to TOS field of ipv4 or the priority field of ipv6.
 
- `id` can be `min-delay`, `minimize-delay`, `minimum-delay`, `low-delay`, `maximize-throughput`, `maximum-throughput`, `max-throughput`, `maximize-reliability`, `maximum-reliability`, `max-reliability`, `min-cost`, `minimize-cost`, `minimum-cost`, `low-cost`, `normal-service` or just `normal`.
+ `id` can be:
+ - `min-delay`, `minimize-delay`, `minimum-delay`, `low-delay`, or `interactive`
+ - `maximize-throughput`, `maximum-throughput`, `max-throughput`, or `high-throughput`
+ - `maximize-reliability`, `maximum-reliability`, `max-reliability`, or `reliable`
+ - `min-cost`, `minimize-cost`, `minimum-cost`, `low-cost`, or `cheap`
+ - `normal-service` or `normal`.
 
  `id` can also be a `value/mask` in any format tc accepts.
 
