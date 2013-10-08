@@ -18,12 +18,14 @@ Now you should have fireqos.sh in the current directory.
 It has the following features:
 
 - a very simple language to express traffic shaping.
-- shapes traffic on the output of every interface you wish.
-- shapes traffic on the input (!) of every interface you wish. Shaping incoming traffic is classfull, i.e. you have all the control available, similar to outgoing traffic.
+- applies traffic shaping on the output of any interface.
+- applied traffic shaping on the **input** of any interface. Shaping incoming traffic is classfull, i.e. you have all the control available, similar to outgoing traffic.
 - it supports overheads calculation. This means it can perfectly shape incoming and outgoing traffic on a linux box behind an ADSL router, or on a linux box with an ADSL modem attached.
+- supports both ipv4 and ipv6. Each interface can be defined as ipv4, ipv6 or both (ipv4 and ipv6 in parallel).
+- calculates port range masks automatically, for efficient classification of traffic, both inbound and outbound.
 - any number of interfaces, any number of classes and any number of classification rules can be configured.
-- it has its own packet matching mechanism to classify packets, but you can also use iptables CLASSIFY targets, or MARKs.
-- [HTB](http://luxik.cdi.cz/~devik/qos/htb/manual/userg.htm) is used for all classes
+- it classifies packets using tc (both ipv4 and ipv6), but you can also use iptables CLASSIFY targets, or MARKs.
+- [HTB](http://luxik.cdi.cz/~devik/qos/htb/manual/userg.htm) is used for all classes.
 - FireQOS is standalone. It is distributed with firehol, but you don't need firehol to use it. Just one file is needed (fireqos.sh) and you are done.
 
 Example `/etc/firehol/fireqos.conf`
@@ -166,6 +168,8 @@ interface eth0 lan-in input rate 1Gbit
 
  In my case for example, my ADSL router has 12Mbit incoming and 880Kbit outgoing. I prefer to use 10500Kbit incomming and 800Kbit outgoing. This gives me perfect VoIP quality even when the link is actually congested.
 
+ There are the following alliases: `interface4` for an ipv4-only interface (the default), `interface6` for an ipv6-only interface and `interface46` for an interface that is has both ipv4 and ipv6 traffic.
+
 * `class name [optional class parameters]`
 
  The sequence that classes appear in the configuration, defines their priority. The first class is the most important one, that will (unless otherwise limited) get all available bandwidth, if it needs to. The second one is less important than the first, the third is even less important than the second, etc.
@@ -196,6 +200,8 @@ interface eth0 lan rate 1Gbit
 
  There is special class, called `default`. The `default` classes can be given explicitly in the configuration file. If it is not found in the config, FireQOS will append it at the end of an `interface` or the end of a `class group`.
 
+ By default a class inherits the IP version from its interface. However the IP version of a class can be overwritten using `class4`, `class6` or `class46`.
+
  * **name** is the name you want to give it and is used only for displaying status information about it
  * the following optional class parameters are inherited from interface the class is in: `ceil`, `burst`, `cburst`, `quantum`, `qdisc`. This means, that if you define a burst at the interface level, then all classes within the interface will get this burst as the default (of course, this can be overwritten if you define the same parameter at the class too). All other optional rule parameters are not inherited from interfaces.
 
@@ -220,6 +226,7 @@ interface eth0 lan rate 1Gbit
 ```
  The above is perfectly valid.
 
+ By default a match inherits the IP version from its class. However the IP version of a match can be overwritten using `match4`, `match6` or `match46`.
 
 ### optional class parameters
 The following options can be given to both interfaces and classes.
@@ -324,15 +331,51 @@ FireQOS speeds can be expressed as:
 
  Same as **syn**, but it matches TCP ACK packets.
 
-* **proto [name [name] ...]** or **protocol [name [name] ...]** or **tcp** or **udp** or **icmp**
-* **tos [id [id] ...]**
+* **proto [name [name] ...]** or **protocol [name [name] ...]** or **tcp** or **udp** or **icmp**, or **gre** or **ipv6**
+
+ Match the protocol in the IP header.
+
+* **tos [id [id] ...]** or ** priotity [id [id] ...]**
+
+ Match to TOS field of ipv4 or the priority field of ipv6.
+
 * **mark [id [id] ...]**
+
+ Match an iptables MARK.
+
 * **ports [id,id,...]**
 * **sports [id,id,...]**
 * **dports [id,id,...]**
+
+ Match ports of the IP header. `ports` will create rules for matching source and destination ports (separate rules for each). `dports` matches destination ports, `sports` matches source ports.
+
 * **ip [net [net] ...]** or **net [net [net] ...]** or **host [net [net] ...]**
 * **src [net [net] ...]**
 * **dst [net [net] ...]**
+
+ Match IPs of the IP header. `ip`, `net` and `host` will create rules for matching source and destination IPs (separate rules for each). `src` matches source IPs and `dst` destination IPs.
+
+ **IMPORTANT**
+
+ If the class these matches appear are ipv4, then only ipv4 IPs can be used. To overwrite use `match6 ... src/dst IPV6_IP`.
+
+ Similarly, the class is ipv6, then only ipv6 IPs can be used. To overwrite use `match4 ... src/dst IPV6_IP`.
+
+ You can mix ipv4 and ip6 in any way you like. FireQOS supports inheritance, to figure out every time which is the default. Example:
+```sh
+interface46 eth0 lan rate 1Gbit # <<< ipv4 and ipv6 enabled interface
+   class voip # <<< ipv4 and ipv6 class, since the interface is ipv4 and ipv6
+      match4 src 1.2.3.4 # <<< ipv4 only rule
+      match6 src 2002:baad:beef::1 # <<< ipv6 only rule
+
+   class4 realtime # <<< ipv4 only class
+      match src 5.6.7.8 # <<< ipv4 only rule, since the class is ipv4-only
+
+   class6 realtime # <<< ipv6 only class
+      match src 2002:dead:beef::1 # <<< ipv6 only rule, since the class is ipv6-only
+```
+ To convert an ipv4 interface to ipv6, just replace `interface` with `interface6`. All the rules in that interface, will automatically inherit and new protocol.
+
 * **prio [id]**
 
  All match statements are attached to the interface. They forward traffic to their class, but they are actually executed for all packets are leaving the interface (note: input matches are actually output matches on an IFB device).
