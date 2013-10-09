@@ -17,16 +17,17 @@ Now you should have fireqos.sh in the current directory.
 
 It has the following features:
 
-- a very simple language to express traffic shaping.
-- applies traffic shaping on the output of any interface.
-- applied traffic shaping on the **input** of any interface. Shaping incoming traffic is classfull, i.e. you have all the control available, similar to outgoing traffic.
-- it supports overheads calculation. This means it can perfectly shape incoming and outgoing traffic on a linux box behind an ADSL router, or on a linux box with an ADSL modem attached.
-- supports both ipv4 and ipv6. Each interface can be defined as ipv4, ipv6 or both (ipv4 and ipv6 in parallel).
-- calculates port range masks automatically, for efficient classification of traffic, both inbound and outbound.
-- any number of interfaces, any number of classes and any number of classification rules can be configured.
-- it classifies packets using tc (both ipv4 and ipv6), but you can also use iptables CLASSIFY targets, or MARKs.
+- FireQOS is a traffic shaping helper. It has a very simple BASH based language to express traffic shaping. You run it to setup the kernel commands. You can also run it to get status information. It does not need to run always to apply traffic shaping.
+- FireQOS applies traffic shaping on the output of any interface.
+- FireQOS applies traffic shaping on the **input** of any interface. Shaping incoming traffic is classfull, i.e. you have all the control available, similar to outgoing traffic. This is accomplished by setting up IFB devices. FireQOS handles everything about them.
+- FireQOS supports overheads calculation. This means it can perfectly shape incoming and outgoing traffic on a linux box behind an ADSL router, or on a linux box with an ADSL modem attached. ATM overheads will be calculated based on the DSL encapsulation.
+- FireQOS supports both **IPv4** and **IPv6**. Each interface can be defined as ipv4, ipv6 or both (ipv4 and ipv6 in parallel).
+- FireQOS calculates port range masks automatically, for efficient classification of traffic, both inbound and outbound.
+- Virtually any number of interfaces, any number of classes and any number of classification rules can be configured (the way it is organized it can configure up to 5000 classes per interface).
+- It classifies packets using tc (both ipv4 and ipv6), but you can also use iptables CLASSIFY targets, or MARKs.
 - [HTB](http://luxik.cdi.cz/~devik/qos/htb/manual/userg.htm) is used for all classes.
-- FireQOS is standalone. It is distributed with firehol, but you don't need firehol to use it. Just one file is needed (fireqos.sh) and you are done.
+- FireQOS is standalone. It is distributed with FireHOL, but you don't need FireHOL to use it. Just one file is needed (fireqos.sh) and you are done.
+- FireQOS requires a recent Linux kernel (2.6.30+) and iproute2. There is no iptables dependency, although iptables CLASSIFY targets and MARKs may be used.
 
 Example `/etc/firehol/fireqos.conf`
 ```sh
