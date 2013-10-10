@@ -202,7 +202,7 @@ interface eth0 lan rate 1Gbit
 
  By default FireQOS creates nested classes as **classes directly attached to their parent class**. This way nesting does not add any delays.
 
- There is another mode for nesting classes, where FireQOS emulates hardware at the group class. This may be needed, when for example you have an ADSL router that you connect to it via Ethernet. You want the LAN traffic to be at Ethernet speed, but WAN traffic at ADSL speed with proper ADSL overheads calculation. To accomplish this, you add a linklayer definition (ethernet, adsl, atm, etc) or just an `mtu` to a group class. FireQOS will create a qdisc within the class, where the linklayer parameters will be assigned and the child classes will be attached to this qdisc. This adds some delay to the packets of the child classes, but allows you to emulate new hardware. Example:
+ There is another mode for nesting classes, where FireQOS **emulates new hardware** at the group class. This may be needed, when for example you have an ADSL router that you connect to it via Ethernet. You want the LAN traffic to be at Ethernet speed, but WAN traffic at ADSL speed with proper ADSL overheads calculation. To accomplish this, you add a linklayer definition (ethernet, adsl, atm, etc) or just an `mtu` to a group class. FireQOS will create a qdisc within the class, where the linklayer parameters will be assigned and the child classes will be attached to this qdisc. This adds some delay to the packets of the child classes, but allows you to emulate new hardware. Example:
 
 ```sh
 interface eth0 lan output rate 1Gbit ethernet
