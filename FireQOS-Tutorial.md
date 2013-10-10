@@ -56,7 +56,7 @@ If you are too aggreesive in torrents and you care about VoIP quality a lot, you
 
 #### default class
 
-If you just run FireQOS with a config like above, you will end up having all traffic going through the `default` class. The `default` class is not shown in config above, but it is there. FireQOS adds it automatically if you don't add yourself.
+If you just run FireQOS with a config shown at the begining of the tutorial, you will end up having all traffic going through the `default` class. The `default` class is not shown in config above, but it is there. FireQOS adds it automatically if you don't add yourself.
 
 You can also add the `default` class yourself if you like. In reality, the above config is this:
 ```sh
@@ -89,7 +89,7 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
 ```
 Note that for SIP and facetime I didn't specified which kind of ports (source or destination) while for RTP I used `dports` (destination ports). Since this is the `input` interface, `dports` match the ports my machine is listening on. These specific RTP ports are configured by me on my asterisk. They are not generic. To match ports on my machine, I use `dports` on `input` interfaces and `sports` on `output` interfaces. `port` or `ports` match either or source or destination ports.
 
-Most of the time, the voip class will be empty (I don't call all the time), so its bandwidth will be available for any other class that needs.
+Most of the time, the voip class will be empty (I don't call all the time), so its bandwidth will be available for any other class that needs it.
 
 #### realtime class
 
