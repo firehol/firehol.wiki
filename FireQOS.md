@@ -22,7 +22,7 @@ It has the following features:
 - FireQOS applies traffic shaping on the **input** of any interface. Shaping incoming traffic is classfull, i.e. you have all the control available, similar to outgoing traffic. This is accomplished by setting up IFB devices. FireQOS handles everything about them.
 - FireQOS supports overheads calculation. This means it can perfectly shape incoming and outgoing traffic on a linux box behind an ADSL router, or on a linux box with an ADSL modem attached. ATM overheads will be calculated based on the DSL encapsulation.
 - FireQOS supports both **IPv4** and **IPv6**. Each interface can be defined as ipv4, ipv6 or both (ipv4 and ipv6 in parallel).
-- FireQOS supports nested classes. Nested classes can either be virtual (child classes are directly attached to their parent class), or like virtual interfaces (child classes are attached to a qdisc, which is attached to a parent class). The later allows re-calculation of linklayer overheads.
+- FireQOS supports nested classes. Nested classes can either be direct (child classes are directly attached to their parent class), or hardware emulation (child classes are attached to a qdisc with linklayer parameters and overheads calculation, which is attached to a parent class).
 - FireQOS calculates port range masks (you just give a port range, FireQOS finds the optimal combination of tc statements to accomplish the match).
 - Virtually any number of interfaces, any number of classes and any number of classification rules can be configured (the way it is organized it can configure up to 5000 classes per interface).
 - It classifies packets using tc (both ipv4 and ipv6), but you can also use iptables CLASSIFY targets, or MARKs.
