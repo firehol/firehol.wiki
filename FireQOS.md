@@ -147,7 +147,16 @@ The following command line options are available:
 * **stop**, to remove all shaping from all interfaces
 * **debug**, like **start** but it also prints all the **tc** commands it executes
 * **status name**, where **name** is the name of an interface, as defined in the configuration file, to show the shaped traffic in realtime
+
+ In **status** mode, FireQOS will show you the rate of traffic on all classes, adding one line per second (similarly to `vmstat`, `iostat`, etc).
+
 * **tcpdump name class**, where **name** is the name of an interface and **class** is the name of a class, both as defined in the configuration file
+
+ In **tcpdump** mode, FireQOS temporarily mirrors the traffic of any leaf class, to an IFB device. Then it runs `tcpdump` on this interface to dump the traffic to your console. You may add any `tcpdump` parameters you like to the command line, like this:
+```sh
+fireqos tcpdump adsl-in voip -n
+```
+ This command, will start a tcpdump of all traffic in class voip. The parameter ` -n ` is a `tcpdump` parameter. You may append any `tcpdump` parameters you need (for example to dump the traffic to a file, or match a subset of the traffic).
 
 ***
 
