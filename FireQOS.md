@@ -27,6 +27,7 @@ It has the following features:
 - Virtually any number of interfaces, any number of classes and any number of classification rules can be configured (the way it is organized it can configure up to 5000 classes per interface).
 - It classifies packets using tc (both ipv4 and ipv6), but you can also use iptables CLASSIFY targets, or MARKs.
 - [HTB](http://luxik.cdi.cz/~devik/qos/htb/manual/userg.htm) is used for all classes.
+- FireQOS allows you to tcpdump the traffic of any leaf class. This allows you to examine the traffic you have assigned to classes.
 - FireQOS is standalone. It is distributed with FireHOL, but you don't need FireHOL to use it. Just one file is needed (fireqos.sh) and you are done.
 - FireQOS requires a recent Linux kernel (2.6.30+) and iproute2. There is no iptables dependency, although iptables CLASSIFY targets and MARKs may be used.
 
@@ -146,6 +147,7 @@ The following command line options are available:
 * **stop**, to remove all shaping from all interfaces
 * **debug**, like **start** but it also prints all the **tc** commands it executes
 * **status name**, where **name** is the name of an interface, as defined in the configuration file, to show the shaped traffic in realtime
+* **tcpdump name class**, where **name** is the name of an interface and **class** is the name of a class, both as defined in the configuration file
 
 ***
 
