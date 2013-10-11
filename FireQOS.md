@@ -337,7 +337,7 @@ The following options can be given to both interfaces and classes.
 ### speeds
 FireQOS speeds can be expressed as:
 
-* **bps**, or just a number, bytes per second
+* **bps**, bytes per second
 * **kbps**, **Kbps**, kilobytes per second
 * **mbps**, **Mbps**, megabytes per second
 * **gbps**, **Gbps**, gigabytes per second
@@ -347,6 +347,7 @@ FireQOS speeds can be expressed as:
 * **gbit**, **Gbit**, gigabit per second
 * a percentage, only for classes (not interfaces), that defines that percentage of the interface rate.
 
+If you don't specify a unit, FireQOS assumes **kbits per second**. This is different than `tc` which assumes bytes per second.
 
 ### optional match parameters
 
