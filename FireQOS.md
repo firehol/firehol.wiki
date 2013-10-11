@@ -17,7 +17,7 @@ Now you should have fireqos.sh in the current directory.
 
 It has the following features:
 
-- FireQOS is a traffic shaping helper. It has a very simple shell scripting language to express traffic shaping. You run it to setup the kernel commands. You can also run it to get status information. It does not need to run always to apply traffic shaping.
+- FireQOS is a traffic shaping helper. It has a very simple shell scripting language to express traffic shaping. You run FireQOS to setup the kernel commands. You can also run it to get status information or dump the traffic of a class. FireQOS is not a daemon and does not need to run always to apply traffic shaping.
 - FireQOS applies traffic shaping on the output of any interface.
 - FireQOS applies traffic shaping on the **input** of any interface. Shaping incoming traffic is classfull, i.e. you have all the control available, similar to outgoing traffic. This is accomplished by setting up IFB devices. FireQOS handles everything about them.
 - FireQOS supports overheads calculation. This means it can perfectly shape incoming and outgoing traffic on a linux box behind an ADSL router, or on a linux box with an ADSL modem attached. ATM overheads will be calculated based on the DSL encapsulation.
