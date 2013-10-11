@@ -158,6 +158,8 @@ fireqos tcpdump adsl-in voip -n
 ```
  This command, will start a tcpdump of all traffic in class voip. The parameter ` -n ` is a `tcpdump` parameter. You may append any `tcpdump` parameters you need (for example to dump the traffic to a file, or match a subset of the traffic).
 
+ When FireQOS is running in **tcpdump** mode, it locks itself and will refuse to run in parallel with another FireQOS altering the QoS, or tcpdumping other traffic. This is because FireQOS reserves device `ifb0` for monitoring. If two FireQOS processes were allowed to tcpdump in parallel, your dumps would be wrong. So it locks itself to prevent such a case.
+
 ***
 
 ## FireQOS configuration
