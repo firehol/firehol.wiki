@@ -56,7 +56,7 @@ If you are too aggreesive in torrents and you care about VoIP quality a lot, you
 
 #### default class
 
-If you just run FireQOS with a config shown at the begining of the tutorial, you will end up having all traffic going through the `default` class. The `default` class is not shown in config above, but it is there. FireQOS adds it automatically if you don't add yourself.
+If you just run FireQOS with a config shown at the begining of the tutorial, you will end up having all traffic going through the `default` class. The `default` class is not shown in config above, but it is there. FireQOS adds it automatically if you don't add it yourself.
 
 You can also add the `default` class yourself if you like. In reality, the above config is this:
 ```sh
