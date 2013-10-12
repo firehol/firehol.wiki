@@ -331,19 +331,38 @@ The following options can be given to both interfaces and classes.
  FireQOS calculates the proper r2q, so that you can control speeds in steps of 1/100th of the interface speed (if that is possible). Anyway, most probably you will never have to set it yourself.
 
 * **burst [bytes]**
+
+ `burst` is the number of bytes that will be sent at once, at ceiling speed, when a class is allowed to send traffic. It is like a 'traffic unit'. A class is allowed to send at least `burst` bytes before trying to serve any other class.
+
+ `burst` should never be lower that the interface mtu and class groups and interfaces should never have a smaller `burst` value than their childs. If you do specify a higher `burst` for a child class, its parent may get stuck sometimes (the child will drain the parent).
+
+ By default, FireQOS lets the kernel decide for this parameter, which calculates the lowest possible value (the minimum value depends on the rate of the interface and the clock speed of the CPU).
+
 * **cburst [bytes]**
+
+ `cburst` is like `burst`, but at hardware speed (not just ceiling speed).
+
+ By default, FireQOS lets the kernel decide for this parameter.
+
 * **quantum [bytes]**
+
+ `quantum` is the amount of bytes a class is allowed to send at once, when its borrows spare bandwidth from other classes.
+
+ By default HTB calculates this based on the `r2q` parameter. FireQOS manipulates `r2q` to be 1/100 of the interface speed.
+
+
 * **priority** or **ballanced**
 
  These parameters set the priority mode of the child classes.
 
- `priority` is the default mode, where FireQOS assigns an incremental priority to each class. In this mode, the first class takes `prio 1`, the second `prio 2`, etc. When a class has a higher `prio` that the others (higher = smaller number), this class will get all the spare bandwidth available, when it needs it. The spare bandwidth will be given to other classes, only when the higher priority ones do not need it.
+ `priority` is the default mode, where FireQOS assigns an incremental priority to each class. In this mode, the first class takes `prio 1`, the second `prio 2`, etc. When a class has a higher `prio` than the others (higher = smaller number), this high priority class will get all the spare bandwidth available, when it needs it. Spare bandwidth will be allocate to lower priority classes, only when the higher priority ones do not need it.
 
  `ballanced` mode gives `prio 100` to all child classes. When multiple classes have the same `prio`, the spare bandwidth available is spread among them, proportionaly to their committed rate. The value `100` can be overwritten by setting `FIREQOS_BALLANCED_PRIO=X` at the top of the config file, where X is the `prio` you want the ballanced mode to assign for all classes.
 
  The priority mode can be set in interfaces and class groups. The effect is the same. The classes that are defined as child classes, will get by default the calculated class `prio` based on the priority mode given.
 
- These options affect only the default `prio` that will be assigned by FireQOS, if you don't give a `prio` parameter to a class. The `prio` class parameter overwrites the default class `prio`.
+ These options affect only the default `prio` that will be assigned by FireQOS. The default is used only if you don't give a `prio` parameter to a class.
+
 
 ### speeds
 FireQOS speeds can be expressed as:
