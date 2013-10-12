@@ -348,8 +348,9 @@ The following options can be given to both interfaces and classes.
 
  `quantum` is the amount of bytes a class is allowed to send at once, when its borrows spare bandwidth from other classes.
 
- By default HTB calculates this based on the `r2q` parameter. FireQOS manipulates `r2q` to be 1/100 of the interface speed.
+ By default HTB calculates this based on the `r2q` parameter. FireQOS manipulates `r2q` so that the default quantum calculated by kernel be at 1/100 of the interface speed.
 
+ For better responsiveness you should set it to MTU.
 
 * **priority** or **ballanced**
 
