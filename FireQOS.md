@@ -286,7 +286,7 @@ The following options can be given to both interfaces and classes.
 
  By default (when `minrate` is not given) FireQOS assigns to it the value 1/100 of the interface rate speed.
 
-* **qdisc[name]** or **pfifo** or **bfifo** or **sfq**
+* **qdisc [name]** or **pfifo** or **bfifo** or **sfq**
 
  the qdisc defines the method to distribute class bandwidth to its sockets. It is applied within the class itself and is useful in cases a class gets saturated. For information about these, check: http://www.tldp.org/HOWTO/Traffic-Control-HOWTO/classless-qdiscs.html
 
@@ -333,6 +333,17 @@ The following options can be given to both interfaces and classes.
 * **burst [bytes]**
 * **cburst [bytes]**
 * **quantum [bytes]**
+* **priority** or **ballanced**
+
+ These parameters set the priority mode of the child classes.
+
+ `priority` is the default mode, where FireQOS assigns an incremental priority to each class. In this mode, the first class takes `prio 1`, the second `prio 2`, etc. When a class has a higher `prio` that the others (higher = smaller number), this class will get all the spare bandwidth available, when it needs it. The spare bandwidth will be given to other classes, only when the higher priority ones do not need it.
+
+ `ballanced` mode gives `prio 100` to all child classes. When multiple classes have the same `prio`, the spare bandwidth available is spread among them, proportionaly to their committed rate. The value `100` can be overwritten by setting `FIREQOS_BALLANCED_PRIO=X` at the top of the config file, where X is the `prio` you want the ballanced mode to assign for all classes.
+
+ The priority mode can be set in interfaces and class groups. The effect is the same. The classes that are defined as child classes, will get by default the calculated class `prio` based on the priority mode given.
+
+ These options affect only the default `prio` that will be assigned by FireQOS, if you don't give a `prio` parameter to a class. The `prio` class parameter overwrites the default class `prio`.
 
 ### speeds
 FireQOS speeds can be expressed as:
