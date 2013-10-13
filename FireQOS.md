@@ -316,7 +316,11 @@ The following options can be given to both interfaces and classes.
 
 * **mtu [bytes]**
 
- the MTU of the interface
+ the MTU of the interface.
+
+ FireQOS will query the interface to find its MTU. You can overwrite this behaviour by giving this parameter to a class or interface.
+
+ MTU is not inherited from interface to classes and from group classes to child classed.
 
 * **mpu [bytes]**
 
@@ -328,7 +332,7 @@ The following options can be given to both interfaces and classes.
 
 * **r2q [factor]**
 
- FireQOS calculates the proper r2q, so that you can control speeds in steps of 1/100th of the interface speed (if that is possible). Anyway, most probably you will never have to set it yourself.
+ FireQOS calculates the proper r2q, so that you can control speeds in steps of 1/100th of the interface speed (if that is possible). However, the HTB manual states that this parameter is ignored when a quantum have been set. By default, FireQOS sets quantum to interface MTU.
 
 * **burst [bytes]**
 
@@ -338,19 +342,23 @@ The following options can be given to both interfaces and classes.
 
  By default, FireQOS lets the kernel decide for this parameter, which calculates the lowest possible value (the minimum value depends on the rate of the interface and the clock speed of the CPU).
 
+ `burst` is inherited from interfaces to classes and from group classes to their subclasses. FireQOS will not allow you to set a `burst` at a subclass, higher to its parent. Setting a `burst` of a subclass higher than its parent, will drain the parent class, which may be stuck for up to a minute when this happens. For this check to work, FireQOS uses just its configuration (it does not query the kernel to check how the value specified in the config file for a subclass relates to the actual value of its parent). 
+
 * **cburst [bytes]**
 
  `cburst` is like `burst`, but at hardware speed (not just ceiling speed).
 
  By default, FireQOS lets the kernel decide for this parameter.
 
+ `cburst` is inherited from interfaces to classes and from group classes to their subclasses. FireQOS will not allow you to set a `cburst` at a subclass, higher to its parent. Setting a `cburst` of a subclass higher than its parent, will drain the parent class, which may be stuck for up to a minute when this happens. For this check to work, FireQOS uses just its configuration (it does not query the kernel to check how the value specified in the config file for a subclass relates to the actual value of its parent). 
+
 * **quantum [bytes]**
 
- `quantum` is the amount of bytes a class is allowed to send at once, when its borrows spare bandwidth from other classes.
+ `quantum` is the amount of bytes a class is allowed to send at once, when it is borrowing spare bandwidth from other classes.
 
- By default HTB calculates this based on the `r2q` parameter. FireQOS manipulates `r2q` so that the default quantum calculated by kernel be at 1/100 of the interface speed.
+ By default, FireQOS sets `quantum` to interface `mtu`.
 
- For better responsiveness you should set it to MTU.
+ `quantum` is inherited from interfaces to classes and from group classes to their subclasses.
 
 * **priority** or **ballanced**
 
