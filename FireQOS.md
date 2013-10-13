@@ -320,19 +320,25 @@ The following options can be given to both interfaces and classes.
 
  FireQOS will query the interface to find its MTU. You can overwrite this behaviour by giving this parameter to a class or interface.
 
- MTU is not inherited from interface to classes and from group classes to child classed.
-
 * **mpu [bytes]**
 
- the MPU of the interface
+ the MPU of the interface.
+
+ FireQOS does not set a default for `mpu`. You can set your own using this parameter.
 
 * **tsize [size]**
 
+ FireQOS does not set a default for `tsize`. You can set your own using this parameter.
+
 * **overhead [bytes]**
+
+ FireQOS calculates automatically the `overhead` for ADSL. For all other technologies, you can specify the overhead in the config file.
+
 
 * **r2q [factor]**
 
- FireQOS calculates the proper r2q, so that you can control speeds in steps of 1/100th of the interface speed (if that is possible). However, the HTB manual states that this parameter is ignored when a quantum have been set. By default, FireQOS sets quantum to interface MTU.
+ FireQOS calculates the proper r2q, so that you can control speeds in steps of 1/100th of the interface speed (if that is possible). However, the HTB manual states that this parameter is ignored when a quantum have been set. By default, FireQOS sets quantum to interface MTU, so this is probably is ignored by kernel.
+
 
 * **burst [bytes]**
 
