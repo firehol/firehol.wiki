@@ -31,7 +31,7 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
     class servers commit 20%      # <<< 20% of the interface rate
     class clients commit 10%      # <<< 10% of the interface rate
 ```
-If you overbook the available traffic, FireQOS will print a warning. If you do not overbook the interface traffic, the committed rate of each class, is really committed. Each class will always get the specified rate, no matter what.
+If you overbook the available traffic, FireQOS will print a warning. If you do not overbook the interface traffic, the committed rate of each class, is really committed. Each class will always get exactly the specified rate when it needs it, no matter what the other classes are doing.
 
  Lets now consider what will happen if the link has bandwidth available. Lets say that all classes are using half their committed rate. So the link is about 50% utilized.
   - Case 1: Class `clients` wants more bandwith, lets say because of a download. It will get all the bandwidth not used by any other class (spare bandwidth).
