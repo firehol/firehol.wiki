@@ -1,4 +1,7 @@
 ### FireQOS Tutorial
+
+Keep in mind that, unlike FireHOL, FireQOS requires from you to define INPUT and OUTPUT of interfaces separately. So for just one interface, lets say `eth0`, you will have to define two interfaces in FireQOS: one `input` (traffic coming in) and one `output` (traffic going out). You are free to configure each of them in a completely independent way.
+
 1. If you are using a DSL technology, set the right overhead. This will allow the Linux kernel to know how to calculate the exact bandwidth the traffic is using on your link. Without proper overheads calculation, there is no way to get it right. Example:
 ```sh
 interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
@@ -176,7 +179,7 @@ I used `sports` to match the source port of packets comming in from servers in t
 
 If you use torrents, consider this: torrents cannot be matched. The torrent clients exchange traffic at random ports and they use encryption, making it impossible to match them at a firewall. What can you do then? The only available tool you have, is to prioritize other traffic that can be matched, and leave the torrents go to the default class.
 
-Normally, if you properly classified the traffic on all classes, torrents will end up in this `default` class. Thid is good. Torrents will get traffic, only when all the others have something to spare.
+Normally, if you properly classified the traffic on all classes, torrents will end up in this `default` class. This is good. Torrents will get traffic, only when all the others have something to spare.
 
 Especially for torrents, I would like to have their download, preferred over the upload. I don't want my downloads to compete with uploads. This "competition" happens because even when you download something, your client needs to sent confirmations that it got the traffic. This is called ACK.
 
@@ -284,6 +287,6 @@ interface ppp0 adsl-out output rate 800kbit adsl local pppoe-llc
         match sport 51414 prio 1              # <<< my torrent client
 
 ```
-In this example, input and output interfaces are symmetric. I have exactly the same configuration to both (I just changed `dport` to `sport` and vice versa).
+In this example, input and output interfaces are very similar. I have exactly the same configuration to both (I just changed `dport` to `sport` and vice versa and set different interface rates).
 
-You can however design your classes in a totaly different way for incoming and ougoing traffic. It is up to you to decide what suits best your needs.
+You can however design your classes in a totally different way for incoming and outgoing traffic. It is up to you to decide what suits best your needs.
