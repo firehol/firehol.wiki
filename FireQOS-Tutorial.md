@@ -4,7 +4,7 @@ Keep in mind that, unlike FireHOL, FireQOS requires from you to define INPUT and
 
 In this tutorial, all comments I make are about `input`. At the end however I have the complete configuration for both `input` and `output`.
 
-1. If you are using a DSL technology, set the right linklayer. This will allow the Linux kernel know the overheads applied by your modem/router and calculate the exact bandwidth the traffic is using on your link. Without proper overheads calculation, there is no way to get it right. Example:
+1. If you are using a DSL technology, set the right linklayer. This will allow the Linux kernel know the overheads applied by your modem/router and calculate the exact bandwidth the traffic is using on your link. If you use an ATM based internet connection (like DSL), without proper overheads calculation, there is no way to get it right. Example:
 ```sh
 interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
 ```
