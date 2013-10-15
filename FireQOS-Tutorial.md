@@ -2,6 +2,8 @@
 
 Keep in mind that, unlike FireHOL, FireQOS requires from you to define INPUT and OUTPUT of interfaces separately. So for just one interface, lets say `eth0`, you will have to define two interfaces in FireQOS: one `input` (traffic coming in) and one `output` (traffic going out). You are free to configure each of them in a completely independent way.
 
+In this tutorial, all comments I make are about `input`. At the end however I have the complete configuration for both `input` and `output`.
+
 1. If you are using a DSL technology, set the right overhead. This will allow the Linux kernel to know how to calculate the exact bandwidth the traffic is using on your link. Without proper overheads calculation, there is no way to get it right. Example:
 ```sh
 interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc
