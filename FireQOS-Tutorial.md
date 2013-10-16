@@ -396,7 +396,7 @@ interface ppp0 adsl-out output rate 100Mbit ballanced # <<< again 100Mbit + BALL
 
 As you can see 3 changes were made in this config:
 
-1. I specified a high rate at the interface (much higher than its real speed), so that no shaping will take place. I also removed linklayer to disable overheads calculation.
+1. I specified a high rate at the interface (much higher than its real speed), so that no shaping will take place. I also removed linklayer to disable overheads calculation. Keep in mind that for interface rates above 200Mbit, FireQOS `status` prints bandwidth in Mbit/second. To see traffic in Kbit/sec, specify an interface rate bellow 200Mbit.
 
 2. I added the keyword `ballanced`, that instructs FireQOS to assign the same priority to all classes. This means the classes will compete for bandwidth, much like it is done without traffic control in place.
 
