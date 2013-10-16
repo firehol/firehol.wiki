@@ -322,3 +322,85 @@ fireqos status adsl-in tcpdump classname
 This will tcpdump the traffic classified to this class, for you to examine. You may append on the command line any parameters tcpdump accepts, for example to dump a file, or limit the traffic printed by tcpdump, etc.
 
 
+## Not sure for the rates you want on classes?
+
+If you are not sure about the rates you need to commit to every class, there is a simple method to classify traffic without shaping it. Use this:
+
+```sh
+interface ppp0 adsl-in input rate 100Mbit ballanced       # <<< 100Mbit, so no shaping + BALLANCED
+    class voip
+        match udp port 5060                   # <<< SIP traffic requests and replies
+        match udp dports 10000:10100          # <<< RTP traffic
+        match udp ports 16393:16402           # <<< apple facetime
+
+    class realtime
+        match udp port 53                     # <<< DNS requests and replies
+        match tcp port 22                     # <<< SSH requests and replies
+        match tcp sports 5222,5228            # <<< SMPP (gtalk) replies
+        match icmp                            # <<< pings
+
+    class vpn
+        match udp dports 1195:1198            # <<< OpenVPN requests
+        match tcp dport 1723                  # <<< PPtP requests
+        match proto GRE                       # <<< GRE
+
+    class servers
+        match tcp dports 80,443               # <<< requests to my WEB server
+
+    class clients
+        match tcp sports 0:1023               # <<< replies from common internet servers
+
+    class synacks
+        match tcp syn
+        match tcp ack
+
+    class default
+
+    class torrents
+        match dport 51414 prio 1              # <<< my torrent client
+
+
+interface ppp0 adsl-out output rate 100Mbit ballanced # <<< again 100Mbit + BALLANCED
+    class voip
+        match udp port 5060                   # <<< SIP traffic requests and replies
+        match udp sports 10000:10100          # <<< RTP traffic
+        match udp ports 16393:16402           # <<< apple facetime
+
+    class realtime
+        match udp port 53                     # <<< DNS requests and replies
+        match tcp port 22                     # <<< SSH requests and replies
+        match tcp dports 5222,5228            # <<< SMPP (gtalk) requests
+        match icmp                            # <<< pings
+
+    class vpn
+        match udp sports 1195:1198            # <<< OpenVPN server replies
+        match tcp sport 1723                  # <<< PPtP server replies
+        match proto GRE                       # <<< GRE
+
+    class servers
+        match tcp sports 80,443               # <<< WEB server replies
+
+    class clients
+        match tcp dports 0:1023               # <<< requests to common internet servers
+
+    class synacks
+        match tcp syn
+        match tcp ack
+
+    class default
+
+    class torrents
+        match sport 51414 prio 1              # <<< my torrent client
+
+```
+
+As you can see 3 changes were made in this config:
+
+1. I specified a high rate at the interface (much higher than its real speed), so that no shaping will take place. I also removed linklayer to disable overheads calculation.
+
+2. I added the keyword `ballanced`, that instructs FireQOS to assign the same priority to all classes. This means the classes will compete for bandwidth, much like it is done without traffic control in place.
+
+3. I removed all committed rates from the classes. So all the classes are now equally competing with each other.
+
+After applying this, you get no traffic shaping at all. You can however use the `status` option of FireQOS to check how much bandwidth every class uses, and even `tcpdump` the traffic in any class.
+
