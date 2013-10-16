@@ -327,61 +327,28 @@ This will tcpdump the traffic classified to this class, for you to examine. You 
 If you are not sure about the rates you need to commit to every class, there is a simple method to classify traffic without shaping it. Use this:
 
 ```sh
-interface ppp0 adsl-in input rate 100Mbit ballanced       # <<< 100Mbit, so no shaping + BALLANCED
-    class voip
-        match udp port 5060                   # <<< SIP traffic requests and replies
-        match udp dports 10000:10100          # <<< RTP traffic
-        match udp ports 16393:16402           # <<< apple facetime
+interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc ballanced # <<< added 'ballanced' here
+    class voip                                # <<< remove committed rate and prio
+        match udp port 5060
+        match udp dports 10000:10100
+        match udp ports 16393:16402
 
-    class realtime
-        match udp port 53                     # <<< DNS requests and replies
-        match tcp port 22                     # <<< SSH requests and replies
-        match tcp sports 5222,5228            # <<< SMPP (gtalk) replies
-        match icmp                            # <<< pings
+    class realtime                            # <<< remove committed rate and prio
+        match udp port 53
+        match tcp port 22
+        match tcp sports 5222,5228
+        match icmp
 
-    class vpn
-        match udp dports 1195:1198            # <<< OpenVPN requests
-        match tcp dport 1723                  # <<< PPtP requests
-        match proto GRE                       # <<< GRE
+    class vpn                                 # <<< remove committed rate and prio
+        match udp dports 1195:1198
+        match tcp dport 1723
+        match proto GRE
 
-    class servers
-        match tcp dports 80,443               # <<< requests to my WEB server
+    class servers                             # <<< remove committed rate and prio
+        match tcp dports 80,443
 
-    class clients
-        match tcp sports 0:1023               # <<< replies from common internet servers
-
-    class synacks
-        match tcp syn
-        match tcp ack
-
-    class default
-
-    class torrents
-        match dport 51414 prio 1              # <<< my torrent client
-
-
-interface ppp0 adsl-out output rate 100Mbit ballanced # <<< again 100Mbit + BALLANCED
-    class voip
-        match udp port 5060                   # <<< SIP traffic requests and replies
-        match udp sports 10000:10100          # <<< RTP traffic
-        match udp ports 16393:16402           # <<< apple facetime
-
-    class realtime
-        match udp port 53                     # <<< DNS requests and replies
-        match tcp port 22                     # <<< SSH requests and replies
-        match tcp dports 5222,5228            # <<< SMPP (gtalk) requests
-        match icmp                            # <<< pings
-
-    class vpn
-        match udp sports 1195:1198            # <<< OpenVPN server replies
-        match tcp sport 1723                  # <<< PPtP server replies
-        match proto GRE                       # <<< GRE
-
-    class servers
-        match tcp sports 80,443               # <<< WEB server replies
-
-    class clients
-        match tcp dports 0:1023               # <<< requests to common internet servers
+    class clients                             # <<< remove committed rate and prio
+        match tcp sports 0:1023
 
     class synacks
         match tcp syn
@@ -390,19 +357,17 @@ interface ppp0 adsl-out output rate 100Mbit ballanced # <<< again 100Mbit + BALL
     class default
 
     class torrents
-        match sport 51414 prio 1              # <<< my torrent client
+        match dport 51414 prio 1              # prio on matches is ok
 
 ```
 
-As you can see 3 changes were made in this config:
+As you can see 2 changes were made in this config:
 
-1. I specified a high rate at the interface (much higher than its real speed), so that no shaping will take place. I also removed linklayer to disable overheads calculation. Keep in mind that for interface rates above 200Mbit, FireQOS `status` prints bandwidth in Mbit/second. To see traffic in Kbit/sec, specify an interface rate bellow 200Mbit.
+1. I added the keyword `ballanced`, that instructs FireQOS to assign the same priority to all classes. This means the classes will compete for bandwidth, much like it is done without traffic control in place. Keep in mind that if you specify a `prio` to any `class`, it will overwrite this ballanced mode.
 
-2. I added the keyword `ballanced`, that instructs FireQOS to assign the same priority to all classes. This means the classes will compete for bandwidth, much like it is done without traffic control in place.
+2. I removed all committed rates from the classes. So all the classes are now equally competing with each other. You have to remove `prio` also from classes for this to work.
 
-3. I removed all committed rates from the classes. So all the classes are now equally competing with each other.
-
-After applying this, you get no traffic shaping at all. It is safe to apply such a policy on any interface you have, even on production server. Keep in mind: a) higher interface rate than the real, b) ballanced priorities on classes, c) no committed rate on classes.
+After applying this, you get no traffic shaping at all. It is safe to apply such a policy on any interface you have, even on production servers. Keep in mind: a) ballanced priorities on classes, c) no committed rate or `prio` on classes.
 
 Once you have applied this, you can use the `status` option of FireQOS to check how much bandwidth every class uses, `tcpdump` the traffic in any class, experiment with different matches, without disrupting your environment.
 
