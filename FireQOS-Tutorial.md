@@ -402,5 +402,8 @@ As you can see 3 changes were made in this config:
 
 3. I removed all committed rates from the classes. So all the classes are now equally competing with each other.
 
-After applying this, you get no traffic shaping at all. You can however use the `status` option of FireQOS to check how much bandwidth every class uses, and even `tcpdump` the traffic in any class.
+After applying this, you get no traffic shaping at all. It is safe to apply such a policy on any interface you have, even on production server. Keep in mind: a) higher interface rate than the real, b) ballanced priorities on classes, c) no committed rate on classes.
 
+Once you have applied this, you can use the `status` option of FireQOS to check how much bandwidth every class uses, `tcpdump` the traffic in any class, experiment with different matches, without disrupting your environment.
+
+Once your setup satisfies you (i.e. you have an idea of how much traffic each class uses, you have correct matches for all classes, etc), you can then follow the tutorial from the beginning to assign rates and apply traffic shaping.
