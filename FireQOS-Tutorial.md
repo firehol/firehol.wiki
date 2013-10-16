@@ -293,3 +293,32 @@ interface ppp0 adsl-out output rate 800kbit adsl local pppoe-llc
 In this example, input and output interfaces are very similar. I have exactly the same configuration to both (I just changed `dport` to `sport` and vice versa and set different interface rates).
 
 You can however design your classes in a totally different way for incoming and outgoing traffic. It is up to you to decide what suits best your needs.
+
+## Verifying it works
+
+Given the above configuration, you can monitor the traffic in realtime the traffic in each class, by running:
+
+```sh
+fireqos status adsl-in
+``
+for the incoming traffic, or:
+
+```sh
+fireqos status adsl-out
+``
+for the outgoing traffic.
+You will get one line per second, givings you the traffic in kbit/sec for each class.
+
+## Discovering traffic
+
+There are cases where you need to inspect the traffic matched in a class. This is especially useful for the default class, where you need to find out what traffic ends up there.
+
+You can run:
+
+```sh
+fireqos status adsl-in tcpdump classname
+``
+
+This will tcpdump the traffic classified to this class, for you to examine. You may append on the command line any parameters tcpdump accepts, for example to dump a file, or limit the traffic printed by tcpdump, etc.
+
+
