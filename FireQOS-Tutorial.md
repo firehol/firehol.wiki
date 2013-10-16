@@ -300,12 +300,12 @@ Given the above configuration, you can monitor the traffic in realtime the traff
 
 ```sh
 fireqos status adsl-in
-``
+```
 for the incoming traffic, or:
 
 ```sh
 fireqos status adsl-out
-``
+```
 for the outgoing traffic.
 You will get one line per second, givings you the traffic in kbit/sec for each class.
 
@@ -317,7 +317,7 @@ You can run:
 
 ```sh
 fireqos status adsl-in tcpdump classname
-``
+```
 
 This will tcpdump the traffic classified to this class, for you to examine. You may append on the command line any parameters tcpdump accepts, for example to dump a file, or limit the traffic printed by tcpdump, etc.
 
