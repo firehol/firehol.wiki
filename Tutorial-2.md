@@ -55,8 +55,8 @@ Ok. It works. Let's now start the tutorial.
 
 The first step is to pick an interface to setup QoS. You can choose any interface you like. Even one with real traffic in it. We will not disrupt it.
 
-***IMPORTANT***
-> It is required from you to know the speed of the interface. It does not matter if it is symmetric or asymmetric. The only thing that can go wrong at this point, is to drain the interface by giving a very low speed for it at FireQOS. If you do set the right speed, traffic will not be disrupted at all. If you set it too low and there is a lot of traffic, you may end up locked out of your systems. *** So please be careful when choosing the speed ***.
+**IMPORTANT**
+> It is required from you to know the speed of the interface. It does not matter if it is symmetric or asymmetric. The only thing that can go wrong at this point, is to drain the interface by giving a very low speed for it at FireQOS. If you do set the right speed, traffic will not be disrupted at all. If you set it too low and there is a lot of traffic, you may end up locked out of your systems. **So please be careful when choosing the speed**.
 
 Now edit `/etc/firehol/fireqos.conf` and add these:
 
@@ -103,7 +103,7 @@ Another important parameter is the type of internet link you use. You may be con
 
 ATM (and therefore DSL) is cell based. This means that in order for your packets to be transmitted on the other side, they are encapsulated in ATM cells. This encapsulation adds some overheads. If you are transmitting very small packets (like VoIP does), the overheads can grow significantly as a percentage of the real traffic transmitted.
 
-> ***If you use an ATM based internet connection (like DSL), without proper overheads calculation, there is no way to get traffic shaping right.***
+> **If you use an ATM based internet connection (like DSL), without proper overheads calculation, there is no way to get traffic shaping right.**
 
 Of course, if you don't care about shaping at the moment and you just want to monitor the traffic passing through, you can skip this section and proceed to the next step.
 
