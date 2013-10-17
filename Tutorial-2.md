@@ -203,4 +203,43 @@ You may notice that a few lines exceed the 800kbit rate I specified. Don't worry
 
 You can also check the incoming direction my running `sudo ./fireqos.sh status world-in`.
 
-At this point we have just the proper interfaces set up, without any shaping, without any traffic classification. This is pretty much the same with no traffic control applied. In reality tough we are a little bit better - FireQOS uses `sfq` by default for all classes, including the `default`. Since all traffic ends up in the `default` class, its `sfq` qdisc tries to be balance the bandwidth between the sockets, so even with this minimal configuration, our traffic is distributed with some fairness among all sockets.
+At this point we have just the proper interfaces set up, without any shaping, without any traffic classification. This is pretty much the same with no traffic control applied. In reality though we are a little bit better - FireQOS uses `sfq` by default for all classes, including the `default`. Since all traffic ends up in the `default` class, its `sfq` qdisc tries to be balance the bandwidth between the sockets, so even with this minimal configuration, our traffic is distributed with some fairness among all sockets.
+
+
+#### STEP 2: Adding Classes
+
+Using classes you group traffic together. Once you have grouped all traffic in classes, you can then define how the classes relate to each other. Traffic control is applied at the class level.
+
+FireQOS is very flexible in this area. You can define classes and groups of classes in any manner you like. You can have classes, groups of classes, groups of groups of classes, etc, with virtually no limit. The only limitation FireQOS has is that each interface can get up to 5.000 classes (I don't know if the Linux Kernel has a lower limit though - I guess it does not).
+
+In my case, for my home ADSL connection, I have a few facts:
+
+1. I have torrents running all the time. I want them to use all the bandwidth available, but I don't want them to be a problem for anything else. When anything else is running on the link, I need them to be shaped to almost zero, allowing everything else to get all the bandwidth of the link.
+2. I have normal internet surfing needs. I want surfing to be preferred over torrents, so that regular web surfing or web downloads be as speedy as possible.
+3. I have a few VPNs. These are my personal VPNs, meaning that most of the time are idle. I would like VPNs to be given enough bandwidth when I am trying to do anything with them. I don't want them though to monopolize all the bandwidth. If I download something, I would prefer to have the bandwidth spread among the two.
+4. I would like my SSH sessions to be preferred over all the above, so if I run an SSH session I would like it to be as interactive as possible, just like nothing else is running on the link.
+5. I run an asterisk with VoIP. My family is very sensitive about phone call quality. So I need my phones to be perfect all the time.
+
+I'll add one class for each of the above. I'll do it in reverse order: **the most important on the top**. This is important, since later I am going to classify packets, assign them to classes. I want to have the fewer classifications possible. The idea is that important traffic most probably will be easy to classify, we will be able to find the exact packets out of the thousands of packets passing through.
+
+So, here are the classes in order of importance:
+
+```sh
+DEVICE=dsl0
+INPUT_SPEED=12000kbit
+OUTPUT_SPEED=800kbit
+
+interface $DEVICE world-in input rate $INPUT_SPEED adsl local pppoe-llc
+   class voip
+   class interactive
+   class vpns
+   class surfing
+   class torrents
+
+interface $DEVICE world-out output rate $OUTPUT_SPEED adsl local pppoe-llc
+   class voip
+   class interactive
+   class vpns
+   class surfing
+   class torrents
+```
