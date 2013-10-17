@@ -26,7 +26,7 @@ git checkout origin/development
 ```
 
 Now you have fireqos.sh in the current directory.
-Run it (without any config or arguments - it will not anything more than just printing some info):
+Run it with `sudo ./fireqos.sh` (without any config or arguments - it will just print some info):
 
 ```sh
 # sudo ./fireqos.sh
@@ -99,9 +99,9 @@ To minimize the time needed to dequeue the previous router, you should not use a
 
 ##### DSL based links
 
-Another important parameter is the type of internet link you use. You may be connected to your router or modem via Ethernet. We don't care about this. What we are interested is the type of link your modem or router has with its remote end. If you are lucky to have an Ethernet internet link, everything is fine. You don't have to do anything more. But if your link is ATM based (like DSL), we need some information more:
+Another important parameter is the type of internet link you use. You may be connected to your router or modem via Ethernet. We don't care about this. What we are interested is the type of link your modem or router has with its remote end. If you are lucky to have an Ethernet internet link, everything is fine. You don't have to do anything more. But if your link is ATM based (like DSL), we need some additional information:
 
-ATM (and therefore DSL) is cell based. This means that in order for your packets to be transmitted on the other side, they are encapsulated in ATM cell. This encapsulation adds some overheads. If you are transmitting very small packets (like VoIP does), the overheads can grow significantly as a percentage of the real traffic transmitted.
+ATM (and therefore DSL) is cell based. This means that in order for your packets to be transmitted on the other side, they are encapsulated in ATM cells. This encapsulation adds some overheads. If you are transmitting very small packets (like VoIP does), the overheads can grow significantly as a percentage of the real traffic transmitted.
 
 > ***If you use an ATM based internet connection (like DSL), without proper overheads calculation, there is no way to get traffic shaping right.***
 
@@ -112,7 +112,7 @@ FireQOS can configure the kernel for proper ATM overheads calculation. To do it 
 1. The protocol used. This can either be `PPPoE`, `PPPoA`, `Bridged` or `IPoA`. Note that RFC 1483 Bridging should be PPPoE. `Bridged` should only be used when neither PPPoE nor PPPoA are used.
 2. The ATM encapsulation used. This can either be `VC/Mux` or `LLC/SNAP`
 3. The type of connection to your router / modem. This can either be `local` meaning that you have a DSL modem and you run PPPoE on your Linux (it does not matter if this is an Ethernet modem - if you run PPPoE on your Linux, you should use `local`), or `remote` meaning that you are connected to an Ethernet router that has your internet link attached.
-4. If you are connected to an DSL router (option `remote` above), it would be very helpful if you could also find the MTU.
+4. If you are connected to a DSL router (option `remote` above), it would be very helpful if you could also find the MTU.
 
 It is now time to login to your modem / router and find the above information.
 
@@ -132,7 +132,7 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED adsl local pppoe-llc
 
 The first parameter of `adsl` can either be `pppoe-llc`, `pppoe-vcmux`, `pppoa-llc`, `pppoa-vcmux`, `ipoa-llc`, `ipoa-vcmux`, `bridged-llc`, `bridged-vcmux`.
 
-If you have to specify an MTU, just append `mtu XXXX` to each interface.
+If you also found the MTU, just append `mtu XXXX` to each interface.
 
 ---
 
@@ -154,7 +154,7 @@ All Done!. Enjoy...
 bye...
 ```
 
-Applied! As you can see, FireQOS found the MTU and added by itself the `default` class. The `default` class is the one that gets all traffic we leave unclassified. We will discuss classification in detail later.
+Applied! As you can see, FireQOS found the MTU. It also added by itself the `default` class. The `default` class is the one that gets all traffic we leave unclassified. We will discuss classification in detail later.
 
 Let's now see the traffic we are sending with `sudo ./fireqos.sh status world-out`. We expect to see just one class, the `default`, having all the traffic we are sending out.
 
@@ -199,6 +199,8 @@ Press Control-C to stop it.
 
 Perfect! My interface is transmitting at full rate (yes, I have a torrent client running, so the link is always 100% used in the outgoing direction).
 
+You may notice that a few lines exceed the 800kbit rate I specified. Don't worry about that. FireQOS is a shell script. I have done the most to make it precisely wait 1000ms minus the time it takes for a line to be calculated and printed, but shell scripting is not that accurate. The result is that, depending on your machine speed and load, you may see little variations. They are only a presentation problem. Your traffic is shaped at exactly the speed you specified by the kernel.
+
 You can also check the incoming direction my running `sudo ./fireqos.sh status world-in`.
 
-At this point we have just the proper interfaces set up, without any shaping, without any traffic classification. This is pretty much the same with no traffic control applied (in reality we are still a little bit better - FireQOS uses `sfq` by default for all classes, including the `default`. Since all traffic ends up in the `default` class, its `sfq` qdisc tries to be balance the bandwidth between the sockets, so even with this minimal config, our traffic is distributed with some fairness among all sockets).
+At this point we have just the proper interfaces set up, without any shaping, without any traffic classification. This is pretty much the same with no traffic control applied. In reality tough we are a little bit better - FireQOS uses `sfq` by default for all classes, including the `default`. Since all traffic ends up in the `default` class, its `sfq` qdisc tries to be balance the bandwidth between the sockets, so even with this minimal configuration, our traffic is distributed with some fairness among all sockets.
