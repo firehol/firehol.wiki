@@ -363,7 +363,7 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc balanced # <<< add
 
 As you can see 2 changes were made in this config:
 
-1. I added the keyword `balanced`, that instructs FireQOS to assign the same priority to all classes. This means the classes will compete for bandwidth, much like it is done without traffic control in place. Keep in mind that if you specify a `prio` to any `class`, it will overwrite this ballanced mode.
+1. I added the keyword `balanced`, that instructs FireQOS to assign the same priority to all classes. This means the classes will compete for bandwidth, much like it is done without traffic control in place. Keep in mind that if you specify a `prio` to any `class`, it will overwrite this balanced mode.
 
 2. I removed all committed rates from the classes. So all the classes are now equally competing with each other. You have to remove `prio` also from classes for this to work.
 
