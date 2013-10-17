@@ -55,8 +55,8 @@ Ok. It works. Let's now start the tutorial.
 
 The first step is to pick an interface to setup QoS. You can choose any interface you like. Even one with real traffic in it. We will not disrupt it.
 
-*** IMPORTANT ***
-> Tt is required from you to know the speed of the interface. It does not matter if it is symmetric or asymmetric. The only thing that can go wrong at this point, is to drain the interface by giving a very low speed for it at FireQOS. If you do set the right speed, traffic will not be disrupted at all. If you set it too low and there is a lot of traffic, you may end up locked out of your systems. *** So please be careful when choosing the speed ***.
+***IMPORTANT***
+> It is required from you to know the speed of the interface. It does not matter if it is symmetric or asymmetric. The only thing that can go wrong at this point, is to drain the interface by giving a very low speed for it at FireQOS. If you do set the right speed, traffic will not be disrupted at all. If you set it too low and there is a lot of traffic, you may end up locked out of your systems. *** So please be careful when choosing the speed ***.
 
 Now edit `/etc/firehol/fireqos.conf` and add these:
 
@@ -85,6 +85,7 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED
 
 `input` and `output` are FireQOS keywords that define the direction of traffic you want to control. This requires a bit more explanation:
 
+
 ##### Controlling Incoming Traffic
 
 FireQOS can set up class-full traffic shaping in both directions, both INPUT and OUTPUT. We all know that class-full QoS can only be applied to the output of an interface. How does FireQOS apply class-full traffic shaping on the INPUT of an interface?
@@ -96,13 +97,13 @@ When shaping incoming traffic, FireQOS will shape the incoming packets much like
 To minimize the time needed to dequeue the previous router, you should not use all the incoming bandwidth. If you give 90% of the bandwidth as the `rate` at the input interface definition, there will be enough bandwidth for your machine to learn quickly there is new traffic coming in and shape the traffic faster to the desired rate, for the parent router to be dequeued. VoIP will still have glitches, but they will be a lot less annoying.
 
 
-#### DSL based links
+##### DSL based links
 
 Another important parameter is the type of internet link you use. You may be connected to your router or modem via Ethernet. We don't care about this. What we are interested is the type of link your modem or router has with its remote end. If you are lucky to have an Ethernet internet link, everything is fine. You don't have to do anything more. But if your link is ATM based (like DSL), we need some information more:
 
 ATM (and therefore DSL) is cell based. This means that in order for your packets to be transmitted on the other side, they are encapsulated in ATM cell. This encapsulation adds some overheads. If you are transmitting very small packets (like VoIP does), the overheads can grow significantly as a percentage of the real traffic transmitted.
 
-> *** If you use an ATM based internet connection (like DSL), without proper overheads calculation, there is no way to get traffic shaping right. ***
+> ***If you use an ATM based internet connection (like DSL), without proper overheads calculation, there is no way to get traffic shaping right.***
 
 Of course, if you don't care about shaping at the moment and you just want to monitor the traffic passing through, you can skip this section and proceed to the next step.
 
