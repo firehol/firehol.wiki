@@ -1,0 +1,203 @@
+### FireQOS Tutorial
+
+This tutorial is a step by step for setting up traffic control on system. The steps followed will allow you to apply QoS without disrupting your current service or traffic.
+
+At the end of the tutorial you will have perfect traffic control on any interface you choose, but you can even use this guide, to set up FireQOS for just monitoring the traffic, without any traffic shaping at all.
+
+All instructions assume that you can edit `/etc/firehol/fireqos.conf`. This is the file FireQOS uses by default.
+
+
+#### PREPARATION: Download FireQOS
+
+Go to the directory you want to have download FireQOS and run:
+
+```sh
+git clone https://github.com/ktsaou/firehol.git firehol.git
+cd firehol.git
+git checkout origin/development
+```
+
+If you already have done this, you can update it any time with this:
+
+```sh
+cd firehol.git
+git pull origin
+git checkout origin/development
+```
+
+Now you have fireqos.sh in the current directory.
+Run it (without any config or arguments - it will not anything more than just printing some info):
+
+```sh
+# sudo ./fireqos.sh
+FireQOS v1.0 DEVELOPMENT
+(C) 2013 Costa Tsaousis, GPL
+
+./fireqos.sh start|stop|status <name>
+
+        start   activates traffic shapping rules
+                according to rules given in /etc/firehol/fireqos.conf
+
+        stop    stops all traffic shapping, on all interfaces
+
+        debug   same as 'start', but shows also the generated tc commands
+
+        status <name>
+                shows live usage for the interface <name>
+                the name given mathes the name of an interface statement
+                given in the config.
+```
+
+Ok. It works. Let's now start the tutorial.
+
+
+#### STEP 1: Pick an interface
+
+The first step is to pick an interface to setup QoS. You can choose any interface you like. Even one with real traffic in it. We will not disrupt it.
+
+*** IMPORTANT ***
+> Tt is required from you to know the speed of the interface. It does not matter if it is symmetric or asymmetric. The only thing that can go wrong at this point, is to drain the interface by giving a very low speed for it at FireQOS. If you do set the right speed, traffic will not be disrupted at all. If you set it too low and there is a lot of traffic, you may end up locked out of your systems. *** So please be careful when choosing the speed ***.
+
+Now edit `/etc/firehol/fireqos.conf` and add these:
+
+```sh
+DEVICE=dsl0
+INPUT_SPEED=12000kbit
+OUTPUT_SPEED=800kbit
+```
+`DEVICE` is the interface you will be using. `INPUT_SPEED` is the download speed of your interface. `OUTPUT_SPEED` is the upload speed of your interface.
+
+Note that there is no space between the number and the unit. You can also omit the unit if you use kbits/second. This unit (kbits/second) is the default for FireQOS speeds.
+
+Now, lets add the interface definitions. Unlike FireHOL, FireQOS requires from you to define INPUT and OUTPUT of interfaces separately. So for just one interface, you will have to define two interfaces in FireQOS: one `input` (traffic coming in) and one `output` (traffic going out). Each of these can be configured in a completely independent way.
+
+```sh
+DEVICE=dsl0
+INPUT_SPEED=12000kbit
+OUTPUT_SPEED=800kbit
+
+interface $DEVICE world-in input rate $INPUT_SPEED
+
+interface $DEVICE world-out output rate $OUTPUT_SPEED
+```
+
+`world-in` and `world-out` are just names. Use anything you like, but make sure it is just one word.
+
+`input` and `output` are FireQOS keywords that define the direction of traffic you want to control. This requires a bit more explanation:
+
+##### Controlling Incoming Traffic
+
+FireQOS can set up class-full traffic shaping in both directions, both INPUT and OUTPUT. We all know that class-full QoS can only be applied to the output of an interface. How does FireQOS apply class-full traffic shaping on the INPUT of an interface?
+
+FireQOS utilizes Linux kernel magic. Linux kernels have a special device called [IFB](http://www.linuxfoundation.org/collaborate/workgroups/networking/ifb). These devices can get incoming traffic from a real interface and provide you with the ability to shape this traffic on their virtual output. It sounds complicated. It is not. IFB devices do not interfere with routing or firewalling. FireQOS handles everything about IFB devices for you. They will be there, but you can ignore them.
+
+When shaping incoming traffic, FireQOS will shape the incoming packets much like it does for outgoing traffic. However there is a little difference. If your link is 100% used in the inbound direction (100% download), new incoming sockets will briefly fill the queues of the previous router in you path. This cannot be avoided. Once a few of these packets arrive at you, Linux kernel will recalculate the classes and shape the traffic accordingly. During this process the previous router in your path will be de-queued. If you are in the middle of a VoIP call, you may hear a little glitch when this happens, because the parent router may drop a few VoIP packets when its queues are full.
+
+To minimize the time needed to dequeue the previous router, you should not use all the incoming bandwidth. If you give 90% of the bandwidth as the `rate` at the input interface definition, there will be enough bandwidth for your machine to learn quickly there is new traffic coming in and shape the traffic faster to the desired rate, for the parent router to be dequeued. VoIP will still have glitches, but they will be a lot less annoying.
+
+
+#### DSL based links
+
+Another important parameter is the type of internet link you use. You may be connected to your router or modem via Ethernet. We don't care about this. What we are interested is the type of link your modem or router has with its remote end. If you are lucky to have an Ethernet internet link, everything is fine. You don't have to do anything more. But if your link is ATM based (like DSL), we need some information more:
+
+ATM (and therefore DSL) is cell based. This means that in order for your packets to be transmitted on the other side, they are encapsulated in ATM cell. This encapsulation adds some overheads. If you are transmitting very small packets (like VoIP does), the overheads can grow significantly as a percentage of the real traffic transmitted.
+
+> *** If you use an ATM based internet connection (like DSL), without proper overheads calculation, there is no way to get traffic shaping right. ***
+
+Of course, if you don't care about shaping at the moment and you just want to monitor the traffic passing through, you can skip this section and proceed to the next step.
+
+FireQOS can configure the kernel for proper ATM overheads calculation. To do it though, it needs the following information:
+
+1. The protocol used. This can either be `PPPoE`, `PPPoA`, `Bridged` or `IPoA`. Note that RFC 1483 Bridging should be PPPoE. `Bridged` should only be used when neither PPPoE nor PPPoA are used.
+2. The ATM encapsulation used. This can either be `VC/Mux` or `LLC/SNAP`
+3. The type of connection to your router / modem. This can either be `local` meaning that you have a DSL modem and you run PPPoE on your Linux (it does not matter if this is an Ethernet modem - if you run PPPoE on your Linux, you should use `local`), or `remote` meaning that you are connected to an Ethernet router that has your internet link attached.
+4. If you are connected to an DSL router (option `remote` above), it would be very helpful if you could also find the MTU.
+
+It is now time to login to your modem / router and find the above information.
+
+Mine for example, is PPPoE, LLC and I run PPPoE on my Linux box, therefore `local`. Since it is `local` I don't have to find the MTU. FireQOS will detect it.
+
+Here is an updated version of the config, updated with the DSL information:
+
+```sh
+DEVICE=dsl0
+INPUT_SPEED=12000kbit
+OUTPUT_SPEED=800kbit
+
+interface $DEVICE world-in input rate $INPUT_SPEED adsl local pppoe-llc
+
+interface $DEVICE world-out output rate $OUTPUT_SPEED adsl local pppoe-llc
+```
+
+The first parameter of `adsl` can either be `pppoe-llc`, `pppoe-vcmux`, `pppoa-llc`, `pppoa-vcmux`, `ipoa-llc`, `ipoa-vcmux`, `bridged-llc`, `bridged-vcmux`.
+
+If you have to specify an MTU, just append `mtu XXXX` to each interface.
+
+---
+
+Now we are ready for our first run. Without giving anything else, lets run it with `sudo ./fireqos.sh start`:
+
+```sh
+# sudo ./fireqos.sh start
+FireQOS v1.0 DEVELOPMENT
+(C) 2013 Costa Tsaousis, GPL
+
+: interface dsl0 world-in input rate 12000kbit adsl local pppoe-llc (ifb1, MTU 1492, quantum 1492)
+:       class default (1:5000, prio 1)
+
+: interface dsl0 world-out output rate 800kbit adsl local pppoe-llc (dsl0, MTU 1492, quantum 1492)
+:       class default (1:5000, prio 1)
+
+
+All Done!. Enjoy...
+bye...
+```
+
+Applied! As you can see, FireQOS found the MTU and added by itself the `default` class. The `default` class is the one that gets all traffic we leave unclassified. We will discuss classification in detail later.
+
+Let's now see the traffic we are sending with `sudo ./fireqos.sh status world-out`. We expect to see just one class, the `default`, having all the traffic we are sending out.
+
+```sh
+# sudo ./fireqos.sh status world-out
+Password:
+FireQOS v1.0 DEVELOPMENT
+(C) 2013 Costa Tsaousis, GPL
+
+world-out: dsl0 output => dsl0, type: adsl, overhead: 40
+Rate: 800Kbit/s, min: 12Kbit/s
+Values in Kbit/s
+
+ CLASS defaul
+CLASSI 1:5000
+PRIORI      1
+COMMIT     12
+   MAX    800
+
+
+   world-out (dsl0 output => dsl0) - values in Kbit/s
+ TOTAL defaul
+   812    812
+   802    802
+   811    811
+   795    795
+   817    817
+   797    797
+   808    808
+   803    803
+   811    811
+   795    795
+   806    806
+   804    804
+   806    806
+   807    807
+   795    795
+   817    817
+```
+
+Press Control-C to stop it.
+
+Perfect! My interface is transmitting at full rate (yes, I have a torrent client running, so the link is always 100% used in the outgoing direction).
+
+You can also check the incoming direction my running `sudo ./fireqos.sh status world-in`.
+
+At this point we have just the proper interfaces set up, without any shaping, without any traffic classification. This is pretty much the same with no traffic control applied (in reality we are still a little bit better - FireQOS uses `sfq` by default for all classes, including the `default`. Since all traffic ends up in the `default` class, its `sfq` qdisc tries to be balance the bandwidth between the sockets, so even with this minimal config, our traffic is distributed with some fairness among all sockets).
