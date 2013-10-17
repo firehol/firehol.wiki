@@ -199,7 +199,7 @@ Press Control-C to stop it.
 
 Perfect! My interface is transmitting at full rate (yes, I have a torrent client running, so the link is always 100% used in the outgoing direction).
 
-You may notice that a few lines exceed the 800kbit rate I specified. Don't worry about that. FireQOS is a shell script. I have done the most to make it precisely wait 1000ms minus the time it takes for a line to be calculated and printed, but shell scripting is not that accurate. The result is that, depending on your machine speed and load, you may see little variations. They are only a presentation problem. Your traffic is shaped at exactly the speed you specified by the kernel.
+You may notice that a few lines exceed the 800kbit rate I specified. Don't worry about that. FireQOS is a shell script. I have done the most to make it precisely wait 1000ms minus the time it takes for a line to be calculated and printed, but shell scripting is not that accurate. The result is that, depending on your machine speed and load, you may see little variations. They are only a presentation problem. Your traffic is shaped by the kernel at exactly the speed you specified.
 
 You can also check the incoming direction my running `sudo ./fireqos.sh status world-in`.
 
@@ -220,7 +220,7 @@ In my case, for my home ADSL connection, I have a few facts:
 4. I would like my SSH sessions to be preferred over all the above, so if I run an SSH session I would like it to be as interactive as possible, like nothing else is running on the link.
 5. I run an asterisk with VoIP. My family is very sensitive about phone call quality. So I need my phones to be perfect all the time.
 
-I'll add one class for each of the above and I'll do it in reverse order: **the most important class at the top**. I want them in order of importance, since later I am going to classify packets, assign packets to classes. I want to have the fewest classifications possible. The idea is that important traffic most probably will be easy to classify. We will have to find the exact packets we need, out of the thousands of packets passing through. So, to make my life easy, I prefer to put the important classes at the top. There is another reason too, but we will talk about it later.
+I'll add one class for each of the above and I'll do it in reverse order: **the most important class at the top**. I want them in order of importance, since later I am going to classify traffic, assign packets to classes. I want to have the fewest classifications possible. The idea is that important traffic will most probably be easy to classify. We will have to find the exact packets we need, out of the thousands of packets passing through. So, to make my life easy, I prefer to put the important classes at the top. There is another reason too, but we will talk about it later.
 
 So, here are the classes in order of importance:
 
@@ -247,7 +247,7 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED adsl local pppoe-llc
 Lets apply this:
 
 ```sh
- sudo ./fireqos.sh start
+# sudo ./fireqos.sh start
 FireQOS v1.0 DEVELOPMENT
 (C) 2013 Costa Tsaousis, GPL
 
@@ -277,7 +277,7 @@ FireQOS added the `default` class again.
 Let's now see what is happening to traffic:
 
 ```sh
-sudo ./fireqos.sh status world-out
+# sudo ./fireqos.sh status world-out
 FireQOS v1.0 DEVELOPMENT
 (C) 2013 Costa Tsaousis, GPL
 
