@@ -210,17 +210,17 @@ At this point we have just the proper interfaces set up, without any shaping, wi
 
 Using classes you group traffic together. Once you have grouped all traffic in classes, you can then define how the classes relate to each other. Traffic control is applied at the class level.
 
-FireQOS is very flexible in this area. You can define classes and groups of classes in any manner you like. You can have classes, groups of classes, groups of groups of classes, etc, with virtually no limit. The only limitation FireQOS has is that each interface can get up to 5.000 classes (I don't know if the Linux Kernel has a lower limit though - I guess it does not).
+FireQOS is very flexible in this area. You can define classes and groups of classes in any manner you like. You can have classes, groups of classes, groups of groups of classes, etc, with virtually no limit. The only limitation FireQOS has is that each interface can get up to 5.000 classes (I don't know if the Linux Kernel has a lower limit though - I guess Linux Kernel can go at least twice that).
 
 In my case, for my home ADSL connection, I have a few facts:
 
-1. I have torrents running all the time. I want them to use all the bandwidth available, but I don't want them to be a problem for anything else. When anything else is running on the link, I need them to be shaped to almost zero, allowing everything else to get all the bandwidth of the link.
+1. I have torrents running all the time. I want them to use all the bandwidth available, but I don't want them to be a problem for anything else. When anything else is running on the link, I need them to use only the bandwidth not needed, even if they have to be shaped to almost zero.
 2. I have normal internet surfing needs. I want surfing to be preferred over torrents, so that regular web surfing or web downloads be as speedy as possible.
-3. I have a few VPNs. These are my personal VPNs, meaning that most of the time are idle. I would like VPNs to be given enough bandwidth when I am trying to do anything with them. I don't want them though to monopolize all the bandwidth. If I download something, I would prefer to have the bandwidth spread among the two.
-4. I would like my SSH sessions to be preferred over all the above, so if I run an SSH session I would like it to be as interactive as possible, just like nothing else is running on the link.
+3. I have a few VPNs. These are my personal VPNs, meaning that most of the time are idle. I would like VPNs to be given enough bandwidth when I am trying to do anything with them. I don't want them though to monopolize all the bandwidth. If I download something at the same time, I would prefer to have the bandwidth spread among vpn and surfing.
+4. I would like my SSH sessions to be preferred over all the above, so if I run an SSH session I would like it to be as interactive as possible, like nothing else is running on the link.
 5. I run an asterisk with VoIP. My family is very sensitive about phone call quality. So I need my phones to be perfect all the time.
 
-I'll add one class for each of the above. I'll do it in reverse order: **the most important on the top**. This is important, since later I am going to classify packets, assign them to classes. I want to have the fewer classifications possible. The idea is that important traffic most probably will be easy to classify, we will be able to find the exact packets out of the thousands of packets passing through.
+I'll add one class for each of the above and I'll do it in reverse order: **the most important class at the top**. I want them in order of importance, since later I am going to classify packets, assign packets to classes. I want to have the fewest classifications possible. The idea is that important traffic most probably will be easy to classify. We will have to find the exact packets we need, out of the thousands of packets passing through. So, to make my life easy, I prefer to put the important classes at the top. There is another reason too, but we will talk about it later.
 
 So, here are the classes in order of importance:
 
@@ -243,3 +243,72 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED adsl local pppoe-llc
    class surfing
    class torrents
 ```
+
+Lets apply this:
+
+```sh
+ sudo ./fireqos.sh start
+FireQOS v1.0 DEVELOPMENT
+(C) 2013 Costa Tsaousis, GPL
+
+: interface dsl0 world-in input rate 12000kbit adsl local pppoe-llc (ifb1, MTU 1492, quantum 1492)
+:       class voip (1:11, prio 1)
+:       class interactive (1:12, prio 2)
+:       class vpns (1:13, prio 3)
+:       class surfing (1:14, prio 4)
+:       class torrents (1:15, prio 5)
+:       class default (1:5000, prio 6)
+
+: interface dsl0 world-out output rate 800kbit adsl local pppoe-llc (dsl0, MTU 1492, quantum 1492)
+:       class voip (1:11, prio 1)
+:       class interactive (1:12, prio 2)
+:       class vpns (1:13, prio 3)
+:       class surfing (1:14, prio 4)
+:       class torrents (1:15, prio 5)
+:       class default (1:5000, prio 6)
+
+
+All Done!. Enjoy...
+bye...
+```
+
+FireQOS added the `default` class again.
+
+Let's now see what is happening to traffic:
+
+```sh
+sudo ./fireqos.sh status world-out
+FireQOS v1.0 DEVELOPMENT
+(C) 2013 Costa Tsaousis, GPL
+
+
+world-out: dsl0 output => dsl0, type: adsl, overhead: 40
+Rate: 800Kbit/s, min: 12Kbit/s
+Values in Kbit/s
+
+ CLASS   voip intera   vpns surfin torren defaul
+CLASSI   1:11   1:12   1:13   1:14   1:15 1:5000
+PRIORI      1      2      3      4      5      6
+COMMIT     12     12     12     12     12     12
+   MAX    800    800    800    800    800    800
+
+
+   world-out (dsl0 output => dsl0) - values in Kbit/s
+ TOTAL   voip intera   vpns surfin torren defaul
+   424      -      -      -      -      -    424
+   303      -      -      -      -      -    303
+   655      -      -      -      -      -    655
+   685      -      -      -      -      -    685
+   544      -      -      -      -      -    544
+   659      -      -      -      -      -    659
+   606      -      -      -      -      -    606
+   717      -      -      -      -      -    717
+   664      -      -      -      -      -    664
+   787      -      -      -      -      -    787
+   659      -      -      -      -      -    659
+   407      -      -      -      -      -    407
+   684      -      -      -      -      -    684
+   458      -      -      -      -      -    458
+```
+
+Ok. Traffic is still at the default class.
