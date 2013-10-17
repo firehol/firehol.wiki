@@ -327,7 +327,7 @@ This will tcpdump the traffic classified to this class, for you to examine. You 
 If you are not sure about the rates you need to commit to every class, there is a simple method to classify traffic without shaping it. Use this:
 
 ```sh
-interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc ballanced # <<< added 'ballanced' here
+interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc balanced # <<< added 'balanced' here
     class voip                                # <<< remove committed rate and prio
         match udp port 5060
         match udp dports 10000:10100
@@ -363,11 +363,11 @@ interface ppp0 adsl-in input rate 10Mbit adsl local pppoe-llc ballanced # <<< ad
 
 As you can see 2 changes were made in this config:
 
-1. I added the keyword `ballanced`, that instructs FireQOS to assign the same priority to all classes. This means the classes will compete for bandwidth, much like it is done without traffic control in place. Keep in mind that if you specify a `prio` to any `class`, it will overwrite this ballanced mode.
+1. I added the keyword `balanced`, that instructs FireQOS to assign the same priority to all classes. This means the classes will compete for bandwidth, much like it is done without traffic control in place. Keep in mind that if you specify a `prio` to any `class`, it will overwrite this ballanced mode.
 
 2. I removed all committed rates from the classes. So all the classes are now equally competing with each other. You have to remove `prio` also from classes for this to work.
 
-After applying this, you get no traffic shaping at all. It is safe to apply such a policy on any interface you have, even on production servers. Keep in mind: a) ballanced priorities on classes, c) no committed rate or `prio` on classes.
+After applying this, you get no traffic shaping at all. It is safe to apply such a policy on any interface you have, even on production servers. Keep in mind: a) balanced priorities on classes, c) no committed rate or `prio` on classes.
 
 Once you have applied this, you can use the `status` option of FireQOS to check how much bandwidth every class uses, `tcpdump` the traffic in any class, experiment with different matches, without disrupting your environment.
 
