@@ -366,13 +366,13 @@ The following options can be given to both interfaces and classes.
 
  `quantum` is inherited from interfaces to classes and from group classes to their subclasses.
 
-* **priority** or **ballanced**
+* **priority** or **balanced**
 
  These parameters set the priority mode of the child classes.
 
  `priority` is the default mode, where FireQOS assigns an incremental priority to each class. In this mode, the first class takes `prio 1`, the second `prio 2`, etc. When a class has a higher `prio` than the others (higher = smaller number), this high priority class will get all the spare bandwidth available, when it needs it. Spare bandwidth will be allocate to lower priority classes, only when the higher priority ones do not need it.
 
- `ballanced` mode gives `prio 100` to all child classes. When multiple classes have the same `prio`, the spare bandwidth available is spread among them, proportionaly to their committed rate. The value `100` can be overwritten by setting `FIREQOS_BALLANCED_PRIO=X` at the top of the config file, where X is the `prio` you want the ballanced mode to assign for all classes.
+ `balanced` mode gives `prio 100` to all child classes. When multiple classes have the same `prio`, the spare bandwidth available is spread among them, proportionaly to their committed rate. The value `100` can be overwritten by setting `FIREQOS_BALANCED_PRIO=X` at the top of the config file, where X is the `prio` you want the balanced mode to assign for all classes.
 
  The priority mode can be set in interfaces and class groups. The effect is the same. The classes that are defined as child classes, will get by default the calculated class `prio` based on the priority mode given.
 
