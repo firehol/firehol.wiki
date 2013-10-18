@@ -189,10 +189,6 @@ COMMIT     12
    808    808
    803    803
    811    811
-   795    795
-   806    806
-   804    804
-   806    806
    807    807
    795    795
    817    817
@@ -309,9 +305,6 @@ COMMIT     12     12     12     12     12     12
    685      -      -      -      -      -    685
    544      -      -      -      -      -    544
    659      -      -      -      -      -    659
-   606      -      -      -      -      -    606
-   717      -      -      -      -      -    717
-   664      -      -      -      -      -    664
    787      -      -      -      -      -    787
    659      -      -      -      -      -    659
    407      -      -      -      -      -    407
@@ -354,23 +347,23 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE balanced  # <<< 
    class torrents
 ```
 
-If you apply this configuration, you will get exactly the same result as before, but this time all classes will have `prio 100`. This ensures that once we assign some traffic to higher priority classes, these classes will not monopolize the available bandwidth. Of course, classes should have different priorities for achieve our goal. We will assign them priorities at the next step, where we will discuss traffic shaping. For the moment, this `balanced` policy allows us to experiment with classification, without worrying about the currently running traffic. We will not disrupt it.
+If you apply this configuration, you will get exactly the same result as before, but this time all classes will have `prio 100`. This ensures that once we assign some traffic to higher priority classes, these classes will not monopolize the available bandwidth. Of course, classes should have different priorities to achieve our goal. We will assign them priorities at the next step, where we will discuss traffic shaping. For the moment, this `balanced` policy allows us to experiment with classification, without worrying about the currently running traffic. We will not disrupt it.
 
 ---
 
 To classify traffic, we define `match` statements within each class. Each `match` statement will match some traffic and move it off the `default` class, to the class the `match` statement appears under.
 
-We can `match` traffic using the various characteristics of the packets. The key characteristics would be: source or destination IPs, source or destination ports and protocols. FireQOS supports more matches, like TOS (Type Of Services), iptables MARKs, TCP options (ACKs, SYNs), etc. In this tutorial though, we will focus on the basic matches: IPs, ports and protocols.
+We can `match` traffic using the various characteristics of the packets. The key characteristics would be: source or destination IPs, source or destination ports and protocols. FireQOS supports more matches, like TOS (Type Of Service), iptables MARKs, TCP options (ACKs, SYNs), etc. In this tutorial though, we will focus on the basic matches: IPs, ports and protocols.
 
 Keep in mind that, unlike FireHOL where you are expected to be very precise on the traffic you allow, in FireQOS it is perfectly acceptable to loosely match traffic. You can match whole blocks of IPs or ports, even blocks that should never occur. This will not affect your security, or traffic control quality.
 
 ##### Classifying normal surfing traffic
 
-Lets see how we can match traffic for the `surfing` class. Almost all servers we consider normal surfing listen on TCP ports ranging from 0 to 1000. http is tcp/80, https is tcp/443, imap is tcp/143, imaps is tcp/993, smtp is tcp/25, smtps is tcp/465, etc.
+Lets see how we can match traffic for the `surfing` class. Almost all servers who serve us for "normal internet surfing" listen on TCP ports ranging from 0 to 1000. http is tcp/80, https is tcp/443, imap is tcp/143, imaps is tcp/993, smtp is tcp/25, smtps is tcp/465, etc.
 
-In the incoming direction (`input` interface), traffic is coming to our network from these ports. So to classify surfing traffic, we could do `match tcp sports 0:1000`.
+In the incoming direction (`input` interface), traffic is coming to our network from these ports. So to classify surfing traffic, we could do `match tcp sports 0:1000`. `sports` stands for source ports.
 
-In the outgoing direction (`output` interface), traffic is going out from our network to these ports. So, we could do `match tcp dports 0:1000`.
+In the outgoing direction (`output` interface), traffic is going out from our network to these ports. So, we could do `match tcp dports 0:1000`. `dports` stands for destination ports.
 
 Lets see it:
 
@@ -435,7 +428,7 @@ Applied! FireQOS gave `prio 100` to all classes as it was asked to, by the `bala
 Lets now see the traffic:
 
 ```sh
- sudo ./fireqos.sh status world-out
+# sudo ./fireqos.sh status world-out
 FireQOS v1.0 DEVELOPMENT
 (C) 2013 Costa Tsaousis, GPL
 
@@ -453,22 +446,16 @@ COMMIT     12     12     12     12     12     12
 
    world-out (dsl0 output => dsl0) - values in Kbit/s
  TOTAL   voip intera   vpns surfin torren defaul
-   795      -      -      -    121      -    675
    784      -      -      -      2      -    783
    797      -      -      -     25      -    772
    806      -      -      -      1      -    805
    802      -      -      -     15      -    787
-   806      -      -      -    155      -    651
-   805      -      -      -      -      -    805
-   793      -      -      -      -      -    793
-   803      -      -      -     64      -    739
    807      -      -      -     11      -    795
    801      -      -      -      3      -    798
    787      -      -      -     76      -    711
-   795      -      -      -    247      -    548
    817      -      -      -     13      -    803
    793      -      -      -      1      -    792
    805      -      -      -     96      -    709
 ```
 
-Nice. As you can see, the `surfing` class got some traffic. These are normal web traffic going out (I asked status on `world-out`).
+Nice. As you can see, the `surfing` class got some traffic. This is normal internet surfing traffic going out (I asked status on `world-out`).
