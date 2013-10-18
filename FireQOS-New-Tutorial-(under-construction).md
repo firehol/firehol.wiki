@@ -220,7 +220,7 @@ In my case, for my home ADSL connection, I have a few facts:
 4. I would like my SSH sessions to be preferred over all the above, so if I run an SSH session I would like it to be as interactive as possible, like nothing else is running on the link.
 5. I run an asterisk with VoIP. My family is very sensitive about phone call quality. So I need my phones to be perfect all the time.
 
-In other words, ***I want to have my link 100% used all the time, but at the same time, for all important things I do, I need to have all the bandwidth available.***
+In other words, ***I want to have my link 100% used all the time, but at the same time, for all important things I do, I need to have all the bandwidth available.*** Of course, if our needs are different and, for example, you need to somehow balance the classes, or limit the maximum bandwidth that can be used by any class, FireQOS can do it. More about that later.
 
 I am going to add one class for each of the above and I'll do it in reverse order: **the most important class at the top**. I want them in order of importance, since later I am going to classify traffic, i.e. assign packets to classes. For this classification I'll have to find the exact packets we need, out of the thousands of packets passing through. So, to make my life easy, I prefer to put the important classes at the top, hopping that it will be easier to match the important stuff and leave all other traffic to the `default` class. There is another reason too, but we will talk about it later.
 
