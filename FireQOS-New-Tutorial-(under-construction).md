@@ -314,3 +314,77 @@ COMMIT     12     12     12     12     12     12
 ```
 
 Ok. Traffic is still at the default class.
+
+We are now ready to classify traffic.
+
+#### Classifying Traffic
+
+Classification is the process for assigning traffic to classes. Once all traffic is assigned to classes, we will discuss traffic shaping.
+
+Before we start experimenting with traffic classification though, there is one change we have to make to our configuration, **to ensure we will not disrupt the currently running traffic**. The way our configuration is now, each class is assigned a different priority. You can find this priority as `prio X` in FireQOS output when we applied our configuration, but also as the PRIORITY line in FireQOS status output. The priority is increased for every class. The class with the higher priority is the first (lower `prio`).
+
+We will see in detail later what priority does. For the moment we need all classes to have the same priority to ensure no class can monopolize the available traffic. To accomplish this, we just add the keyword `balanced` to the interface, like this:
+
+```sh
+DEVICE=dsl0
+INPUT_SPEED=12000kbit
+OUTPUT_SPEED=800kbit
+
+interface $DEVICE world-in input rate $INPUT_SPEED adsl local pppoe-llc balanced     # <<< added 'balanced'
+   class voip
+   class interactive
+   class vpns
+   class surfing
+   class torrents
+
+interface $DEVICE world-out output rate $OUTPUT_SPEED adsl local pppoe-llc balanced  # <<< added 'balanced'
+   class voip
+   class interactive
+   class vpns
+   class surfing
+   class torrents
+```
+
+If you apply this configuration, you will get exactly the same result as before, but this time all classes will have `prio 100`. This ensures that once we assign some traffic to higher priority classes, these classes will not monopolize the available bandwidth. Of course, classes should have different priorities for achieve our goal. We will assign them priorities at the next chapter, where we will discuss traffic shaping. For the moment, this `balanced` policy allows us to experiment with classification, without worrying about the currently running traffic. We will not disrupt it.
+
+---
+
+To classify traffic, we define `match` statements within each class. Each `match` statement will match some traffic and move it off the `default` class, to the class the `match` statement appears under.
+
+We can `match` traffic using the various characteristics of the packets. The key characteristics would be: source or destination IPs, source or destination ports and protocols. FireQOS supports more matches, like TOS (Type Of Services), iptables MARKs, TCP options (ACKs, SYNs), etc. In this tutorial though, we will focus on the basic matches: IPs, ports and protocols.
+
+Keep in mind that, unlike FireHOL where you are expected to be very precise on the traffic you allow, in FireQOS it is perfectly acceptable to loosely match traffic. You can match whole blocks of IPs or ports, even blocks that should never occur. This will not affect your security, neither traffic control quality.
+
+##### Classifying normal surfing traffic
+
+Lets see how we can match traffic for the `surfing` class. Almost all servers we consider normal surfing listen on TCP ports ranging from 0 to 1000. http is tcp/80, https is tcp/443, imap is tcp/143, imaps is tcp/993, smtp is tcp/25, smtps is tcp/465, etc.
+
+In the incoming direction (`input` interface), traffic is coming to our network from these ports. So to classify surfing traffic, we could do `match tcp sports 0:1000`.
+
+In the outgoing direction (`output` interface), traffic is going out from our network to these ports. So, we could do `match tcp dports 0:1000`.
+
+Lets see it:
+
+```sh
+DEVICE=dsl0
+INPUT_SPEED=12000kbit
+OUTPUT_SPEED=800kbit
+
+interface $DEVICE world-in input rate $INPUT_SPEED adsl local pppoe-llc balanced
+   class voip
+   class interactive
+   class vpns
+   class surfing
+      match tcp sports 0:1000       # <<< match TCP traffic from ports 0-1000
+	
+   class torrents
+
+interface $DEVICE world-out output rate $OUTPUT_SPEED adsl local pppoe-llc balanced
+   class voip
+   class interactive
+   class vpns
+   class surfing
+      match tcp dports 0:1000       # <<< match TCP traffic to ports 0-1000
+	
+   class torrents
+```
