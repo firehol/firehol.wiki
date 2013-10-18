@@ -246,7 +246,7 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED adsl local pppoe-llc
    class torrents
 ```
 
-Lets apply this:
+Lets apply this. Again, using this config we will not disrupt the traffic. We expect to see all classes configured, but all the traffic will again be running through the default class.
 
 ```sh
 # sudo ./fireqos.sh start
