@@ -124,13 +124,16 @@ Here is an updated version of the config, updated with the DSL information:
 DEVICE=dsl0
 INPUT_SPEED=12000kbit
 OUTPUT_SPEED=800kbit
+LINKTYPE="adsl local pppoe-llc"
 
-interface $DEVICE world-in input rate $INPUT_SPEED adsl local pppoe-llc
+interface $DEVICE world-in input rate $INPUT_SPEED $LINKTYPE
 
-interface $DEVICE world-out output rate $OUTPUT_SPEED adsl local pppoe-llc
+interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE
 ```
 
-The first parameter of `adsl` can either be `pppoe-llc`, `pppoe-vcmux`, `pppoa-llc`, `pppoa-vcmux`, `ipoa-llc`, `ipoa-vcmux`, `bridged-llc`, `bridged-vcmux`.
+I used the variable LINKTYPE, so that for the rest of the tutorial you can just copy-paste the interfaces. Put your LINKTYPE at the variable.
+
+The second parameter of `adsl` can either be `pppoe-llc`, `pppoe-vcmux`, `pppoa-llc`, `pppoa-vcmux`, `ipoa-llc`, `ipoa-vcmux`, `bridged-llc`, `bridged-vcmux`.
 
 If you also found the MTU, just append `mtu XXXX` to each interface.
 
@@ -230,15 +233,18 @@ So, here are the classes in order of importance:
 DEVICE=dsl0
 INPUT_SPEED=12000kbit
 OUTPUT_SPEED=800kbit
+LINKTYPE="adsl local pppoe-llc"
 
-interface $DEVICE world-in input rate $INPUT_SPEED adsl local pppoe-llc
+# ------------- COPY & PASTE BELLOW THIS POINT -------------
+
+interface $DEVICE world-in input rate $INPUT_SPEED $LINKTYPE
    class voip
    class interactive
    class vpns
    class surfing
    class torrents
 
-interface $DEVICE world-out output rate $OUTPUT_SPEED adsl local pppoe-llc
+interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE
    class voip
    class interactive
    class vpns
@@ -329,15 +335,18 @@ We will see in detail later what priority does. For the moment we need all class
 DEVICE=dsl0
 INPUT_SPEED=12000kbit
 OUTPUT_SPEED=800kbit
+LINKTYPE="adsl local pppoe-llc"
 
-interface $DEVICE world-in input rate $INPUT_SPEED adsl local pppoe-llc balanced     # <<< added 'balanced'
+# ------------- COPY & PASTE BELLOW THIS POINT -------------
+
+interface $DEVICE world-in input rate $INPUT_SPEED $LINKTYPE balanced     # <<< added 'balanced'
    class voip
    class interactive
    class vpns
    class surfing
    class torrents
 
-interface $DEVICE world-out output rate $OUTPUT_SPEED adsl local pppoe-llc balanced  # <<< added 'balanced'
+interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE balanced  # <<< added 'balanced'
    class voip
    class interactive
    class vpns
@@ -369,8 +378,11 @@ Lets see it:
 DEVICE=dsl0
 INPUT_SPEED=12000kbit
 OUTPUT_SPEED=800kbit
+LINKTYPE="adsl local pppoe-llc"
 
-interface $DEVICE world-in input rate $INPUT_SPEED adsl local pppoe-llc balanced
+# ------------- COPY & PASTE BELLOW THIS POINT -------------
+
+interface $DEVICE world-in input rate $INPUT_SPEED $LINKTYPE balanced
    class voip
    class interactive
    class vpns
@@ -379,7 +391,7 @@ interface $DEVICE world-in input rate $INPUT_SPEED adsl local pppoe-llc balanced
 	
    class torrents
 
-interface $DEVICE world-out output rate $OUTPUT_SPEED adsl local pppoe-llc balanced
+interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE balanced
    class voip
    class interactive
    class vpns
