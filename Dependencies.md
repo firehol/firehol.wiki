@@ -1,4 +1,4 @@
-In addition to bash, in order to run sanewall you need the following programs installed. They are commonly pre-installed on modern Linux distributions. FireHOL will refuse to run if it does not find the prerequisites.
+In addition to bash, in order to run FireHOL you need the following programs installed. They are commonly pre-installed on modern Linux distributions. FireHOL will refuse to run if it does not find the prerequisites.
 
 One of:
 
