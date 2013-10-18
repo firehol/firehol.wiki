@@ -319,11 +319,11 @@ We are now ready to classify traffic.
 
 #### Classifying Traffic
 
-Classification is the process for assigning traffic to classes. Once all traffic is assigned to classes, we will discuss traffic shaping.
+Classification is the process of assigning traffic to classes. Once all traffic is assigned to classes, we will discuss traffic shaping.
 
-Before we start experimenting with traffic classification though, there is one change we have to make to our configuration, **to ensure we will not disrupt the currently running traffic**. The way our configuration is now, each class is assigned a different priority. You can find this priority as `prio X` in FireQOS output when we applied our configuration, but also as the PRIORITY line in FireQOS status output. The priority is increased for every class. The class with the higher priority is the first (lower `prio`).
+Before we start experimenting with traffic classification though, there is one change we have to make to our configuration, **to ensure we will not disrupt the currently running traffic**. The way our configuration is now, each class is assigned a different priority. You can find this priority as `prio X` in FireQOS output when we applied our configuration, but also as the PRIORITY line in FireQOS status output. The priority is increased for every class. The class with the higher priority is the first (`prio 1`).
 
-We will see in detail later what priority does. For the moment we need all classes to have the same priority to ensure no class can monopolize the available traffic. To accomplish this, we just add the keyword `balanced` to the interface, like this:
+We will see in detail later what priority does. For the moment we need all classes to have the same priority to ensure no class can monopolize the available traffic. To accomplish this, we just add the keyword `balanced` to each interface, like this:
 
 ```sh
 DEVICE=dsl0
@@ -345,7 +345,7 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED adsl local pppoe-llc balan
    class torrents
 ```
 
-If you apply this configuration, you will get exactly the same result as before, but this time all classes will have `prio 100`. This ensures that once we assign some traffic to higher priority classes, these classes will not monopolize the available bandwidth. Of course, classes should have different priorities for achieve our goal. We will assign them priorities at the next chapter, where we will discuss traffic shaping. For the moment, this `balanced` policy allows us to experiment with classification, without worrying about the currently running traffic. We will not disrupt it.
+If you apply this configuration, you will get exactly the same result as before, but this time all classes will have `prio 100`. This ensures that once we assign some traffic to higher priority classes, these classes will not monopolize the available bandwidth. Of course, classes should have different priorities for achieve our goal. We will assign them priorities at the next step, where we will discuss traffic shaping. For the moment, this `balanced` policy allows us to experiment with classification, without worrying about the currently running traffic. We will not disrupt it.
 
 ---
 
@@ -353,7 +353,7 @@ To classify traffic, we define `match` statements within each class. Each `match
 
 We can `match` traffic using the various characteristics of the packets. The key characteristics would be: source or destination IPs, source or destination ports and protocols. FireQOS supports more matches, like TOS (Type Of Services), iptables MARKs, TCP options (ACKs, SYNs), etc. In this tutorial though, we will focus on the basic matches: IPs, ports and protocols.
 
-Keep in mind that, unlike FireHOL where you are expected to be very precise on the traffic you allow, in FireQOS it is perfectly acceptable to loosely match traffic. You can match whole blocks of IPs or ports, even blocks that should never occur. This will not affect your security, neither traffic control quality.
+Keep in mind that, unlike FireHOL where you are expected to be very precise on the traffic you allow, in FireQOS it is perfectly acceptable to loosely match traffic. You can match whole blocks of IPs or ports, even blocks that should never occur. This will not affect your security, or traffic control quality.
 
 ##### Classifying normal surfing traffic
 
@@ -388,3 +388,75 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED adsl local pppoe-llc balan
 	
    class torrents
 ```
+
+Apply it (it will not disrupt the traffic):
+
+```sh
+# sudo ./fireqos.sh start
+FireQOS v1.0 DEVELOPMENT
+(C) 2013 Costa Tsaousis, GPL
+
+
+: interface dsl0 world-in input rate 12000kbit adsl local pppoe-llc balanced (ifb1, MTU 1492, quantum 1492)
+:       class voip (1:11, prio 100)
+:       class interactive (1:12, prio 100)
+:       class vpns (1:13, prio 100)
+:       class surfing (1:14, prio 100)
+:       class torrents (1:15, prio 100)
+:       class default (1:5000, prio 100)
+
+: interface dsl0 world-out output rate 800kbit adsl local pppoe-llc balanced (dsl0, MTU 1492, quantum 1492)
+:       class voip (1:11, prio 100)
+:       class interactive (1:12, prio 100)
+:       class vpns (1:13, prio 100)
+:       class surfing (1:14, prio 100)
+:       class torrents (1:15, prio 100)
+:       class default (1:5000, prio 100)
+
+
+All Done!. Enjoy...
+bye...
+```
+
+Applied! FireQOS gave `prio 100` to all classes as it was asked to, by the `balanced` keyword.
+
+Lets now see the traffic:
+
+```sh
+ sudo ./fireqos.sh status world-out
+FireQOS v1.0 DEVELOPMENT
+(C) 2013 Costa Tsaousis, GPL
+
+
+world-out: dsl0 output => dsl0, type: adsl, overhead: 40
+Rate: 800Kbit/s, min: 12Kbit/s
+Values in Kbit/s
+
+ CLASS   voip intera   vpns surfin torren defaul
+CLASSI   1:11   1:12   1:13   1:14   1:15 1:5000
+PRIORI    100    100    100    100    100    100
+COMMIT     12     12     12     12     12     12
+   MAX    800    800    800    800    800    800
+
+
+   world-out (dsl0 output => dsl0) - values in Kbit/s
+ TOTAL   voip intera   vpns surfin torren defaul
+   795      -      -      -    121      -    675
+   784      -      -      -      2      -    783
+   797      -      -      -     25      -    772
+   806      -      -      -      1      -    805
+   802      -      -      -     15      -    787
+   806      -      -      -    155      -    651
+   805      -      -      -      -      -    805
+   793      -      -      -      -      -    793
+   803      -      -      -     64      -    739
+   807      -      -      -     11      -    795
+   801      -      -      -      3      -    798
+   787      -      -      -     76      -    711
+   795      -      -      -    247      -    548
+   817      -      -      -     13      -    803
+   793      -      -      -      1      -    792
+   805      -      -      -     96      -    709
+```
+
+Nice. As you can see, the `surfing` class got some traffic. These are normal web traffic going out (I asked status on `world-out`).
