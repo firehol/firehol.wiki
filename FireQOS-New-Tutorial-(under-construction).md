@@ -522,11 +522,11 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE balanced
 
 ##### Classifying VoIP, VPNs and Facetime traffic
 
-For VoIP I use SIP. SIP is udp/5060. I will match it for both source and destination ports, since my asterisk accepts call too: `match udp port 5060`.
+For VoIP I use SIP. SIP is udp/5060. I will match both source and destination ports, since my asterisk listens on this port too: `match udp port 5060`.
 
-However port udp/5060 is just for signalling. SIP uses RTP to carry the phone audio. I have configured my asterisk server (`/etc/asterisk/rtp.conf`) to use ports 10000 to 10100 for RTP. RTP is matched as UDP. For the `input` interface I'll use `match udp dports 10000:10100` since my asterisk server is using this ports. I don't know the RTP ports used by my VoIP provider. They may use any port. Similarly for the `output` interface, I'll use `match udp sports 10000:10100` (my asterisk box will be transmitting from these ports, so I am matching the source ports of the outgoing packets).
+However port udp/5060 is just for signalling. SIP uses RTP to carry out the phone audio. I have configured my asterisk server (`/etc/asterisk/rtp.conf`) to use ports 10000 to 10100 for RTP. RTP is matched as UDP. For the `input` interface I'll use `match udp dports 10000:10100` since only my asterisk server is using these ports. I don't know the RTP ports used by my VoIP provider. They may use any port. Similarly for the `output` interface, I'll use `match udp sports 10000:10100` (my asterisk box will be transmitting from these ports, so I am matching the source ports of the outgoing packets).
 
-For Facetime, I googled around and found that Facetime is using UDP ports in the range 16393 to 16402. I will match these ports both as source and destination (just to be sure): `match udp ports 16393:15402` on both `input` and `output`.
+For Facetime, I googled around and found that Facetime is using UDP ports in the range 16393 to 16402. I will match these ports both as source and destination: `match udp ports 16393:15402` on both `input` and `output`.
 
 For VPNs, I use PPtP and OpenVPN.
 
