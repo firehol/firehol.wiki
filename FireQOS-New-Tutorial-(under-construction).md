@@ -216,8 +216,9 @@ In my case, for my home ADSL connection, I have a few facts:
 1. I have torrents running all the time. I want them to use all the bandwidth available, but I don't want them to be a problem for anything else. When anything else is running on the link, I need them to use only the bandwidth not needed, even if they have to be shaped to almost zero.
 2. I have normal internet surfing needs. I want surfing to be preferred over torrents, so that regular web surfing or web downloads be as speedy as possible.
 3. I have a few VPNs. These are my personal VPNs, meaning that most of the time are idle. I would like VPNs to be given enough bandwidth when I am trying to do anything with them. I don't want them though to monopolize all the bandwidth. If I download something at the same time, I would prefer to have the bandwidth spread among vpn and surfing.
-4. I would like my SSH sessions to be preferred over all the above, so if I run an SSH session I would like it to be as interactive as possible, like nothing else is running on the link.
-5. I run an asterisk with VoIP. My family is very sensitive about phone call quality. So I need my phones to be perfect all the time.
+4. I use Apple's Facetime from time to time. While I am having a Facetime session, I would like to have the maximum possible bandwidth, so that video quality is the best.
+5. I would like my SSH sessions to be preferred over all the above, so if I run an SSH session I would like it to be as interactive as possible, like nothing else is running on the link.
+6. I run an asterisk with VoIP. My family is very sensitive about phone call quality. So I need my phones to be perfect all the time.
 
 In other words, ***I want to have my link 100% used all the time, but at the same time, for all important things I do, I need to have all the bandwidth available.*** Of course, if your needs are different and, for example, you want to somehow balance the classes, or limit the maximum bandwidth that can be used by any class, FireQOS can do it. More about that later.
 
@@ -236,6 +237,7 @@ LINKTYPE="adsl local pppoe-llc"
 interface $DEVICE world-in input rate $INPUT_SPEED $LINKTYPE
    class voip
    class interactive
+   class facetime
    class vpns
    class surfing
    class torrents
@@ -243,6 +245,7 @@ interface $DEVICE world-in input rate $INPUT_SPEED $LINKTYPE
 interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE
    class voip
    class interactive
+   class facetime
    class vpns
    class surfing
    class torrents
@@ -335,6 +338,7 @@ LINKTYPE="adsl local pppoe-llc"
 interface $DEVICE world-in input rate $INPUT_SPEED $LINKTYPE balanced     # <<< added 'balanced'
    class voip
    class interactive
+   class facetime
    class vpns
    class surfing
    class torrents
@@ -342,6 +346,7 @@ interface $DEVICE world-in input rate $INPUT_SPEED $LINKTYPE balanced     # <<< 
 interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE balanced  # <<< added 'balanced'
    class voip
    class interactive
+   class facetime
    class vpns
    class surfing
    class torrents
@@ -357,7 +362,7 @@ We can `match` traffic using the various characteristics of the packets. The key
 
 Keep in mind that, unlike FireHOL where you are expected to be very precise on the traffic you allow, in FireQOS it is perfectly acceptable to loosely match traffic. You can match whole blocks of IPs or ports, even blocks that should never occur. This will not affect your security, or traffic control quality.
 
-##### Classifying normal surfing traffic
+##### Classifying normal internet surfing traffic
 
 Lets see how we can match traffic for the `surfing` class. Almost all servers who serve us for "normal internet surfing" listen on TCP ports ranging from 0 to 1000. http is tcp/80, https is tcp/443, imap is tcp/143, imaps is tcp/993, smtp is tcp/25, smtps is tcp/465, etc.
 
@@ -378,6 +383,7 @@ LINKTYPE="adsl local pppoe-llc"
 interface $DEVICE world-in input rate $INPUT_SPEED $LINKTYPE balanced
    class voip
    class interactive
+   class facetime
    class vpns
    class surfing
       match tcp sports 0:1000       # <<< match TCP traffic from ports 0-1000
@@ -387,6 +393,7 @@ interface $DEVICE world-in input rate $INPUT_SPEED $LINKTYPE balanced
 interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE balanced
    class voip
    class interactive
+   class facetime
    class vpns
    class surfing
       match tcp dports 0:1000       # <<< match TCP traffic to ports 0-1000
@@ -459,3 +466,127 @@ COMMIT     12     12     12     12     12     12
 ```
 
 Nice. As you can see, the `surfing` class got some traffic. This is normal internet surfing traffic going out (I asked status on `world-out`).
+
+##### Classifying interactive traffic
+
+I consider interactive traffic: DNS, ping, ssh and instant messaging.
+
+DNS is udp/53. Since I also run a DNS server, I want to match either source or destination port 53 for both inbound and outbound traffic. This is done automatically with the `port` match, like this: `match udp port 53`.
+
+SSH is tcp/22. I do run an SSH server too, so I'll match source or destinations port: `match tcp port 22`.
+
+ping can be matched with `match icmp`.
+
+For instant messaging I use gtalk. Gtalk is SMPP (Jabber) based, which means it uses ports tcp/5222 and tcp/5228. For `input` I'll use `match tcp sports 5222,5228` matching the source ports of incoming traffic, while for `output` I'll use `match tcp dports 5222,5228` matching the destination ports of outgoing traffic.
+
+Here are all together in the configuration:
+
+```sh
+DEVICE=dsl0
+INPUT_SPEED=12000kbit
+OUTPUT_SPEED=800kbit
+LINKTYPE="adsl local pppoe-llc"
+
+# ------------- COPY & PASTE BELLOW THIS POINT -------------
+
+interface $DEVICE world-in input rate $INPUT_SPEED $LINKTYPE balanced
+   class voip
+   class interactive
+      match udp port 53             # <<< DNS
+      match tcp port 23             # <<< SSH
+      match icmp                    # <<< ping
+      match tcp sports 5222,5228    # <<< gtalk
+      
+   class facetime
+   class vpns
+   class surfing
+      match tcp sports 0:1000
+	
+   class torrents
+
+interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE balanced
+   class voip
+   class interactive
+      match udp port 53             # <<< DNS
+      match tcp port 23             # <<< SSH
+      match icmp                    # <<< ping
+      match tcp dports 5222,5228    # <<< gtalk
+      
+   class facetime
+   class vpns
+   class surfing
+      match tcp dports 0:1000
+	
+   class torrents
+```
+
+##### Classifying VoIP, VPNs and Facetime traffic
+
+For VoIP I use SIP. SIP is udp/5060. I will match it for both source and destination ports, since my asterisk accepts call too: `match udp port 5060`.
+
+However port udp/5060 is just for signalling. SIP uses RTP to carry the phone audio. I have configured my asterisk server (`/etc/asterisk/rtp.conf`) to use ports 10000 to 10100 for RTP. RTP is matched as UDP. For the `input` interface I'll use `match udp dports 10000:10100` since my asterisk server is using this ports. I don't know the RTP ports used by my VoIP provider. They may use any port. Similarly for the `output` interface, I'll use `match udp sports 10000:10100` (my asterisk box will be transmitting from these ports, so I am matching the source ports of the outgoing packets).
+
+For Facetime, I googled around and found that Facetime is using UDP ports in the range 16393 to 16402. I will match these ports both as source and destination (just to be sure): `match udp ports 16393:15402` on both `input` and `output`.
+
+For VPNs, I use PPtP and OpenVPN.
+
+PPtP is using port tcp/1723 for signalling. I run an PPtP server but I also use PPtP as client when I am connecting to my office. Therefore I'll match either source or destination ports in both directions: `match tcp port 1723`. Once a PPtP tunnel is established it sends packets over the GRE protocol: `match gre`. 
+
+For OpenVPN I have 4 permanent tunnels on ports 1195 to 1198. From time to time though I use these tunnels over TCP and UDP. So I'll omit the protocol to match any of them. Since I run the OpenVPN server, for `input` I'll match the destination ports: `match dport 1195:1198`, while for `output` I'll match the source ports: `match sport 1195:1198`.
+
+```sh
+DEVICE=dsl0
+INPUT_SPEED=12000kbit
+OUTPUT_SPEED=800kbit
+LINKTYPE="adsl local pppoe-llc"
+
+# ------------- COPY & PASTE BELLOW THIS POINT -------------
+
+interface $DEVICE world-in input rate $INPUT_SPEED $LINKTYPE balanced
+   class voip
+      match udp port 5060                  # <<< SIP
+      match udp dports 10000:10100         # <<< RTP
+      
+   class interactive
+      match udp port 53
+      match tcp port 23
+      match icmp
+      match tcp sports 5222,5228
+      
+   class facetime
+      match udp ports 16393:15402          # <<< Facetime
+      
+   class vpns
+      match tcp port 1723                  # <<< PPtP
+      match gre                            # <<< PPtP tunnel traffic
+      match dport 1195:1198                # <<< my OpenVPN tunnels
+      
+   class surfing
+      match tcp sports 0:1000
+	
+   class torrents
+
+interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE balanced
+   class voip
+      match udp port 5060                  # <<< SIP
+      match udp sports 10000:10100         # <<< RTP
+      
+   class interactive
+      match udp port 53
+      match tcp port 23
+      match icmp
+      match tcp dports 5222,5228
+      
+   class facetime
+      match udp ports 16393:15402          # <<< Facetime
+      
+   class vpns
+      match tcp port 1723                  # <<< PPtP
+      match gre                            # <<< PPtP tunnel traffic
+      match sport 1195:1198                # <<< my OpenVPN tunnels
+      
+   class surfing
+      match tcp dports 0:1000
+	
+   class torrents
+```
