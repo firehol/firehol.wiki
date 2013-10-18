@@ -9,7 +9,7 @@ All instructions assume that you can edit `/etc/firehol/fireqos.conf`. This is t
 
 #### PREPARATION: Download FireQOS
 
-Go to the directory you want to have download FireQOS and run:
+Go to the directory you want to download FireQOS and run:
 
 ```sh
 git clone https://github.com/ktsaou/firehol.git firehol.git
