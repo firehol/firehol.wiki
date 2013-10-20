@@ -10,7 +10,7 @@ All instructions assume that you can edit `/etc/firehol/fireqos.conf`. This is t
 #### Table of Contents
 
 
- - [traffic shaping][traffic-shaping]
+ - [traffic shaping]([traffic-shaping])
 
 
 
