@@ -806,7 +806,7 @@ We can shape traffic by tweaking the following:
 
 1. Each class has a **committed rate**. A committed rate is the bandwidth a class will always get, when it needs it (only when it needs it). The committed bandwidth of a class that is not currently used by the class it is assigned to, I call it **spare bandwidth**. It is bandwidth that although it is committed to a class, this class does not currently need it and it is made available to other classes as **spare bandwidth**.
 
- By default, FireQOS commits 1/100th of the interface rate to each class. You can overwrite this by appending `minrate XXXX` to the interface.
+ By default, FireQOS commits 1/100th of the interface rate to each class. You can overwrite this default of all classes, by appending `minrate XXXX` to the interface.
  
  If you overcommit the interface rate, FireQOS will warn you. Do not overcommit the interface bandwidth.
 
@@ -826,4 +826,71 @@ We can shape traffic by tweaking the following:
  
  `prio 1` is the highest priority (lower number = higher priority).
  
+ ---
+ 
+To commit traffic to classes, I prefer to think like this:
+ 
+> **Assume all the classes need all the bandwidth they can get. *Every single class needs all the bandwidth the interface can provide.* Under this extreme case, how the interface bandwidth should be distributed to classes?***
+ 
+This is an easier question to answer:
+
+1. `voip`: we just need 100kbit for supporting 3x g.729 concurrent calls.
+
+2. `synacks`, `default` and `torrents`: we don't care even if they stop, so 1% each is fine. Remember that `synacks` matches only the TCP SYNs and ACKs for traffic in the `default` class. SYNs and ACKs of more important classes have already been matched (matches are executed in the order they appear and since matches for the more important classes has already been done above, the `synacks` class `match` statements match only traffic not already matched before).
+
+3. `interactive`, 20% (dns, ssh, icmp).
+
+4. `facetime`, 200kbit.
+
+5. `vpns`, 20%.
+
+6. `surfing`, 30% download, 5% upload.
+
+
+```sh
+interface ... world-in input ... balanced
+   class voip           commit 100kbit
+   class interactive    commit 20%
+   class facetime       commit 200kbit
+   class vpns           commit 20%
+   class surfing        commit 30%
+   class synacks        commit 1%
+   class default        commit 1%
+   class torrents       commit 1%
+
+interface ... world-out output ... balanced
+   class voip           commit 100kbit
+   class interactive    commit 20%
+   class facetime       commit 200kbit
+   class vpns           commit 20%
+   class surfing        commit 5%
+   class synacks        commit 1%
+   class default        commit 1%
+   class torrents       commit 1%
+```
+
+All the bandwidth I have not committed to classes, will be considered **spare bandwidth**.
+
+Regarding priorities, we now have 3 options:
+
+1. Leave the classes `balanced`, with exactly the same priority. This means that if there is spare bandwidth, all the classes will get some of this, proportionally to their committed rate.
+
+ This is a good plan. The committed rates I gave will not allow torrents to be a problem and proportionally sharing all spare bandwidth seems logical. Generally I prefer this plan on production servers where all classes have traffic all the time.
+
+2. Remove the `balanced` keyword, so that the most important class that needs more bandwidth can get all the spare bandwidth available.
+
+ This is a bit more aggressive. However, it will provide the feeling to my VPN and ssh sessions, that the link is always idle. It will be a lot more responsive to sudden bursts and spikes on the most important classes.
+ 
+ There is a risk though. If for some reason we get a DoS attack on a more important class, all spare bandwidth will be given to the attacker.
+
+ Generally, I prefer this plan for my home. I don't care about monopolizing all spare bandwidth on the task I perform. Actually I like the opposite: all my interactive sessions to be as interactive as possible.
+ 
+3. Keep priorities `balanced`, but assign different priorities to certain classes. In our example, we could assign `prio 10` to `voip`, `prio 20` to `interactive`, `prio 110` to `synacks`, `prio 120` to `default` and `prio 999` to `torrents`. 
+
+ or, the same can be achieved with this:
+ 
+ Remove `balanced`, so that all classes get an incremental priority starting from 1, and assign `prio 3` (the priority of `facetime`) to `vpns` and `surfing`. 
+
+ Both will have the same effect.
+
  
