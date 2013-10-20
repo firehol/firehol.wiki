@@ -11,7 +11,7 @@ All instructions assume that you can edit `/etc/firehol/fireqos.conf`. This is t
 #### Table of Contents
 
 
- - [Preparation](#preparation)
+ - [PREPARATION: Download FireQOS](#PREPARATION: Download FireQOS)
 
  - STEP 1: Pick an interface
   - Controlling Incoming Traffic
@@ -28,7 +28,7 @@ All instructions assume that you can edit `/etc/firehol/fireqos.conf`. This is t
 
 ---
 
-#### Preparation
+#### PREPARATION: Download FireQOS
 
 Go to the directory you want to download FireQOS and run:
 
