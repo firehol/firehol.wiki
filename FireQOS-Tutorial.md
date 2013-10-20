@@ -987,7 +987,7 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE # <<< removed ba
       
    class default                          # <<< 1% is the default
    
-   class torrents                         # <<< my torrent client
+   class torrents                         # <<< 1% is the default
       match sport 51414 prio 1
 ```
 
