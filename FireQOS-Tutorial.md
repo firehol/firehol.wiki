@@ -1,5 +1,3 @@
-### FireQOS Tutorial
-
 This tutorial is a step by step guide for setting up traffic control on a system. The steps followed will allow you to apply QoS without disrupting your current service or traffic.
 
 At the end of the tutorial you will have perfect traffic control on any interface you choose, but you can even use this guide, to set up FireQOS for just monitoring the traffic, without any traffic shaping at all.
