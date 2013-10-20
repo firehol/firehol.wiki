@@ -11,7 +11,9 @@ All instructions assume that you can edit `/etc/firehol/fireqos.conf`. This is t
 #### Table of Contents
 
 
- - [PREPARATION: Download FireQOS](FireQOS-Tutorial#preparation-download-fireqos)
+ - [PREPARATION: Download or Update FireQOS](FireQOS-Tutorial#preparation-download-or-update-fireqos)
+
+ FireQOS is having daily updates. Please make sure you are using the latest version.
 
  - [STEP 1: Pick an interface](FireQOS-Tutorial#step-1-pick-an-interface)
   - [Controlling Incoming Traffic](FireQOS-Tutorial#controlling-incoming-traffic)
@@ -29,7 +31,7 @@ All instructions assume that you can edit `/etc/firehol/fireqos.conf`. This is t
 
 ---
 
-#### PREPARATION: Download FireQOS
+#### PREPARATION: Download or Update FireQOS
 
 Go to the directory you want to download FireQOS and run:
 
