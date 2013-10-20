@@ -796,6 +796,34 @@ COMMIT    120    120    120    120    120    120    120    120
 
 Perfect!
 
-So far we have classified all traffic and we have verified this classification works. We haven't done any actual traffic control yet. All classes are balanced and packets are just competing with each other, like it is done without traffic control in place.
+So far we have classified all traffic and we have verified this classification works. We haven't done any actual traffic control yet. All classes are balanced with each other and packets are just competing with each other. It is the best we can get for not disrupting the currently running traffic.
 
 It is now time to discuss traffic shaping.
+
+#### Traffic Shaping
+
+We can shape traffic by tweaking the following:
+
+1. Each class has a **committed rate**. A committed rate is the bandwidth a class will always get, when it needs it (only when it needs it). The committed bandwidth of a class that is not currently used by the class it is assigned to, I call it **spare bandwidth**. It is bandwidth that although it is committed to a class, this class does not currently need it and it is made available to other classes as **spare bandwidth**.
+
+ By default, FireQOS commits 1/100th of the interface rate to each class. You can overwrite this by appending `minrate XXXX` to the interface.
+ 
+ If you overcommit the interface rate, FireQOS will warn you. Do not overcommit the interface bandwidth.
+
+2. Each class has a **maximum or ceiling rate**. This ceiling rate defines if the class can exceed its committed rate, and up to which rate. For a class to exceed its committed rate, there needs to be **spare bandwidth** available. If there is no spare bandwidth available, the class cannot exceed its committed rate.
+
+ By default, FireQOS allows all classes to reach the interface speed, utilizing all spare bandwidth available.
+ 
+3. Each class has a **priority**. The priority gives the importance of the class, compared to the other classes, when to comes to spare bandwidth allocation. Priority has nothing to do with their committed rate. The committed rate of a class will always be given to the class it is assigned to, when it needs it. The priority controls only spare bandwidth allocation. Here is how it works:
+
+ i. **Two classes with the same priority**, that both need all the bandwidth they can get, they will get spare bandwidth proportionally to their committed rate. So if class A has 1Mbit committed rate and class B has 2Mbit committed rate, class B will get twice the spare bandwidth of class A. In all cases all spare bandwidth will be given to them.
+ 
+ ii. **The class with highest priority** will get all the spare bandwidth there is, of course only when it needs it.
+ 
+ iii. **The class with lowest priority** will get spare bandwidth only when all other classes (with higher priorities) do not need it.
+ 
+ By default, FireQOS assigns priorities to classes in the order they appear in the configuration file. The most important class with the highest priority is the first. If we add the `balanced` keyword to the interface (or class groups), then all classes will be given the same priority (`prio 100`).
+ 
+ `prio 1` is the highest priority (lower number = higher priority).
+ 
+ 
