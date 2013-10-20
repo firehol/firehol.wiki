@@ -13,19 +13,19 @@ All instructions assume that you can edit `/etc/firehol/fireqos.conf`. This is t
 
  - [PREPARATION: Download FireQOS](FireQOS-Tutorial#preparation-download-fireqos)
 
- - STEP 1: Pick an interface
-  - Controlling Incoming Traffic
-  - DSL based links
+ - [STEP 1: Pick an interface](FireQOS-Tutorial#step-1-pick-an-interface)
+  - [Controlling Incoming Traffic](FireQOS-Tutorial#controlling-incoming-traffic)
+  - [DSL based links](FireQOS-Tutorial#dsl-based-links)
 
- - STEP 2: Adding Classes
+ - [STEP 2: Adding Classes](FireQOS-Tutorial#step-2-adding-classes)
 
- - STEP 3: Classifying Traffic
-  - Classifying normal internet surfing traffic
-  - Classifying interactive traffic
-  - Classifying VoIP, VPNs and Facetime traffic
-  - Classifying torrents
+ - [STEP 3: Classifying Traffic](FireQOS-Tutorial#step-3-classifying-traffic)
+  - [Classifying normal internet surfing traffic](FireQOS-Tutorial#classifying-normal-internet-surfing-traffic)
+  - [Classifying interactive traffic](FireQOS-Tutorial#classifying-interactive-traffic)
+  - [Classifying VoIP, VPNs and Facetime traffic](FireQOS-Tutorial#classifying-voip-vpns-and-facetime-traffic)
+  - [Classifying torrents](FireQOS-Tutorial#classifying-torrents)
 
- - STEP 4: Traffic Shaping
+ - [STEP 4: Traffic Shaping](FireQOS-Tutorial#step-4-traffic-shaping)
 
 ---
 
