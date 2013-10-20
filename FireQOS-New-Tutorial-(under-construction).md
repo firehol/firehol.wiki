@@ -469,13 +469,13 @@ Nice. As you can see, the `surfing` class got some traffic. This is normal inter
 
 ##### Classifying interactive traffic
 
-I consider interactive traffic: DNS, ping, ssh and instant messaging.
+I consider interactive traffic: DNS, ICMP (and ping), ssh and instant messaging.
 
 DNS is udp/53. Since I also run a DNS server, I want to match either source or destination port 53 for both inbound and outbound traffic. This is done automatically with the `port` match, like this: `match udp port 53`.
 
 SSH is tcp/22. I do run an SSH server too, so I'll match source or destinations port: `match tcp port 22`.
 
-ping can be matched with `match icmp`.
+ICMP and ping can be matched with `match icmp`.
 
 For instant messaging I use gtalk. Gtalk is XMPP (Jabber) based, which means it uses ports tcp/5222 and tcp/5228. For `input` I'll use `match tcp sports 5222,5228` matching the source ports of incoming traffic, while for `output` I'll use `match tcp dports 5222,5228` matching the destination ports of outgoing traffic.
 
@@ -495,7 +495,7 @@ interface $DEVICE world-in input rate $INPUT_SPEED $LINKTYPE balanced
    class voip
    class interactive
       match udp port 53             # <<< DNS
-      match tcp port 23             # <<< SSH
+      match tcp port 22             # <<< SSH
       match icmp                    # <<< ping
       match tcp sports 5222,5228    # <<< gtalk
       match tcp sports 5223         # <<< Apple's push notifications
@@ -511,7 +511,7 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE balanced
    class voip
    class interactive
       match udp port 53             # <<< DNS
-      match tcp port 23             # <<< SSH
+      match tcp port 22             # <<< SSH
       match icmp                    # <<< ping
       match tcp dports 5222,5228    # <<< gtalk
       match tcp dports 5223         # <<< Apple's push notifications
@@ -556,7 +556,7 @@ interface $DEVICE world-in input rate $INPUT_SPEED $LINKTYPE balanced
       
    class interactive
       match udp port 53
-      match tcp port 23
+      match tcp port 22
       match icmp
       match tcp sports 5222,5228
       match tcp sports 5223
@@ -582,7 +582,7 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE balanced
       
    class interactive
       match udp port 53
-      match tcp port 23
+      match tcp port 22
       match icmp
       match tcp dports 5222,5228
       match tcp dports 5223
@@ -600,3 +600,202 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE balanced
 	
    class torrents
 ```
+
+##### Classifying torrents
+
+Unfortunately, torrents cannot be matched. The torrent clients exchange traffic at random ports and they use encryption, making it impossible to match them by port or the data exchanged. What can we do then?
+
+The only available tool we have, is to prioritize other traffic that can be matched (like we have done), and leave the torrents go to the default class.
+
+So what should we put on the `torrents` class? If you control the torrent clients and your clients have a configuration for setting a fixed port for them, I suggest to take the opportunity and use a predefined port, instead of a random port, for each one. For example, I have mine set to use port 51414. Usually, this setting does not mean the torrent client will always use this port. Most of the time though, it will. If you do set ports for your torrent clients, we can match these ports at the `torrents` class using `match dport 51414` on `input` and `match sport 51414` on `output` interfaces. I also add `prio 1` to these matches, just to make sure that is a smart guy on the net puts his client on a port from 0 to 1000, the rule that matches my torrent port will be executed first.
+
+There is also another reason for using a separate torrents class and fixed ports on your clients. There will always be traffic that we failed to match on the classes we have so far. For example, you may access a web server listening on an unusual high port, or play a networked game that uses high numbered ports. If we leave torrents on the `default` class, our other traffic will compete with these torrents. So it is good to match as much as possible of the torrents traffic to the `torrents` class.
+
+We also need another change. Since we put our classes in order of importance, the `torrents` class should go bellow the `default` class. We will add the `default` class ourselves and put `torrents` bellow it.
+
+Finally, there is one more thing that can be done to have better control over torrents. I would like to have all TCP handshake packets of the traffic in the `default` class, preferred over the packets with data in them. So, even if all my torrents end up in the `default` class, the handshake of a new socket going out or coming in, will be preferred over the torrent packets. TCP handshake packets as packets with the SYN option set and small packets with the ACK option set. I'll add a new class `synacks` just above `default`.
+
+```sh
+DEVICE=dsl0
+INPUT_SPEED=12000kbit
+OUTPUT_SPEED=800kbit
+LINKTYPE="adsl local pppoe-llc"
+
+# ------------- COPY & PASTE BELLOW THIS POINT -------------
+
+interface $DEVICE world-in input rate $INPUT_SPEED $LINKTYPE balanced
+   class voip
+      match udp port 5060
+      match udp dports 10000:10100
+      match sports 3478,5349
+      
+   class interactive
+      match udp port 53
+      match tcp port 22
+      match icmp
+      match tcp sports 5222,5228
+      match tcp sports 5223
+      
+   class facetime
+      match udp ports 3478:3497,16384:16387,16393:16402
+      
+   class vpns
+      match tcp port 1723
+      match gre
+      match dport 1195:1198
+      
+   class surfing
+      match tcp sports 0:1000
+	
+   class synacks                       # <<< the new synacks class
+      match tcp syn                    # <<< TCP packets with SYN set
+      match tcp ack                    # <<< small TCP packets with ACK set
+      
+   class default                       # <<< added the default class
+   
+   class torrents
+      match dport 51414 prio 1         # <<< my torrent client
+
+interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE balanced
+   class voip
+      match udp port 5060
+      match udp sports 10000:10100
+      match dports 3478,5349
+      
+   class interactive
+      match udp port 53
+      match tcp port 22
+      match icmp
+      match tcp dports 5222,5228
+      match tcp dports 5223
+      
+   class facetime
+      match udp ports 3478:3497,16384:16387,16393:16402
+      
+   class vpns
+      match tcp port 1723
+      match gre
+      match sport 1195:1198
+      
+   class surfing
+      match tcp dports 0:1000
+	
+   class synacks                       # <<< the new synacks class
+      match tcp syn                    # <<< TCP packets with SYN set
+      match tcp ack                    # <<< small TCP packets with ACK set
+      
+   class default                       # <<< added the default class
+   
+   class torrents
+      match sport 51414 prio 1         # <<< my torrent client
+```
+
+Lets activate it. All traffic should now be classified in classes, but no shaping will occur for any class. We do not expect to disrupt the current traffic. Running this will just allow us to see the traffic we have assigned in every class. Traffic will still be competing with each other, much like it is done without traffic control in place.
+
+```sh
+# fireqos start
+FireQOS v1.0 DEVELOPMENT
+(C) 2013 Costa Tsaousis, GPL
+
+: interface dsl0 world-in input rate 12000kbit adsl local pppoe-llc balanced (fireqos-ifb1, MTU 1492, quantum 1492)
+:       class voip (1:11, prio 100)
+:       class interactive (1:12, prio 100)
+:       class facetime (1:13, prio 100)
+:       class vpns (1:14, prio 100)
+:       class surfing (1:15, prio 100)
+:       class synacks (1:16, prio 100)
+:       class default (1:5000, prio 100)
+:       class torrents (1:18, prio 100)
+
+: interface dsl0 world-out output rate 800kbit adsl local pppoe-llc balanced (dsl0, MTU 1492, quantum 1492)
+:       class voip (1:11, prio 100)
+:       class interactive (1:12, prio 100)
+:       class facetime (1:13, prio 100)
+:       class vpns (1:14, prio 100)
+:       class surfing (1:15, prio 100)
+:       class synacks (1:16, prio 100)
+:       class default (1:5000, prio 100)
+:       class torrents (1:18, prio 100)
+
+
+All Done!. Enjoy...
+bye...
+```
+
+Lets now see the traffic:
+
+```sh
+# fireqos status world-out
+FireQOS v1.0 DEVELOPMENT
+(C) 2013 Costa Tsaousis, GPL
+
+world-out: dsl0 output => dsl0, type: adsl, overhead: 40
+Rate: 800Kbit/s, min: 12Kbit/s
+Values in Kbit/s
+
+ CLASS   voip intera faceti   vpns surfin synack defaul torren
+CLASSI   1:11   1:12   1:13   1:14   1:15   1:16 1:5000   1:18
+PRIORI    100    100    100    100    100    100    100    100
+COMMIT     12     12     12     12     12     12     12     12
+   MAX    800    800    800    800    800    800    800    800
+
+
+   world-out (dsl0 output => dsl0) - values in Kbit/s
+ TOTAL   voip intera faceti   vpns surfin synack defaul torren
+   806      -      -      -     33     21     25     10    717
+   790      -      -      -     45    358     11      9    366
+   795     28      -      -     29    142      6      8    582 # <<< I started a VoIP call, check voip
+   797     59      -      -     47     50      8     30    601
+   803     54      -      -     41    355      1     11    341 # <<< balancing, check surfing and torrents
+   803     33      -      -     35     68      9    313    345 # <<< balancing, check default and torrents
+   798     23      -      -     44     15     11    357    348
+   783      7      -      -     35      1      8    201    532
+   798      -      3      -     39      -      8     14    735
+   798      -      1      -     37     13      8     18    721
+   787      -      -      -     18     83      1    348    337
+   789      -      -      -     53    246      3    244    243 # <<< balancing, check surfing, default, torrents
+^C
+```
+
+Nice. This was the `output` interface.
+Lets check the `input` too:
+
+```sh
+# fireqos status world-in
+FireQOS v1.0 DEVELOPMENT
+(C) 2013 Costa Tsaousis, GPL
+
+world-in: dsl0 input => fireqos-ifb1, type: adsl, overhead: 40
+Rate: 12000Kbit/s, min: 120Kbit/s
+Values in Kbit/s
+
+ CLASS   voip intera faceti   vpns surfin synack defaul torren
+CLASSI   1:11   1:12   1:13   1:14   1:15   1:16 1:5000   1:18
+PRIORI    100    100    100    100    100    100    100    100
+COMMIT    120    120    120    120    120    120    120    120
+   MAX  12000  12000  12000  12000  12000  12000  12000  12000
+
+
+   world-in (dsl0 input => fireqos-ifb1) - values in Kbit/s
+ TOTAL   voip intera faceti   vpns surfin synack defaul torren
+  2744      -      -      -      4      -     15    208   2517
+  3553      -     14      -      4      2     10     50   3473
+  2921      -      -      -    524      -     18     10   2369 # access to my VPN camera
+  5976      -      -      -    354   3728     17      7   1871
+ 10114      -      -      -    682   7850     18    226   1338
+  4125      -      -      -    237   1769     17    101   2002
+  3727     17      2      -    340      1      4    322   3040 # a voip call again
+  2212     31      -      -    569      1     11     64   1536
+  2899     32      -      -    546     35     20     49   2216
+  2104     33      -      -    329      -     24    245   1473
+  3410      -      2      -    757      -      4     39   2608
+  3643      -      -      -      -      -      1    171   3470
+  4026      -      -      -      -      7      1      4   4014
+^C
+```
+
+Perfect!
+
+So far we have classified all traffic and we have verified this classification works. We haven't done any actual traffic control yet. All classes are balanced and packets are just competing with each other, like it is done without traffic control in place.
+
+It is now time to discuss traffic shaping.
