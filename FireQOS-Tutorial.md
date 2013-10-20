@@ -280,21 +280,23 @@ Lets apply this. Again, using this config we will not disrupt the traffic. We ex
 FireQOS v1.0 DEVELOPMENT
 (C) 2013 Costa Tsaousis, GPL
 
-: interface dsl0 world-in input rate 12000kbit adsl local pppoe-llc (ifb1, MTU 1492, quantum 1492)
+: interface dsl0 world-in input rate 12000kbit adsl local pppoe-llc (fireqos-ifb1, MTU 1492, quantum 1492)
 :       class voip (1:11, prio 1)
 :       class interactive (1:12, prio 2)
-:       class vpns (1:13, prio 3)
-:       class surfing (1:14, prio 4)
-:       class torrents (1:15, prio 5)
-:       class default (1:5000, prio 6)
+:       class facetime (1:13, prio 3)
+:       class vpns (1:14, prio 4)
+:       class surfing (1:15, prio 5)
+:       class torrents (1:16, prio 6)
+:       class default (1:5000, prio 7)
 
 : interface dsl0 world-out output rate 800kbit adsl local pppoe-llc (dsl0, MTU 1492, quantum 1492)
 :       class voip (1:11, prio 1)
 :       class interactive (1:12, prio 2)
-:       class vpns (1:13, prio 3)
-:       class surfing (1:14, prio 4)
-:       class torrents (1:15, prio 5)
-:       class default (1:5000, prio 6)
+:       class facetime (1:13, prio 3)
+:       class vpns (1:14, prio 4)
+:       class surfing (1:15, prio 5)
+:       class torrents (1:16, prio 6)
+:       class default (1:5000, prio 7)
 
 
 All Done!. Enjoy...
@@ -310,31 +312,29 @@ Let's now see what is happening to traffic:
 FireQOS v1.0 DEVELOPMENT
 (C) 2013 Costa Tsaousis, GPL
 
-
 world-out: dsl0 output => dsl0, type: adsl, overhead: 40
 Rate: 800Kbit/s, min: 12Kbit/s
 Values in Kbit/s
 
- CLASS   voip intera   vpns surfin torren defaul
-CLASSI   1:11   1:12   1:13   1:14   1:15 1:5000
-PRIORI      1      2      3      4      5      6
-COMMIT     12     12     12     12     12     12
-   MAX    800    800    800    800    800    800
+ CLASS   voip intera faceti   vpns surfin torren defaul
+CLASSI   1:11   1:12   1:13   1:14   1:15   1:16 1:5000
+PRIORI      1      2      3      4      5      6      7
+COMMIT     12     12     12     12     12     12     12
+   MAX    800    800    800    800    800    800    800
 
 
    world-out (dsl0 output => dsl0) - values in Kbit/s
- TOTAL   voip intera   vpns surfin torren defaul
-   424      -      -      -      -      -    424
-   303      -      -      -      -      -    303
-   655      -      -      -      -      -    655
-   685      -      -      -      -      -    685
-   544      -      -      -      -      -    544
-   659      -      -      -      -      -    659
-   787      -      -      -      -      -    787
-   659      -      -      -      -      -    659
-   407      -      -      -      -      -    407
-   684      -      -      -      -      -    684
-   458      -      -      -      -      -    458
+ TOTAL   voip intera faceti   vpns surfin torren defaul
+   787      -      -      -      -      -      -    787
+   783      -      -      -      -      -      -    783
+   789      -      -      -      -      -      -    789
+   781      -      -      -      -      -      -    781
+   794      -      -      -      -      -      -    794
+   778      -      -      -      -      -      -    778
+   787      -      -      -      -      -      -    787
+   784      -      -      -      -      -      -    784
+   783      -      -      -      -      -      -    783
+   785      -      -      -      -      -      -    785
 ```
 
 Ok. Traffic is still at the default class.
@@ -431,20 +431,22 @@ FireQOS v1.0 DEVELOPMENT
 (C) 2013 Costa Tsaousis, GPL
 
 
-: interface dsl0 world-in input rate 12000kbit adsl local pppoe-llc balanced (ifb1, MTU 1492, quantum 1492)
+: interface dsl0 world-in input rate 12000kbit adsl local pppoe-llc balanced (fireqos-ifb1, MTU 1492, quantum 1492)
 :       class voip (1:11, prio 100)
 :       class interactive (1:12, prio 100)
-:       class vpns (1:13, prio 100)
-:       class surfing (1:14, prio 100)
-:       class torrents (1:15, prio 100)
+:       class facetime (1:13, prio 100)
+:       class vpns (1:14, prio 100)
+:       class surfing (1:15, prio 100)
+:       class torrents (1:16, prio 100)
 :       class default (1:5000, prio 100)
 
 : interface dsl0 world-out output rate 800kbit adsl local pppoe-llc balanced (dsl0, MTU 1492, quantum 1492)
 :       class voip (1:11, prio 100)
 :       class interactive (1:12, prio 100)
-:       class vpns (1:13, prio 100)
-:       class surfing (1:14, prio 100)
-:       class torrents (1:15, prio 100)
+:       class facetime (1:13, prio 100)
+:       class vpns (1:14, prio 100)
+:       class surfing (1:15, prio 100)
+:       class torrents (1:16, prio 100)
 :       class default (1:5000, prio 100)
 
 
@@ -461,30 +463,27 @@ Lets now see the traffic:
 FireQOS v1.0 DEVELOPMENT
 (C) 2013 Costa Tsaousis, GPL
 
-
 world-out: dsl0 output => dsl0, type: adsl, overhead: 40
 Rate: 800Kbit/s, min: 12Kbit/s
 Values in Kbit/s
 
- CLASS   voip intera   vpns surfin torren defaul
-CLASSI   1:11   1:12   1:13   1:14   1:15 1:5000
-PRIORI    100    100    100    100    100    100
-COMMIT     12     12     12     12     12     12
-   MAX    800    800    800    800    800    800
+ CLASS   voip intera faceti   vpns surfin torren defaul
+CLASSI   1:11   1:12   1:13   1:14   1:15   1:16 1:5000
+PRIORI    100    100    100    100    100    100    100
+COMMIT     12     12     12     12     12     12     12
+   MAX    800    800    800    800    800    800    800
 
 
    world-out (dsl0 output => dsl0) - values in Kbit/s
- TOTAL   voip intera   vpns surfin torren defaul
-   784      -      -      -      2      -    783
-   797      -      -      -     25      -    772
-   806      -      -      -      1      -    805
-   802      -      -      -     15      -    787
-   807      -      -      -     11      -    795
-   801      -      -      -      3      -    798
-   787      -      -      -     76      -    711
-   817      -      -      -     13      -    803
-   793      -      -      -      1      -    792
-   805      -      -      -     96      -    709
+ TOTAL   voip intera faceti   vpns surfin torren defaul
+   833      -      -      -      -     10      -    823
+   785      -      -      -      -     14      -    771
+   789      -      -      -      -     33      -    756
+   788      -      -      -      -     73      -    715
+   779      -      -      -      -    285      -    494
+   781      -      -      -      -    257      -    524
+   786      -      -      -      -     64      -    722
+   794      -      -      -      -     18      -    776
 ```
 
 Nice. As you can see, the `surfing` class got some traffic. This is normal internet surfing traffic going out (I asked status on `world-out`).
