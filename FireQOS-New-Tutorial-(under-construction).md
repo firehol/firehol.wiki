@@ -17,14 +17,15 @@ All instructions assume that you can edit `/etc/firehol/fireqos.conf`. This is t
   - Controlling Incoming Traffic
   - DSL based links
 
- - Adding Classes
- - Classifying Traffic
+ - STEP 2: Adding Classes
+
+ - STEP 3: Classifying Traffic
   - Classifying normal internet surfing traffic
   - Classifying interactive traffic
   - Classifying VoIP, VPNs and Facetime traffic
   - Classifying torrents
 
- - Traffic Shaping
+ - STEP 4: Traffic Shaping
 
 ---
 
@@ -340,7 +341,7 @@ Ok. Traffic is still at the default class.
 
 We are now ready to classify traffic.
 
-#### Classifying Traffic
+#### STEP 3: Classifying Traffic
 
 Classification is the process of assigning traffic to classes. Once all traffic is assigned to classes, we will discuss traffic shaping.
 
@@ -821,7 +822,7 @@ So far we have classified all traffic and we have verified this classification w
 
 It is now time to discuss traffic shaping.
 
-#### Traffic Shaping
+#### STEP 4: Traffic Shaping
 
 We can shape traffic by tweaking the following:
 
