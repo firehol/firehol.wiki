@@ -693,7 +693,7 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE balanced
 Lets activate it. All traffic should now be classified in classes, but no shaping will occur for any class. We do not expect to disrupt the current traffic. Running this will just allow us to see the traffic we have assigned in every class. Traffic will still be competing with each other, much like it is done without traffic control in place.
 
 ```sh
-# fireqos start
+# sudo ./fireqos.sh start
 FireQOS v1.0 DEVELOPMENT
 (C) 2013 Costa Tsaousis, GPL
 
@@ -725,7 +725,7 @@ bye...
 Lets now see the traffic:
 
 ```sh
-# fireqos status world-out
+# sudo ./fireqos.sh status world-out
 FireQOS v1.0 DEVELOPMENT
 (C) 2013 Costa Tsaousis, GPL
 
@@ -761,7 +761,7 @@ Nice. This was the `output` interface.
 Lets check the `input` too:
 
 ```sh
-# fireqos status world-in
+# sudo ./fireqos.sh status world-in
 FireQOS v1.0 DEVELOPMENT
 (C) 2013 Costa Tsaousis, GPL
 
@@ -826,7 +826,7 @@ We can shape traffic by tweaking the following:
  
  `prio 1` is the highest priority (lower number = higher priority).
  
- ---
+---
  
 To commit traffic to classes, I prefer to think like this:
  
@@ -893,4 +893,192 @@ Regarding priorities, we now have 3 options:
 
  Both will have the same effect.
 
- 
+I will go with plan 2, the aggressive one. Here it is:
+
+```sh
+DEVICE=dsl0
+INPUT_SPEED=12000kbit
+OUTPUT_SPEED=800kbit
+LINKTYPE="adsl local pppoe-llc"
+
+# ------------- COPY & PASTE BELLOW THIS POINT -------------
+
+interface $DEVICE world-in input rate $INPUT_SPEED $LINKTYPE # <<< removed balanced
+   class voip commit 100kbit              # <<< committed traffic
+      match udp port 5060
+      match udp dports 10000:10100
+      match sports 3478,5349
+      
+   class interactive commit 20%           # <<< committed traffic
+      match udp port 53
+      match tcp port 22
+      match icmp
+      match tcp sports 5222,5228
+      match tcp sports 5223
+      
+   class facetime commit 200kbit          # <<< committed traffic
+      match udp ports 3478:3497,16384:16387,16393:16402
+      
+   class vpns commit 20%                  # <<< committed traffic
+      match tcp port 1723
+      match gre
+      match dport 1195:1198
+      
+   class surfing commit 30%               # <<< committed traffic
+      match tcp sports 0:1000
+	
+   class synacks                          # <<< 1% is the default
+      match tcp syn
+      match tcp ack
+      
+   class default                          # <<< 1% is the default
+   
+   class torrents                         # <<< 1% is the default
+      match dport 51414 prio 1
+
+interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE # <<< removed balanced
+   class voip commit 100kbit              # <<< committed traffic
+      match udp port 5060
+      match udp sports 10000:10100
+      match dports 3478,5349
+      
+   class interactive commit 20%           # <<< committed traffic
+      match udp port 53
+      match tcp port 22
+      match icmp
+      match tcp dports 5222,5228
+      match tcp dports 5223
+      
+   class facetime commit 200kbit          # <<< committed traffic
+      match udp ports 3478:3497,16384:16387,16393:16402
+      
+   class vpns commit 20%                  # <<< committed traffic
+      match tcp port 1723
+      match gre
+      match sport 1195:1198
+      
+   class surfing commit 5%                # <<< committed traffic
+      match tcp dports 0:1000
+	
+   class synacks                          # <<< 1% is the default
+      match tcp syn
+      match tcp ack
+      
+   class default                          # <<< 1% is the default
+   
+   class torrents                         # <<< my torrent client
+      match sport 51414 prio 1
+```
+
+Apply it:
+
+```sh
+# sudo ./fireqos.sh start
+FireQOS v1.0 DEVELOPMENT
+(C) 2013 Costa Tsaousis, GPL
+
+: interface dsl0 world-in input rate 12000kbit adsl local pppoe-llc (fireqos-ifb1, MTU 1492, quantum 1492)
+:       class voip commit 100kbit (1:11, prio 1)
+:       class interactive commit 20% (1:12, prio 2)
+:       class facetime commit 200kbit (1:13, prio 3)
+:       class vpns commit 20% (1:14, prio 4)
+:       class surfing commit 30% (1:15, prio 5)
+:       class synacks (1:16, prio 6)
+:       class default (1:5000, prio 7)
+:       class torrents (1:18, prio 8)
+
+: interface dsl0 world-out output rate 800kbit adsl local pppoe-llc (dsl0, MTU 1492, quantum 1492)
+:       class voip commit 100kbit (1:11, prio 1)
+:       class interactive commit 20% (1:12, prio 2)
+:       class facetime commit 200kbit (1:13, prio 3)
+:       class vpns commit 20% (1:14, prio 4)
+:       class surfing commit 5% (1:15, prio 5)
+:       class synacks (1:16, prio 6)
+:       class default (1:5000, prio 7)
+:       class torrents (1:18, prio 8)
+
+
+All Done!. Enjoy...
+bye...
+```
+
+Lets test it with an ADSL speed tester, first the `input` interface:
+
+```sh
+# sudo ./fireqos.sh status world-in
+FireQOS v1.0 DEVELOPMENT
+(C) 2013 Costa Tsaousis, GPL
+
+world-in: dsl0 input => fireqos-ifb1, type: adsl, overhead: 40
+Rate: 12000Kbit/s, min: 120Kbit/s
+Values in Kbit/s
+
+ CLASS   voip intera faceti   vpns surfin synack defaul torren
+CLASSI   1:11   1:12   1:13   1:14   1:15   1:16 1:5000   1:18
+PRIORI      1      2      3      4      5      6      7      8
+COMMIT    120   2400    200   2400   3600    120    120    120
+   MAX  12000  12000  12000  12000  12000  12000  12000  12000
+
+
+   world-in (dsl0 input => fireqos-ifb1) - values in Kbit/s
+ TOTAL   voip intera faceti   vpns surfin synack defaul torren
+  5105      -      -      -      3      3      3    338   4759
+  6111      -      2      -     14      -      5    326   5763
+  6849      -      6      -      6      1      5    216   6615
+  6370      -      8      -      2     11     10    195   6144
+ 10860      -      -      -      5   8270      4    329   2251 # <<< speed test initiated
+ 12135      -      -      -     15   9347      3    353   2418
+ 12069      -      -      -     15  10025      5    164   1860
+ 12102      -      -      -    408  10696      1    323    673
+ 12038      -      -      -    572  11196      4    133    133 # <<< torrents shaped to their committed rate
+ 12079      -      -      -      4  11760      1    155    159
+ 12075      -      -      -      9  11825      3    120    118
+  1814      -      -      -      4    358      9    601    842 
+  3750      -      3      -      3      -     13    186   3546 # <<< torrents are recovering
+  4126      -      2      -      8      -      8    197   3911
+  4434     15      3      -      5      -      3    187   4220
+^C
+```
+
+Remember, if you want traffic to be shaped faster in the inbound direction, use 90% or 85% of the incoming bandwidth.
+
+Lets see the `output`:
+
+```sh
+# sudo ./fireqos.sh status world-out
+FireQOS v1.0 DEVELOPMENT
+(C) 2013 Costa Tsaousis, GPL
+
+world-out: dsl0 output => dsl0, type: adsl, overhead: 40
+Rate: 800Kbit/s, min: 12Kbit/s
+Values in Kbit/s
+
+ CLASS   voip intera faceti   vpns surfin synack defaul torren
+CLASSI   1:11   1:12   1:13   1:14   1:15   1:16 1:5000   1:18
+PRIORI      1      2      3      4      5      6      7      8
+COMMIT    100    160    200    160     40     12     12     12
+   MAX    800    800    800    800    800    800    800    800
+
+
+   world-out (dsl0 output => dsl0) - values in Kbit/s
+ TOTAL   voip intera faceti   vpns surfin synack defaul torren
+   791      -      4      -      -     21     24      9    733
+   792      -      3      -      2      1     23     56    708
+   800      -      -      -      1      -     22    128    649
+   773      -      -      -      -      -     28    109    635
+   809      -      -      -      1    656     12     60     79 # <<< upload test started
+   809      -      -      -      3    773      8     15     10
+   813      -      -      -      -    787      5     11     11
+   795      -      -      -      -    746      8     19     22
+   811      -      -      -      -    802      3      5      2
+   817      -      1      -      -    801      2      -     13
+   796      -      1      -      -    773      -     12     10
+   813      -      -      -     16    773      3     11     10
+   803      -      -      -      1    755     11     23     13 # <<< upload test ended
+   803      -      -      -     13      -      3    225    562
+   790      -      -      -     36      -     20     29    706
+   743      -      -      -      2      -     11      6    725
+^C
+```
+
+Excellent! Traffic shaping works as expected.
