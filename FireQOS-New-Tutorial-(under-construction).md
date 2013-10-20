@@ -10,7 +10,7 @@ All instructions assume that you can edit `/etc/firehol/fireqos.conf`. This is t
 #### Table of Contents
 
 
-[PREPARATION: Download FireQOS](PREPARATION: Download FireQOS)
+[PREPARATION: Download FireQOS][]
 
 
 
