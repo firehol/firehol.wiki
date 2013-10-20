@@ -10,8 +10,20 @@ All instructions assume that you can edit `/etc/firehol/fireqos.conf`. This is t
 #### Table of Contents
 
 
-[PREPARATION: Download FireQOS][]
+ - PREPARATION: Download FireQOS
 
+ - STEP 1: Pick an interface
+  - Controlling Incoming Traffic
+  - DSL based links
+
+ - Adding Classes
+ - Classifying Traffic
+  - Classifying normal internet surfing traffic
+  - Classifying interactive traffic
+  - Classifying VoIP, VPNs and Facetime traffic
+  - Classifying torrents
+
+ - Traffic Shaping
 
 
 #### PREPARATION: Download FireQOS
