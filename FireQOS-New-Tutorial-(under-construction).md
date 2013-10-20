@@ -7,6 +7,13 @@ At the end of the tutorial you will have perfect traffic control on any interfac
 All instructions assume that you can edit `/etc/firehol/fireqos.conf`. This is the file FireQOS uses by default.
 
 
+#### Table of Contents
+
+
+[Traffic Shaping](#traffic-shaping)
+
+
+
 #### PREPARATION: Download FireQOS
 
 Go to the directory you want to download FireQOS and run:
