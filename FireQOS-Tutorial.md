@@ -131,7 +131,7 @@ Of course, if you don't care about shaping at the moment and you just want to mo
 
 FireQOS can configure the kernel for proper ATM overheads calculation. To do it though, it needs the following information:
 
-1. The protocol used. This can either be `PPPoE`, `PPPoA`, `IPoA` or`Bridged`. Note that RFC 1483 Bridging should be PPPoE. `Bridged` should only be used when neither PPPoE, PPPoA or IPoA are used.
+1. The protocol used. This can either be `PPPoE`, `PPPoA`, `IPoA` or`Bridged`. Note that RFC 1483 Bridging should be PPPoE. `Bridged` should only be used when neither PPPoE, PPPoA nor IPoA are used.
 2. The ATM encapsulation used. This can either be `VC/Mux` or `LLC/SNAP`
 3. The type of connection to your router / modem. This can either be `local` meaning that you have a DSL modem and you run PPPoE on your Linux (it does not matter if this is an Ethernet modem - if you run PPPoE on your Linux, you should use `local`), or `remote` meaning that you are connected to an Ethernet router that has your internet link attached.
 4. If you are connected to a DSL router (option `remote` above), it would be very helpful if you could also find the MTU.
