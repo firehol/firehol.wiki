@@ -22,7 +22,7 @@ If you already have done this, you can update it any time with this:
 
 ```sh
 cd firehol.git
-git pull origin
+git pull origin master
 git checkout origin/master
 ```
 
