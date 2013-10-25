@@ -169,10 +169,10 @@ FireQOS v1.0 DEVELOPMENT
 (C) 2013 Costa Tsaousis, GPL
 
 : interface dsl0 world-in input rate 12000kbit adsl local pppoe-llc (ifb1, MTU 1492, quantum 1492)
-:       class default (1:5000, prio 1)
+:       class default (1:5000, prio 0)
 
 : interface dsl0 world-out output rate 800kbit adsl local pppoe-llc (dsl0, MTU 1492, quantum 1492)
-:       class default (1:5000, prio 1)
+:       class default (1:5000, prio 0)
 
 
 All Done!. Enjoy...
@@ -195,7 +195,7 @@ Values in Kbit/s
 
  CLASS defaul
 CLASSI 1:5000
-PRIORI      1
+PRIORI      0
 COMMIT     12
    MAX    800
 
@@ -281,22 +281,22 @@ FireQOS v1.0 DEVELOPMENT
 (C) 2013 Costa Tsaousis, GPL
 
 : interface dsl0 world-in input rate 12000kbit adsl local pppoe-llc (fireqos-ifb1, MTU 1492, quantum 1492)
-:       class voip (1:11, prio 1)
-:       class interactive (1:12, prio 2)
-:       class facetime (1:13, prio 3)
-:       class vpns (1:14, prio 4)
-:       class surfing (1:15, prio 5)
-:       class torrents (1:16, prio 6)
-:       class default (1:5000, prio 7)
+:       class voip (1:11, prio 0)
+:       class interactive (1:12, prio 1)
+:       class facetime (1:13, prio 2)
+:       class vpns (1:14, prio 3)
+:       class surfing (1:15, prio 4)
+:       class torrents (1:16, prio 5)
+:       class default (1:5000, prio 6)
 
 : interface dsl0 world-out output rate 800kbit adsl local pppoe-llc (dsl0, MTU 1492, quantum 1492)
-:       class voip (1:11, prio 1)
-:       class interactive (1:12, prio 2)
-:       class facetime (1:13, prio 3)
-:       class vpns (1:14, prio 4)
-:       class surfing (1:15, prio 5)
-:       class torrents (1:16, prio 6)
-:       class default (1:5000, prio 7)
+:       class voip (1:11, prio 0)
+:       class interactive (1:12, prio 1)
+:       class facetime (1:13, prio 2)
+:       class vpns (1:14, prio 3)
+:       class surfing (1:15, prio 4)
+:       class torrents (1:16, prio 5)
+:       class default (1:5000, prio 6)
 
 
 All Done!. Enjoy...
@@ -318,7 +318,7 @@ Values in Kbit/s
 
  CLASS   voip intera faceti   vpns surfin torren defaul
 CLASSI   1:11   1:12   1:13   1:14   1:15   1:16 1:5000
-PRIORI      1      2      3      4      5      6      7
+PRIORI      0      1      2      3      4      5      6
 COMMIT     12     12     12     12     12     12     12
    MAX    800    800    800    800    800    800    800
 
@@ -345,7 +345,7 @@ We are now ready to classify traffic.
 
 Classification is the process of assigning traffic to classes. Once all traffic is assigned to classes, we will discuss traffic shaping.
 
-Before we start experimenting with traffic classification though, there is one change we have to make to our configuration, **to ensure we will not disrupt the currently running traffic**. The way our configuration is now, each class is assigned a different priority. You can find this priority as `prio X` in FireQOS output when we applied our configuration, but also as the PRIORITY line in FireQOS status output. The priority is increased for every class. The class with the higher priority is the first (`prio 1`).
+Before we start experimenting with traffic classification though, there is one change we have to make to our configuration, **to ensure we will not disrupt the currently running traffic**. The way our configuration is now, each class is assigned a different priority. You can find this priority as `prio X` in FireQOS output when we applied our configuration, but also as the PRIORITY line in FireQOS status output. The priority is increased for every class. The class with the higher priority is the first (`prio 0`).
 
 We will see in detail later what priority does. For the moment we need all classes to have the same priority to ensure no class can monopolize the available traffic. To accomplish this, we just add the keyword `balanced` to each interface, like this:
 
@@ -374,7 +374,7 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE balanced  # <<< 
    class torrents
 ```
 
-If you apply this configuration, you will get exactly the same result as before, but this time all classes will have `prio 100`. This ensures that once we assign some traffic to higher priority classes, these classes will not monopolize the available bandwidth. Of course, classes should have different priorities to achieve our goal. We will assign them priorities at the next step, where we will discuss traffic shaping. For the moment, this `balanced` policy allows us to experiment with classification, without worrying about the currently running traffic. We will not disrupt it.
+If you apply this configuration, you will get exactly the same result as before, but this time all classes will have `prio 4`. This ensures that once we assign some traffic to higher priority classes, these classes will not monopolize the available bandwidth. Of course, classes should have different priorities to achieve our goal. We will assign them priorities at the next step, where we will discuss traffic shaping. For the moment, this `balanced` policy allows us to experiment with classification, without worrying about the currently running traffic. We will not disrupt it.
 
 ---
 
@@ -432,29 +432,29 @@ FireQOS v1.0 DEVELOPMENT
 
 
 : interface dsl0 world-in input rate 12000kbit adsl local pppoe-llc balanced (fireqos-ifb1, MTU 1492, quantum 1492)
-:       class voip (1:11, prio 100)
-:       class interactive (1:12, prio 100)
-:       class facetime (1:13, prio 100)
-:       class vpns (1:14, prio 100)
-:       class surfing (1:15, prio 100)
-:       class torrents (1:16, prio 100)
-:       class default (1:5000, prio 100)
+:       class voip (1:11, prio 4)
+:       class interactive (1:12, prio 4)
+:       class facetime (1:13, prio 4)
+:       class vpns (1:14, prio 4)
+:       class surfing (1:15, prio 4)
+:       class torrents (1:16, prio 4)
+:       class default (1:5000, prio 4)
 
 : interface dsl0 world-out output rate 800kbit adsl local pppoe-llc balanced (dsl0, MTU 1492, quantum 1492)
-:       class voip (1:11, prio 100)
-:       class interactive (1:12, prio 100)
-:       class facetime (1:13, prio 100)
-:       class vpns (1:14, prio 100)
-:       class surfing (1:15, prio 100)
-:       class torrents (1:16, prio 100)
-:       class default (1:5000, prio 100)
+:       class voip (1:11, prio 4)
+:       class interactive (1:12, prio 4)
+:       class facetime (1:13, prio 4)
+:       class vpns (1:14, prio 4)
+:       class surfing (1:15, prio 4)
+:       class torrents (1:16, prio 4)
+:       class default (1:5000, prio 4)
 
 
 All Done!. Enjoy...
 bye...
 ```
 
-Applied! FireQOS gave `prio 100` to all classes as it was asked to, by the `balanced` keyword.
+Applied! FireQOS gave `prio 4` to all classes as it was asked to, by the `balanced` keyword.
 
 Lets now see the traffic:
 
@@ -469,7 +469,7 @@ Values in Kbit/s
 
  CLASS   voip intera faceti   vpns surfin torren defaul
 CLASSI   1:11   1:12   1:13   1:14   1:15   1:16 1:5000
-PRIORI    100    100    100    100    100    100    100
+PRIORI      4      4      4      4      4      4      4
 COMMIT     12     12     12     12     12     12     12
    MAX    800    800    800    800    800    800    800
 
@@ -719,24 +719,24 @@ FireQOS v1.0 DEVELOPMENT
 (C) 2013 Costa Tsaousis, GPL
 
 : interface dsl0 world-in input rate 12000kbit adsl local pppoe-llc balanced (fireqos-ifb1, MTU 1492, quantum 1492)
-:       class voip (1:11, prio 100)
-:       class interactive (1:12, prio 100)
-:       class facetime (1:13, prio 100)
-:       class vpns (1:14, prio 100)
-:       class surfing (1:15, prio 100)
-:       class synacks (1:16, prio 100)
-:       class default (1:5000, prio 100)
-:       class torrents (1:18, prio 100)
+:       class voip (1:11, prio 4)
+:       class interactive (1:12, prio 4)
+:       class facetime (1:13, prio 4)
+:       class vpns (1:14, prio 4)
+:       class surfing (1:15, prio 4)
+:       class synacks (1:16, prio 4)
+:       class default (1:5000, prio 4)
+:       class torrents (1:18, prio 4)
 
 : interface dsl0 world-out output rate 800kbit adsl local pppoe-llc balanced (dsl0, MTU 1492, quantum 1492)
-:       class voip (1:11, prio 100)
-:       class interactive (1:12, prio 100)
-:       class facetime (1:13, prio 100)
-:       class vpns (1:14, prio 100)
-:       class surfing (1:15, prio 100)
-:       class synacks (1:16, prio 100)
-:       class default (1:5000, prio 100)
-:       class torrents (1:18, prio 100)
+:       class voip (1:11, prio 4)
+:       class interactive (1:12, prio 4)
+:       class facetime (1:13, prio 4)
+:       class vpns (1:14, prio 4)
+:       class surfing (1:15, prio 4)
+:       class synacks (1:16, prio 4)
+:       class default (1:5000, prio 4)
+:       class torrents (1:18, prio 4)
 
 
 All Done!. Enjoy...
@@ -756,7 +756,7 @@ Values in Kbit/s
 
  CLASS   voip intera faceti   vpns surfin synack defaul torren
 CLASSI   1:11   1:12   1:13   1:14   1:15   1:16 1:5000   1:18
-PRIORI    100    100    100    100    100    100    100    100
+PRIORI      4      4      4      4      4      4      4      4
 COMMIT     12     12     12     12     12     12     12     12
    MAX    800    800    800    800    800    800    800    800
 
@@ -792,7 +792,7 @@ Values in Kbit/s
 
  CLASS   voip intera faceti   vpns surfin synack defaul torren
 CLASSI   1:11   1:12   1:13   1:14   1:15   1:16 1:5000   1:18
-PRIORI    100    100    100    100    100    100    100    100
+PRIORI      4      4      4      4      4      4      4      4
 COMMIT    120    120    120    120    120    120    120    120
    MAX  12000  12000  12000  12000  12000  12000  12000  12000
 
@@ -843,9 +843,9 @@ We can shape traffic by tweaking the following:
  
  iii. **The class with lowest priority** will get spare bandwidth only when all other classes (with higher priorities) do not need it.
  
- By default, FireQOS assigns priorities to classes in the order they appear in the configuration file. The most important class with the highest priority is the first. If we add the `balanced` keyword to the interface (or class groups), then all classes will be given the same priority (`prio 100`).
+ By default, FireQOS assigns priorities to classes in the order they appear in the configuration file. The most important class with the highest priority is the first. If we add the `balanced` keyword to the interface (or class groups), then all classes will be given the same priority (`prio 4`).
  
- `prio 1` is the highest priority (lower number = higher priority).
+ `prio 0` is the highest priority (lower number = higher priority). HTB and therefore FireQOS supports only 8 priorities for classes (0 to 7).
  
 ---
  
@@ -906,11 +906,11 @@ Regarding priorities, we now have 3 options:
 
  Generally, I prefer this plan for my home. I don't care about monopolizing all spare bandwidth on the task I perform. Actually I like the opposite: all my interactive sessions to be as interactive as possible.
  
-3. Keep priorities `balanced`, but assign different priorities to certain classes. In our example, we could assign `prio 10` to `voip`, `prio 20` to `interactive`, `prio 110` to `synacks`, `prio 120` to `default` and `prio 999` to `torrents`. 
+3. Keep priorities `balanced`, but assign different priorities to certain classes. In our example, we could assign `prio 0` to `voip`, `prio 1` to `interactive`, `prio 5` to `synacks`, `prio 6` to `default` and `prio 7` to `torrents`. 
 
  or, the same can be achieved with this:
  
- Remove `balanced`, so that all classes get an incremental priority starting from 1, and assign `prio 3` (the priority of `facetime`) to `vpns` and `surfing`. 
+ Remove `balanced`, so that all classes get an incremental priority starting from 0, and assign `prio 2` (the priority of `facetime`) to `vpns` and `surfing`. 
 
  Both will have the same effect.
 
@@ -999,24 +999,24 @@ FireQOS v1.0 DEVELOPMENT
 (C) 2013 Costa Tsaousis, GPL
 
 : interface dsl0 world-in input rate 12000kbit adsl local pppoe-llc (fireqos-ifb1, MTU 1492, quantum 1492)
-:       class voip commit 100kbit (1:11, prio 1)
-:       class interactive commit 20% (1:12, prio 2)
-:       class facetime commit 200kbit (1:13, prio 3)
-:       class vpns commit 20% (1:14, prio 4)
-:       class surfing commit 30% (1:15, prio 5)
-:       class synacks (1:16, prio 6)
-:       class default (1:5000, prio 7)
-:       class torrents (1:18, prio 8)
+:       class voip commit 100kbit (1:11, prio 0)
+:       class interactive commit 20% (1:12, prio 1)
+:       class facetime commit 200kbit (1:13, prio 2)
+:       class vpns commit 20% (1:14, prio 3)
+:       class surfing commit 30% (1:15, prio 4)
+:       class synacks (1:16, prio 5)
+:       class default (1:5000, prio 6)
+:       class torrents (1:18, prio 7)
 
 : interface dsl0 world-out output rate 800kbit adsl local pppoe-llc (dsl0, MTU 1492, quantum 1492)
-:       class voip commit 100kbit (1:11, prio 1)
-:       class interactive commit 20% (1:12, prio 2)
-:       class facetime commit 200kbit (1:13, prio 3)
-:       class vpns commit 20% (1:14, prio 4)
-:       class surfing commit 5% (1:15, prio 5)
-:       class synacks (1:16, prio 6)
-:       class default (1:5000, prio 7)
-:       class torrents (1:18, prio 8)
+:       class voip commit 100kbit (1:11, prio 0)
+:       class interactive commit 20% (1:12, prio 1)
+:       class facetime commit 200kbit (1:13, prio 2)
+:       class vpns commit 20% (1:14, prio 3)
+:       class surfing commit 5% (1:15, prio 4)
+:       class synacks (1:16, prio 5)
+:       class default (1:5000, prio 6)
+:       class torrents (1:18, prio 7)
 
 
 All Done!. Enjoy...
@@ -1036,7 +1036,7 @@ Values in Kbit/s
 
  CLASS   voip intera faceti   vpns surfin synack defaul torren
 CLASSI   1:11   1:12   1:13   1:14   1:15   1:16 1:5000   1:18
-PRIORI      1      2      3      4      5      6      7      8
+PRIORI      0      1      2      3      4      5      6      7
 COMMIT    120   2400    200   2400   3600    120    120    120
    MAX  12000  12000  12000  12000  12000  12000  12000  12000
 
@@ -1076,7 +1076,7 @@ Values in Kbit/s
 
  CLASS   voip intera faceti   vpns surfin synack defaul torren
 CLASSI   1:11   1:12   1:13   1:14   1:15   1:16 1:5000   1:18
-PRIORI      1      2      3      4      5      6      7      8
+PRIORI      0      1      2      3      4      5      6      7
 COMMIT    100    160    200    160     40     12     12     12
    MAX    800    800    800    800    800    800    800    800
 
