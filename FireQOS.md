@@ -196,7 +196,7 @@ interface eth0 lan-in input rate 1Gbit
 * `class name [optional class parameters]`
 
  The sequence that classes appear in the configuration, defines their priority. The first class is the most important one, that will (unless otherwise limited) get all available bandwidth, if it needs to. The second one is less important than the first, the third is even less important than the second, etc.
- The idea is very simple: just put the classes in the order of importance to you. Classes can also be assigned a priority with the `prio` parameter.
+ The idea is very simple: just put the classes in the order of importance to you. Classes can also be assigned a priority with the `prio` parameter. HTB supports only 8 priorities, from 0 to 7. If you use more than 8 priorities, all after the 8th will get the same priority (`prio 7`).
 
  All classes in FireQOS share the interface bandwidth. However, every class has a committed rate (the minimum guaranteed speed it will get if it needs to) and a ceiling (or the maximum rate this class can reach, provided there is capacity available).
 
@@ -378,9 +378,9 @@ The following options can be given to both interfaces and classes.
 
  These parameters set the priority mode of the child classes.
 
- `priority` is the default mode, where FireQOS assigns an incremental priority to each class. In this mode, the first class takes `prio 1`, the second `prio 2`, etc. When a class has a higher `prio` than the others (higher = smaller number), this high priority class will get all the spare bandwidth available, when it needs it. Spare bandwidth will be allocate to lower priority classes, only when the higher priority ones do not need it.
+ `priority` is the default mode, where FireQOS assigns an incremental priority to each class. In this mode, the first class takes `prio 0`, the second `prio 1`, etc. When a class has a higher `prio` than the others (higher = smaller number), this high priority class will get all the spare bandwidth available, when it needs it. Spare bandwidth will be allocate to lower priority classes, only when the higher priority ones do not need it.
 
- `balanced` mode gives `prio 100` to all child classes. When multiple classes have the same `prio`, the spare bandwidth available is spread among them, proportionaly to their committed rate. The value `100` can be overwritten by setting `FIREQOS_BALANCED_PRIO=X` at the top of the config file, where X is the `prio` you want the balanced mode to assign for all classes.
+ `balanced` mode gives `prio 4` to all child classes. When multiple classes have the same `prio`, the spare bandwidth available is spread among them, proportionaly to their committed rate. The value ` 4 ` can be overwritten by setting `FIREQOS_BALANCED_PRIO=X` at the top of the config file, where X is the `prio` you want the balanced mode to assign for all classes.
 
  The priority mode can be set in interfaces and class groups. The effect is the same. The classes that are defined as child classes, will get by default the calculated class `prio` based on the priority mode given.
 
