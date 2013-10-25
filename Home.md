@@ -10,6 +10,7 @@ To download the development versions, run:
 cd /tmp/
 git clone https://github.com/ktsaou/firehol.git firehol.git
 cd firehol.git
-git checkout development
 ```
-Now you should have firehol.sh and fireqos.sh in the current directory.
+
+Now you should have `firehol.in` and `fireqos.in` in the `sbin` directory. You can run them directly.
+
