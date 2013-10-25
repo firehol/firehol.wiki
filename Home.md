@@ -1,9 +1,14 @@
 Welcome to the firehol wiki!
 
-FireQOS its wiki page [here](https://github.com/ktsaou/firehol/wiki/FireQOS) and its tutorial [here](https://github.com/ktsaou/firehol/wiki/FireQOS-Tutorial).
-
 FireHOL documentation at http://firehol.org/
 
+FireQOS:
+ - manual page [here](https://github.com/ktsaou/firehol/wiki/FireQOS)
+ - tutorial [here](https://github.com/ktsaou/firehol/wiki/FireQOS-Tutorial)
+
+---
+
+### Download
 
 Go to the directory you want to download FireHOL and FireQOS and run:
 
@@ -25,5 +30,4 @@ Now you have fireqos.in and firehol.in the in the `sbin` directory.
 
 Run FireHOL with `sudo ./sbin/firehol.in`.  
 Run FireQOS with `sudo ./sbin/fireqos.in`.  
-
 
