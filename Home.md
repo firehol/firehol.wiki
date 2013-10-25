@@ -3,8 +3,8 @@ Welcome to the firehol wiki!
 FireHOL documentation at http://firehol.org/
 
 FireQOS:
- - manual page [here](https://github.com/ktsaou/firehol/wiki/FireQOS)
- - tutorial [here](https://github.com/ktsaou/firehol/wiki/FireQOS-Tutorial)
+ - [FireQOS Manual](https://github.com/ktsaou/firehol/wiki/FireQOS)
+ - [FireQOS Tutorial](https://github.com/ktsaou/firehol/wiki/FireQOS-Tutorial)
 
 ---
 
