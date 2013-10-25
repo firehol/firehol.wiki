@@ -5,12 +5,25 @@ FireQOS its wiki page [here](https://github.com/ktsaou/firehol/wiki/FireQOS) and
 FireHOL documentation at http://firehol.org/
 
 
-To download the development versions, run:
+Go to the directory you want to download FireHOL and FireQOS and run:
+
 ```sh
-cd /tmp/
 git clone https://github.com/ktsaou/firehol.git firehol.git
 cd firehol.git
+git checkout origin/master
 ```
 
-Now you should have `firehol.in` and `fireqos.in` in the `sbin` directory. You can run them directly.
+If you already have done this, you can update it any time with this:
+
+```sh
+cd firehol.git
+git pull origin
+git checkout origin/master
+```
+
+Now you have fireqos.in and firehol.in the in the `sbin` directory.
+
+Run FireHOL with `sudo ./sbin/firehol.in`.  
+Run FireQOS with `sudo ./sbin/fireqos.in`.  
+
 
