@@ -157,7 +157,7 @@ I used the variable LINKTYPE, so that for the rest of the tutorial you can just 
 
 The second parameter of `adsl` can either be `pppoe-llc`, `pppoe-vcmux`, `pppoa-llc`, `pppoa-vcmux`, `ipoa-llc`, `ipoa-vcmux`, `bridged-llc`, `bridged-vcmux`.
 
-If you also found the MTU, just append `mtu XXXX` to each interface.
+If you also found the MTU, just append `mtu XXXX` to the LINKTYPE variable.
 
 ---
 
