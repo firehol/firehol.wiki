@@ -1,21 +1,29 @@
 FireQOS is a helper to assist you configure traffic shaping on Linux.
 
-FireQOS is currently in the development tree of FireHOL, at https://github.com/ktsaou/firehol/tree/development
-
 FireQOS tutorial is [here](https://github.com/ktsaou/firehol/wiki/FireQOS-Tutorial)
 
-To download it, run:
+To download FireQOS and run:
+
 ```sh
-cd /tmp/
 git clone https://github.com/ktsaou/firehol.git firehol.git
 cd firehol.git
-git checkout development
+git checkout origin/master
 ```
-Now you should have fireqos.sh in the current directory.
+
+If you already have done this, you can update it any time with this:
+
+```sh
+cd firehol.git
+git pull origin
+git checkout origin/master
+```
+
+Now you have fireqos.in and firehol.in the in the `sbin` directory.
+Run FireQOS with `sudo ./sbin/fireqos.in`
 
 ---
 
-It has the following features:
+FireQOS has the following features:
 
 - FireQOS is a traffic shaping helper. It has a very simple shell scripting language to express traffic shaping. You run FireQOS to setup the kernel commands. You can also run it to get status information or dump the traffic of a class. FireQOS is not a daemon and does not need to run always to apply traffic shaping.
 - FireQOS applies traffic shaping on the output of any interface.
@@ -84,7 +92,7 @@ interface eth2 adsl-out output rate 800kbit adsl remote pppoe-llc
 
 Activation:
 ```sh
-# ./fireqos.sh start
+# ./sbin/fireqos.in start
 FireQOS v1.0 DEVELOPMENT
 (C) 2013 Costa Tsaousis, GPL
 
@@ -109,7 +117,7 @@ bye...
 
 Status information about it:
 ```sh
-# ./fireqos.sh status adsl-in
+# ./sbin/fireqos.in status adsl-in
 FireQOS v1.0 DEVELOPMENT
 (C) 2013 Costa Tsaousis, GPL
 
