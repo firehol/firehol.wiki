@@ -1,6 +1,6 @@
 FireQOS is a helper to assist you configure traffic shaping on Linux.
 
-FireQOS tutorial is [here](https://github.com/ktsaou/firehol/wiki/FireQOS-Tutorial)
+Please read the [FireQOS tutorial](https://github.com/ktsaou/firehol/wiki/FireQOS-Tutorial) to learn the basics of traffic control and FireQOS.
 
 To download FireQOS and run:
 
