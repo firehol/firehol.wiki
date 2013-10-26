@@ -28,6 +28,8 @@ All instructions assume that you can edit `/etc/firehol/fireqos.conf`. This is t
  - [STEP 4: Traffic Shaping](FireQOS-Tutorial#step-4-traffic-shaping)
 
  - [Final Notes](FireQOS-Tutorial#final-notes)
+  - [Traffic Control on Very Busy Servers](FireQOS-Tutorial#traffic-control-on-very-busy-servers)
+
 
 ---
 
@@ -1108,7 +1110,7 @@ Excellent! Traffic shaping works as expected.
 
 #### Final Notes
 
-##### Busy Servers
+##### Traffic Control on Very Busy Servers
 On very busy servers with thousands of concurrent clients, you may see small and random packet drops on the busiest classes, even when there is plenty of bandwidth available. This happens because an `sfq` qdisc (one `sfq` qdisc is added to every class, by default) has a very small queue size. If this queue becomes full (for example due to a burst), the class around the full qdisc has no place to deliver the packet, and therefore it drops it.
 
 You can overcome the problem by replacing the `sfq` qdisc with `pfifo`. `pfifo` uses a queue size that is equal to the queue size of the underlying interface, so packet loss should only occur when the interface in also congested.
@@ -1119,8 +1121,11 @@ To replace `sfq` with `pfifo` just append ` qdisc pfifo ` to any class or the in
 
 To have finer control over traffic control, FireQOS specifies by default a `quantum` of size equal the MTU of the interface. It also leaves `burst` and `cburst` to their kernel default values, which also assigns to them values very close to MTU.
 
-Although I have not experienced any issue with these settings, even on very busy servers, I have seen notes on various places that htb's full speed depends on these values, in relation to the clock of the machine it is running.
+Although I have not experienced any issues with these settings, even on a few very busy servers, I have seen notes on various places that htb's full speed depends on these values, in relation to the clock of the machine it is running, which also affects the cpu load of the machine.
 
-As a precaution, on very busy servers I add `quantum 150000 burst 150000 cburst 150000` at the interface with huge amounts of traffic. These values allow HTB to move traffic in chunks of 100 x MTU, thus allowing to perform faster, of course loosing some traffic control detail in the process.
+As a precaution, on very busy servers I add `quantum 150000 burst 150000 cburst 150000` at the interface with huge amounts of traffic. These values allow HTB to move traffic in chunks of 100 x MTU, thus allowing to perform faster, while of course loosing some traffic control detail in the process.
 
+---
+
+It is also advised that for traffic control to work on very busy server, you should disable CPU offloading of the Ethernet network card, by running: `ethtool -K ethX tso off gso off gro off` (where ethX your Ethernet device). It is said, that without disabling CPU offloading, traffic control may be inaccurate.
 
