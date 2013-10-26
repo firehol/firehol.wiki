@@ -22,8 +22,8 @@ If you already have done this, you can update it any time with this:
 
 ```sh
 cd firehol.git
-git pull origin master
 git checkout origin/master
+git pull origin master
 ```
 
 Now you have fireqos.in and firehol.in the in the `sbin` directory.
