@@ -27,6 +27,8 @@ All instructions assume that you can edit `/etc/firehol/fireqos.conf`. This is t
 
  - [STEP 4: Traffic Shaping](FireQOS-Tutorial#step-4-traffic-shaping)
 
+ - [Final Notes](FireQOS-Tutorial#final-notes)
+
 ---
 
 #### PREPARATION: Download or Update FireQOS
@@ -1103,3 +1105,12 @@ COMMIT    100    160    200    160     40     12     12     12
 ```
 
 Excellent! Traffic shaping works as expected.
+
+#### Final Notes
+
+##### Busy Servers
+On very busy servers you may see random packet drops on the busiest classes, even when there is plenty of bandwidth available. This happens because an `sfq` qdisc (one of them is added to every class by default) has a very small queue size. If this queue becomes full, the class around the full qdisc has no place to deliver the packets, and therefore it drops it.
+
+You can overcome the problem by replacing the `sfq` qdisc with `pfifo`. `pfifo` uses the entire queue of the underlying interface, so packet loss should only occur, only when the interface in really congested.
+
+To replace `sfq` with `pfifo` just append ` qdisc pfifo ` to any class or the interface. If you append it to the an interface, then all classes within this interface will get `pfifo` by default.
