@@ -1129,7 +1129,7 @@ As a precaution, on very busy servers I add `quantum 150000 burst 150000 cburst 
 
 ---
 
-It is also advised that for traffic control to work on very busy server, you should disable CPU offloading of the Ethernet network card, by running: `ethtool -K ethX tso off gso off gro off` (where ethX your Ethernet device). It is said, that without disabling CPU offloading, traffic control may be inaccurate.
+It is also advised that for traffic control to work on very busy servers, you should disable CPU offloading of the Ethernet network card, by running: `ethtool -K ethX tso off gso off gro off` (where ethX your Ethernet device). It is said, that without disabling CPU offloading, traffic control may be inaccurate.
 
-This documents explains everything in detail: http://www.novell.com/support/kb/doc.php?id=7002555
+This document explains everything in detail: http://www.novell.com/support/kb/doc.php?id=7002555
 
