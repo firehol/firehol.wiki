@@ -392,11 +392,11 @@ Keep in mind that, unlike FireHOL where you are expected to be very precise on t
 
 ##### Classifying normal internet surfing traffic
 
-Lets see how we can match traffic for the `surfing` class. Almost all servers who serve us for "normal internet surfing" listen on TCP ports ranging from 0 to 1000. http is tcp/80, https is tcp/443, imap is tcp/143, imaps is tcp/993, smtp is tcp/25, smtps is tcp/465, etc.
+Lets see how we can match traffic for the `surfing` class. Almost all servers who serve us for "normal internet surfing" listen on TCP ports ranging from 0 to 1023. http is tcp/80, https is tcp/443, imap is tcp/143, imaps is tcp/993, smtp is tcp/25, smtps is tcp/465, etc.
 
-In the incoming direction (`input` interface), traffic is coming to our network from these ports. So to classify surfing traffic, we could do `match tcp sports 0:1000`. `sports` stands for source ports.
+In the incoming direction (`input` interface), traffic is coming to our network from these ports. So to classify surfing traffic, we could do `match tcp sports 0:1023`. `sports` stands for source ports.
 
-In the outgoing direction (`output` interface), traffic is going out from our network to these ports. So, we could do `match tcp dports 0:1000`. `dports` stands for destination ports.
+In the outgoing direction (`output` interface), traffic is going out from our network to these ports. So, we could do `match tcp dports 0:1023`. `dports` stands for destination ports.
 
 Lets see it:
 
@@ -414,7 +414,7 @@ interface $DEVICE world-in input rate $INPUT_SPEED $LINKTYPE balanced
    class facetime
    class vpns
    class surfing
-      match tcp sports 0:1000       # <<< match TCP traffic from ports 0-1000
+      match tcp sports 0:1023       # <<< match TCP traffic from ports 0-1023
 	
    class torrents
 
@@ -424,7 +424,7 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE balanced
    class facetime
    class vpns
    class surfing
-      match tcp dports 0:1000       # <<< match TCP traffic to ports 0-1000
+      match tcp dports 0:1023       # <<< match TCP traffic to ports 0-1023
 	
    class torrents
 ```
@@ -530,7 +530,7 @@ interface $DEVICE world-in input rate $INPUT_SPEED $LINKTYPE balanced
    class facetime
    class vpns
    class surfing
-      match tcp sports 0:1000
+      match tcp sports 0:1023
 	
    class torrents
 
@@ -546,7 +546,7 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE balanced
    class facetime
    class vpns
    class surfing
-      match tcp dports 0:1000
+      match tcp dports 0:1023
 	
    class torrents
 ```
@@ -597,7 +597,7 @@ interface $DEVICE world-in input rate $INPUT_SPEED $LINKTYPE balanced
       match dport 1195:1198                # <<< my OpenVPN tunnels
       
    class surfing
-      match tcp sports 0:1000
+      match tcp sports 0:1023
 	
    class torrents
 
@@ -623,7 +623,7 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE balanced
       match sport 1195:1198                # <<< my OpenVPN tunnels
       
    class surfing
-      match tcp dports 0:1000
+      match tcp dports 0:1023
 	
    class torrents
 ```
@@ -634,7 +634,9 @@ Unfortunately, torrents cannot be matched. The torrent clients exchange traffic 
 
 The only available tool we have, is to prioritize other traffic that can be matched (like we have done), and leave the torrents go to the default class.
 
-So what should we put on the `torrents` class? If you control the torrent clients and your clients have a configuration for setting a fixed port for them, I suggest to take the opportunity and use a predefined port, instead of a random port, for each one. For example, I have mine set to use port 51414. Usually, this setting does not mean the torrent client will always use this port. Most of the time though, it will. If you do set ports for your torrent clients, we can match these ports at the `torrents` class using `match dport 51414` on `input` and `match sport 51414` on `output` interfaces. I also add `prio 1` to these matches, just to make sure that is a smart guy on the net puts his client on a port from 0 to 1000, the rule that matches my torrent port will be executed first.
+So what should we put on the `torrents` class? If you control the torrent clients and your clients have a configuration for setting a fixed port for them, I suggest to take the opportunity and use a predefined port, instead of a random port, for each one. For example, I have mine set to use port 51414. Usually, this setting does not mean the torrent client will always use this port. Most of the time though, it will. If you do set ports for your torrent clients, we can match these ports at the `torrents` class using `match dport 51414` on `input` and `match sport 51414` on `output` interfaces. I also add `prio 1` to these matches, just to make sure that is a smart guy on the net puts his client on a port from 0 to 1023, the rule that matches my torrent port will be executed first.
+
+Another more adventurous trick to match most of the torrents traffic, is to match for packets having source and destination ports above 16384. It is very unlikely that an internet server is listening on a port above 16384. So it is relatively safe to assume that almost all packets with source and destination ports above 16384 are torrent packets.
 
 There is also another reason for using a separate torrents class and fixed ports on your clients. There will always be traffic that we failed to match on the classes we have so far. For example, you may access a web server listening on an unusual high port, or play a networked game that uses high numbered ports. If we leave torrents on the `default` class, our other traffic will compete with these torrents. So it is good to match as much as possible of the torrents traffic to the `torrents` class.
 
@@ -672,7 +674,7 @@ interface $DEVICE world-in input rate $INPUT_SPEED $LINKTYPE balanced
       match dport 1195:1198
       
    class surfing
-      match tcp sports 0:1000
+      match tcp sports 0:1023
 	
    class synacks                       # <<< the new synacks class
       match tcp syn                    # <<< TCP packets with SYN set
@@ -682,6 +684,7 @@ interface $DEVICE world-in input rate $INPUT_SPEED $LINKTYPE balanced
    
    class torrents
       match dport 51414 prio 1         # <<< my torrent client
+      match sport 16384:65535 dport 16384:65535 # <<< my trick to match torrents
 
 interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE balanced
    class voip
@@ -705,7 +708,7 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE balanced
       match sport 1195:1198
       
    class surfing
-      match tcp dports 0:1000
+      match tcp dports 0:1023
 	
    class synacks                       # <<< the new synacks class
       match tcp syn                    # <<< TCP packets with SYN set
@@ -715,6 +718,8 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE balanced
    
    class torrents
       match sport 51414 prio 1         # <<< my torrent client
+      match sport 16384:65535 dport 16384:65535 # <<< my trick to match torrents
+      
 ```
 
 Lets activate it. All traffic should now be classified in classes, but no shaping will occur for any class. We do not expect to disrupt the current traffic. Running this will just allow us to see the traffic we have assigned in every class. Traffic will still be competing with each other, much like it is done without traffic control in place.
@@ -952,7 +957,7 @@ interface $DEVICE world-in input rate $INPUT_SPEED $LINKTYPE # <<< removed balan
       match dport 1195:1198
       
    class surfing commit 30%               # <<< committed traffic
-      match tcp sports 0:1000
+      match tcp sports 0:1023
 	
    class synacks                          # <<< 1% is the default
       match tcp syn
@@ -985,7 +990,7 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE # <<< removed ba
       match sport 1195:1198
       
    class surfing commit 5%                # <<< committed traffic
-      match tcp dports 0:1000
+      match tcp dports 0:1023
 	
    class synacks                          # <<< 1% is the default
       match tcp syn
@@ -1132,4 +1137,3 @@ As a precaution, on very busy servers I add `quantum 150000 burst 150000 cburst 
 It is also advised that for traffic control to work on very busy servers, you should disable CPU offloading of the Ethernet network card, by running: `ethtool -K ethX tso off gso off gro off` (where ethX your Ethernet device). It is said, that without disabling CPU offloading, traffic control may be inaccurate.
 
 This document explains everything in detail: http://www.novell.com/support/kb/doc.php?id=7002555
-
