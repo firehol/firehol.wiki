@@ -967,7 +967,8 @@ interface $DEVICE world-in input rate $INPUT_SPEED $LINKTYPE # <<< removed balan
    
    class torrents                         # <<< 1% is the default
       match dport 51414 prio 1
-
+      match sport 16384:65535 dport 16384:65535
+      
 interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE # <<< removed balanced
    class voip commit 100kbit              # <<< committed traffic
       match udp port 5060
@@ -1000,6 +1001,8 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE # <<< removed ba
    
    class torrents                         # <<< 1% is the default
       match sport 51414 prio 1
+      match sport 16384:65535 dport 16384:65535
+      
 ```
 
 Apply it:
