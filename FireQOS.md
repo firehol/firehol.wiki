@@ -310,6 +310,8 @@ The following options can be given to both interfaces and classes.
  
  By default, FireQOS gives the first class priority 0, and increases this number by 1 for each class it encounters in the config file. If there are more than 8 classes, all classes after the 8th will get priority 7. In `balanced` mode (see bellow), all classes will get `prio 4` by default.
  
+ FireQOS restarts priorities for each interface and class group.
+ 
  The class priority defines how the spare bandwidth is spread among the classes. Classes with higher priorities (lower `prio`) will get all spare bandwidth. Classes with the same priority will get a percentage of the spare bandwidth, analogous to their committed rates.
  
  The keywords `keep` and `last` will make a class use the priority of the class just above / before it. So to make two consecutive classes have the same prio, just add `prio keep` to the second one.
