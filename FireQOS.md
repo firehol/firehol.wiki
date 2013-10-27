@@ -294,12 +294,26 @@ The following options can be given to both interfaces and classes.
 
  By default (when `minrate` is not given) FireQOS assigns to it the value 1/100 of the interface rate speed.
 
-* **qdisc [name]** or **pfifo** or **bfifo** or **sfq**
+* **qdisc [name]** or **pfifo** or **bfifo** or **sfq** or **codel** or **none**
 
  the qdisc defines the method to distribute class bandwidth to its sockets. It is applied within the class itself and is useful in cases a class gets saturated. For information about these, check: http://www.tldp.org/HOWTO/Traffic-Control-HOWTO/classless-qdiscs.html
 
  qdisc can be given at the interface level, to set the default for all its classes. It is useful only for classes though.
+ 
+ To pass options to a qdisc, there are two methods:
+  - add ` options "qdisc options here" `. So to specify, for example sfq options you have to write ` class name sfq options "perturb 10 quantum 2000" `. The `options` keyword must appear just after the qdisc name.
+  - set the variable `FIREQOS_DEFAULT_QDISC_OPTIONS_qdiscname` in the config file. For example, for sfq, set the variable `FIREQOS_DEFAULT_QDISC_OPTIONS_sfq="perturb 10 quantum 2000"`. Using this variable each sfq will by default get these options. You can still specify different options for each qdisc though.
 
+* **prio X** or **prio keep** or **prio last**
+ 
+ HTB supports 8 priorities, from 0 to 7. Any number less than 0 will give priority 0. Any number above 7 will give priority 7.
+ 
+ By default, FireQOS gives the first class priority 0, and increases this number by 1 for each class it encounters in the config file. If there are more than 8 classes, all classes after the 8th will get priority 7. In `balanced` mode (see bellow), all classes will get `prio 4` by default.
+ 
+ The class priority defines how the spare bandwidth is spread among the classes. Classes with higher priorities (lower `prio`) will get all spare bandwidth. Classes with the same priority will get a percentage of the spare bandwidth, analogous to their committed rates.
+ 
+ The keywords `keep` and `last` will make a class use the priority of the class just above / before it. So to make two consecutive classes have the same prio, just add `prio keep` to the second one.
+ 
 * **linklayer [name]** or **ethernet** or **atm**
 
  **linklayer** can only be given on interfaces. It is used by the kernel to calculate the overheads in the packets.
