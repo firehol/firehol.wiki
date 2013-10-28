@@ -683,7 +683,7 @@ interface $DEVICE world-in input rate $INPUT_SPEED $LINKTYPE balanced
    class default                       # <<< added the default class
    
    class torrents
-	  match dports 6881:6999           # <<< official torrent ports
+      match dports 6881:6999           # <<< official torrent ports
       match dport 51414 prio 1         # <<< my torrent client
       match sports 16384:65535 dports 16384:65535 # <<< my trick to match torrents
 
@@ -718,7 +718,7 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE balanced
    class default                       # <<< added the default class
    
    class torrents
-	  match sports 6881:6999           # <<< official torrent ports
+      match sports 6881:6999           # <<< official torrent ports
       match sport 51414 prio 1         # <<< my torrent client
       match sports 16384:65535 dports 16384:65535 # <<< my trick to match torrents
       
@@ -968,7 +968,7 @@ interface $DEVICE world-in input rate $INPUT_SPEED $LINKTYPE # <<< removed balan
    class default                          # <<< 1% is the default
    
    class torrents                         # <<< 1% is the default
-	  match sports 6881:6999
+      match sports 6881:6999
       match dport 51414 prio 1
       match sports 16384:65535 dports 16384:65535
       
@@ -1003,7 +1003,7 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE # <<< removed ba
    class default                          # <<< 1% is the default
    
    class torrents                         # <<< 1% is the default
-	  match dports 6881:6999
+      match dports 6881:6999
       match sport 51414 prio 1
       match sports 16384:65535 dports 16384:65535
       
