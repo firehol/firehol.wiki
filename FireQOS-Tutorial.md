@@ -630,7 +630,7 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE balanced
 
 ##### Classifying torrents
 
-Unfortunately, torrents cannot be matched. The torrent clients exchange traffic at random ports and they use encryption, making it impossible to match them by port or the data exchanged. What can we do then?
+Torrent clients are supposed to be using ports 6881 to 6999. However, most modern clients are using random high numbered ports. Unfortunately, torrents cannot be matched. The torrent clients exchange traffic at random ports and they use encryption, making it impossible to match them by port or the data exchanged. What can we do then?
 
 The only available tool we have, is to prioritize other traffic that can be matched (like we have done), and leave the torrents go to the default class.
 
@@ -683,8 +683,9 @@ interface $DEVICE world-in input rate $INPUT_SPEED $LINKTYPE balanced
    class default                       # <<< added the default class
    
    class torrents
+	  match dports 6881:6999           # <<< official torrent ports
       match dport 51414 prio 1         # <<< my torrent client
-      match sport 16384:65535 dport 16384:65535 # <<< my trick to match torrents
+      match sports 16384:65535 dports 16384:65535 # <<< my trick to match torrents
 
 interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE balanced
    class voip
@@ -717,8 +718,9 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE balanced
    class default                       # <<< added the default class
    
    class torrents
+	  match sports 6881:6999           # <<< official torrent ports
       match sport 51414 prio 1         # <<< my torrent client
-      match sport 16384:65535 dport 16384:65535 # <<< my trick to match torrents
+      match sports 16384:65535 dports 16384:65535 # <<< my trick to match torrents
       
 ```
 
@@ -966,8 +968,9 @@ interface $DEVICE world-in input rate $INPUT_SPEED $LINKTYPE # <<< removed balan
    class default                          # <<< 1% is the default
    
    class torrents                         # <<< 1% is the default
+	  match sports 6881:6999
       match dport 51414 prio 1
-      match sport 16384:65535 dport 16384:65535
+      match sports 16384:65535 dports 16384:65535
       
 interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE # <<< removed balanced
    class voip commit 100kbit              # <<< committed traffic
@@ -1000,8 +1003,9 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE # <<< removed ba
    class default                          # <<< 1% is the default
    
    class torrents                         # <<< 1% is the default
+	  match dports 6881:6999
       match sport 51414 prio 1
-      match sport 16384:65535 dport 16384:65535
+      match sports 16384:65535 dports 16384:65535
       
 ```
 
