@@ -95,6 +95,8 @@ OUTPUT_SPEED=800kbit
 
 Note that there is no space between the number and the unit. You can also omit the unit if you use kbits/second. This unit (kbits/second) is the default for FireQOS speeds.
 
+Keep in mind that the FireQOS configuration file is a normal shell script. You can write anything you normally write in shell scripts, including variables, conditional statements, loops, call external commands, etc.
+
 Now, lets add the interface definitions. Unlike FireHOL, FireQOS requires from you to define INPUT and OUTPUT of interfaces separately. So for just one interface, you will have to define two interfaces in FireQOS: one `input` (traffic coming in) and one `output` (traffic going out). Each of these can be configured in a completely independent way.
 
 ```sh
@@ -107,27 +109,27 @@ interface $DEVICE world-in input rate $INPUT_SPEED
 interface $DEVICE world-out output rate $OUTPUT_SPEED
 ```
 
-`world-in` and `world-out` are just names. Use anything you like, but make sure it is just one word.
+`world-in` and `world-out` are just names. Use anything you like, but make sure they do not have a space in them.
 
 `input` and `output` are FireQOS keywords that define the direction of traffic you want to control. This requires a bit more explanation:
 
 
 ##### Controlling Incoming Traffic
 
-FireQOS can set up class-full traffic shaping in both directions, both INPUT and OUTPUT. We all know that class-full QoS can only be applied to the output of an interface. How does FireQOS apply class-full traffic shaping on the INPUT of an interface?
+FireQOS can set up classful traffic shaping in both directions, both INPUT and OUTPUT. We all know that classful QoS can only be applied to the output of an interface. How does FireQOS apply classful traffic shaping on the INPUT of an interface?
 
-FireQOS utilizes Linux kernel magic. Linux kernels have a special device called [IFB](http://www.linuxfoundation.org/collaborate/workgroups/networking/ifb). These devices can get incoming traffic from a real interface and provide you with the ability to shape this traffic on their virtual output. It sounds complicated. It is not. IFB devices do not interfere with routing or firewalling. FireQOS handles everything about IFB devices for you. They will be there, but you can ignore them.
+FireQOS utilizes Linux kernel magic. Linux kernels have a special device called [IFB](http://www.linuxfoundation.org/collaborate/workgroups/networking/ifb). These devices can get incoming traffic from a real interface and provide you with the ability to shape this traffic on their virtual output. It sounds complicated. It is not. IFB devices do not interfere with routing or firewalling. FireQOS handles everything about IFB devices for you. They will be there, but you can ignore them. Of course, you kernel has to have support for IFB devices (either build-in or module is ok).
 
-When shaping incoming traffic, FireQOS will shape the incoming packets much like it does for outgoing traffic. However there is a little difference. If your link is 100% used in the inbound direction (100% download), new incoming sockets will briefly fill the queues of the previous router in you path. This cannot be avoided. Once a few of these packets arrive at you, Linux kernel will recalculate the classes and shape the traffic accordingly. During this process the previous router in your path will be de-queued. If you are in the middle of a VoIP call, you may hear a little glitch when this happens, because the parent router may drop a few VoIP packets when its queues are full.
+When shaping incoming traffic, FireQOS will shape the incoming packets much like it does for outgoing traffic. However there is a little difference. When your link is 100% used in the inbound direction (100% download), new incoming sockets will briefly fill the queues of the previous router in you path. This cannot be avoided. Once a few of these packets arrive at you, Linux kernel will recalculate the classes and shape the traffic accordingly. During this process the previous router in your path will be de-queued.
 
-To minimize the time needed to dequeue the previous router, you should not use all the incoming bandwidth. If you give 90% of the bandwidth as the `rate` at the input interface definition, there will be enough bandwidth for your machine to learn quickly there is new traffic coming in and shape the traffic faster to the desired rate, for the parent router to be dequeued. VoIP will still have glitches, but they will be a lot less annoying.
+To minimize the time needed to dequeue the previous router, you should not use all the incoming bandwidth. If you give 90% of the bandwidth as the `rate` at the `input` interface definition, there will be enough bandwidth for your machine to learn quickly there is new traffic coming in and shape the traffic faster to the desired rate, for the parent router to be dequeued quickly.
 
 
 ##### DSL based links
 
-Another important parameter is the type of internet link you use. You may be connected to your router or modem via Ethernet. We don't care about this. What we are interested is the type of link your modem or router has with its remote end. If you are lucky to have an Ethernet internet link, everything is fine. You don't have to do anything more. But if your link is ATM based (like DSL), we need some additional information:
+Another important parameter is the type of internet link you use. You may be connected to your router or modem via Ethernet. We don't care about this. What we are interested is the type of link your modem or router has with its remote end. If you are lucky enough to have an Ethernet internet link, everything is fine. You don't have to do anything more. But if your link is ATM based (like DSL), we need some additional information:
 
-ATM (and therefore DSL) is cell based. This means that in order for your packets to be transmitted on the other side, they are encapsulated in ATM cells. This encapsulation adds some overheads. If you are transmitting very small packets (like VoIP does), the overheads can grow significantly as a percentage of the real traffic transmitted.
+ATM (and therefore DSL) is cell based. This means that in order for your packets to be transmitted to the other side, they are encapsulated in ATM cells. This encapsulation adds some overheads. If you are transmitting very small packets (like VoIP does), the overheads can grow significantly as a percentage of the real traffic transmitted.
 
 > **If you use an ATM based internet connection (like DSL), without proper overheads calculation, there is no way to get traffic shaping right.**
 
@@ -137,8 +139,8 @@ FireQOS can configure the kernel for proper ATM overheads calculation. To do it 
 
 1. The protocol used. This can either be `PPPoE`, `PPPoA`, `IPoA` or`Bridged`. Note that RFC 1483 Bridging should be PPPoE. `Bridged` should only be used when neither PPPoE, PPPoA nor IPoA are used.
 2. The ATM encapsulation used. This can either be `VC/Mux` or `LLC/SNAP`
-3. The type of connection to your router / modem. This can either be `local` meaning that you have a DSL modem and you run PPPoE on your Linux (it does not matter if this is an Ethernet modem - if you run PPPoE on your Linux, you should use `local`), or `remote` meaning that you are connected to an Ethernet router that has your internet link attached.
-4. If you are connected to a DSL router (option `remote` above), it would be very helpful if you could also find the MTU.
+3. The type of connection to your router / modem. This can either be `local` meaning that you run PPPoE on your Linux (it does not matter if this is an Ethernet modem - if you run PPPoE on your Linux, you should use `local`), or `remote` meaning that you have a Ethernet router has handles everything about your internet connection.
+4. If you selected `remote`, it would be very helpful if you could also find the MTU.
 
 It is now time to login to your modem / router and find the above information.
 
@@ -224,33 +226,36 @@ Press Control-C to stop it.
 
 Perfect! My interface is transmitting at full rate (yes, I have a torrent client running, so the link is always 100% used in the outgoing direction).
 
-You may notice that a few lines exceed the 800kbit rate I specified. Don't worry about that. FireQOS is a shell script. I have done the most to make it precisely wait 1000ms minus the time it takes for a line to be calculated and printed, but shell scripting is not that accurate. The result is that, depending on your machine speed and load, you may see little variations. They are only a presentation problem. Your traffic is shaped by the kernel at exactly the speed you specified.
+You may notice that a few lines exceed the 800kbit rate I specified. Don't worry about that. The Linux kernel exposes current class rate information once every 10 seconds. Instead of displaying this info, FireQOS' status mode calculates the class rate every second, based on the bytes sent or received. I have done the most to make it precisely wait 1000ms minus the time it takes for a line to be calculated and printed, but shell scripting is not that accurate. The result is that, depending on your machine speed and load, you may see little variations. They are only a presentation problem. Your traffic is shaped by the kernel at exactly the speed you specified.
 
 The output you will get from FireQOS status mode is colorful. Yellow numbers indicate that the class has some backlog of packets (at least one packet). A red background indicates that the class dropped one or more packets. All these are recalculated for every row printed. 
 
 You can also check the incoming direction my running `sudo ./sbin/fireqos.in status world-in`.
 
-At this point we have just the proper interfaces set up, without any shaping, without any traffic classification. This is pretty much the same with no traffic control applied. In reality though we are a little bit better - FireQOS uses `sfq` by default for all classes, including the `default`. Since all traffic ends up in the `default` class, its `sfq` qdisc tries to be balance the bandwidth between the sockets, so even with this minimal configuration, our traffic is distributed with some fairness among all sockets.
+> At this point we have just the proper interfaces set up, without any shaping, without any traffic classification. This is pretty much the same with no traffic control applied. In reality though we are a little bit better - FireQOS uses `sfq` by default for all classes, including the `default`. Since all traffic ends up in the `default` class, its `sfq` qdisc tries to be balance the bandwidth between the sockets, so even with this minimal configuration, our traffic is distributed with some fairness among all sockets.
 
 
 #### STEP 2: Adding Classes
 
 Using classes you group traffic together. Once you have grouped all traffic in classes, you can then define how the classes relate to each other. Traffic control is applied at the class level.
 
-FireQOS is very flexible in this area. You can define classes and groups of classes in any manner you like. You can have classes, groups of classes, groups of groups of classes, etc, with virtually no limit. The only limitation FireQOS has is that each interface can get up to 5.000 classes (I don't know if the Linux Kernel has a lower limit though - I guess Linux Kernel can go at least twice that).
+FireQOS is very flexible in this area. You can define classes and groups of classes in any manner you like. You can have classes, groups of classes, groups of groups of classes, etc, with virtually no limit. The only limitation FireQOS has is that each interface can get up to 5.000 classes.
 
-In my case, for my home ADSL connection, I have a few facts:
+To decide what classes to add, you have to somehow identify your needs. In my case for example, for my home ADSL connection:
 
 1. I have torrents running all the time. I want them to use all the bandwidth available, but I don't want them to be a problem for anything else. When anything else is running on the link, I need them to use only the bandwidth not needed, even if they have to be shaped to almost zero.
 2. I have normal internet surfing needs. I want surfing to be preferred over torrents, so that regular web surfing or web downloads be as speedy as possible.
-3. I have a few VPNs. These are my personal VPNs, meaning that most of the time are idle. I would like VPNs to be given enough bandwidth when I am trying to do anything with them. I don't want them though to monopolize all the bandwidth. If I download something at the same time, I would prefer to have the bandwidth spread among vpn and surfing.
+3. I have a few VPNs. These are my personal VPNs, meaning that most of the time are idle. I would like VPNs to be given all the bandwidth they need, even if normal web surfing is throttled.
 4. I use Apple's Facetime from time to time. While I am having a Facetime session, I would like to have the maximum possible bandwidth, so that video quality is the best.
 5. I would like my SSH sessions to be preferred over all the above, so if I run an SSH session I would like it to be as interactive as possible, like nothing else is running on the link.
 6. I run an asterisk with VoIP. My family is very sensitive about phone call quality. So I need my phones to be perfect all the time.
 
-In other words, ***I want to have my link 100% used all the time, but at the same time, for all important things I do, I need to have all the bandwidth available.*** Of course, if your needs are different and, for example, you want to somehow balance the classes, or limit the maximum bandwidth that can be used by any class, FireQOS can do it. More about that later.
+I am going to add one class for each of the above and I'll do it in reverse order: **the most important class at the top**.
 
-I am going to add one class for each of the above and I'll do it in reverse order: **the most important class at the top**. I want them in order of importance, since later I am going to classify traffic, i.e. assign packets to classes. For this classification I'll have to find the exact packets we need, out of the thousands of packets passing through. So, to make my life easy, I prefer to put the important classes at the top, hopping that it will be easier to match the important stuff and leave all other traffic to the `default` class. There is another reason too, but we will talk about it later.
+I want them in order of importance for two reasons:
+
+a. Later we are going to classify traffic, i.e. assign packets to classes. For this classification we'll have to find the exact packets we need, out of the thousands of packets passing through. So, to make our lives easier, I prefer to put the important classes at the top, hopping that it will be easier to match the important stuff.
+b. FireQOS gives a priority to each class, in the order they appear in the configuration. So, we need the most important class to get the highest priority. We will see later what this priority does.
 
 So, here are the classes in order of importance:
 
@@ -351,9 +356,7 @@ We are now ready to classify traffic.
 
 Classification is the process of assigning traffic to classes. Once all traffic is assigned to classes, we will discuss traffic shaping.
 
-Before we start experimenting with traffic classification though, there is one change we have to make to our configuration, **to ensure we will not disrupt the currently running traffic**. The way our configuration is now, each class is assigned a different priority. You can find this priority as `prio X` in FireQOS output when we applied our configuration, but also as the PRIORITY line in FireQOS status output. The priority is increased for every class. The class with the higher priority is the first (`prio 0`).
-
-We will see in detail later what priority does. For the moment we need all classes to have the same priority to ensure no class can monopolize the available traffic. To accomplish this, we just add the keyword `balanced` to each interface, like this:
+**To ensure we will not disrupt the currently running traffic**, before we start experimenting with traffic classification, there is one change we have to make to our configuration. The way our configuration is now, each class is assigned a different priority. You can find this priority as `prio X` in FireQOS output when we applied our configuration, but also as the PRIORITY line in FireQOS status output. The priority is increased for every class. The class with the higher priority is the first (`prio 0`). For the moment we need all classes to have the same priority, to ensure no class can monopolize the available traffic. To accomplish this, we just add the keyword `balanced` to each interface, like this:
 
 ```sh
 DEVICE=dsl0
@@ -386,13 +389,13 @@ If you apply this configuration, you will get exactly the same result as before,
 
 To classify traffic, we define `match` statements within each class. Each `match` statement will match some traffic and move it off the `default` class, to the class the `match` statement appears under.
 
-We can `match` traffic using the various characteristics of the packets. The key characteristics would be: source or destination IPs, source or destination ports and protocols. FireQOS supports more matches, like TOS (Type Of Service), iptables MARKs, TCP options (ACKs, SYNs), etc. In this tutorial though, we will focus on the basic matches: IPs, ports and protocols.
+We can `match` traffic using the various characteristics of the packets. The key characteristics would be: source or destination ports and protocols. FireQOS supports more matches, like source or destination IPs, TOS (Type Of Service), iptables MARKs, TCP options (ACKs, SYNs).
 
-Keep in mind that, unlike FireHOL where you are expected to be very precise on the traffic you allow, in FireQOS it is perfectly acceptable to loosely match traffic. You can match whole blocks of IPs or ports, even blocks that should never occur. This will not affect your security, or traffic control quality.
+> Keep in mind that, unlike FireHOL where you are expected to be very precise on the traffic you allow, in FireQOS it is perfectly acceptable to loosely match traffic. You can match whole blocks of IPs or ports, even blocks that should never occur. This will not affect your security, or traffic control quality.
 
 ##### Classifying normal internet surfing traffic
 
-Lets see how we can match traffic for the `surfing` class. Almost all servers who serve us for "normal internet surfing" listen on TCP ports ranging from 0 to 1023. http is tcp/80, https is tcp/443, imap is tcp/143, imaps is tcp/993, smtp is tcp/25, smtps is tcp/465, etc.
+Almost all servers who serve us for "normal internet surfing" listen on TCP ports ranging from 0 to 1023. http is tcp/80, https is tcp/443, imap is tcp/143, imaps is tcp/993, smtp is tcp/25, smtps is tcp/465, etc.
 
 In the incoming direction (`input` interface), traffic is coming to our network from these ports. So to classify surfing traffic, we could do `match tcp sports 0:1023`. `sports` stands for source ports.
 
@@ -555,7 +558,7 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE balanced
 
 For VoIP I use SIP. SIP is udp/5060. I will match both source and destination ports, since my asterisk listens on this port too: `match udp port 5060`.
 
-However port udp/5060 is just for signalling. SIP uses RTP to carry out the phone audio. I have configured my asterisk server (`/etc/asterisk/rtp.conf`) to use ports 10000 to 10100 for RTP. RTP is matched as UDP. For the `input` interface I'll use `match udp dports 10000:10100` since only my asterisk server is using these ports. I don't know the RTP ports used by my VoIP provider. They may use any port. Similarly for the `output` interface, I'll use `match udp sports 10000:10100` (my asterisk box will be transmitting from these ports, so I am matching the source ports of the outgoing packets).
+However port udp/5060 is just for signalling. SIP uses RTP to carry out the phone audio. RTP can use any port. The client and server negotiate these ports dynamically. We can however influence this ports election at least for our side. I have configured my asterisk server (`/etc/asterisk/rtp.conf`) to use ports 10000 to 10100 for RTP, so we can now match RTP as UDP traffic (RTP is matched as UDP) that on our end uses ports 10000-10100. For the `input` interface we'll use `match udp dports 10000:10100` since only my asterisk server is using these ports. Similarly for the `output` interface, we'll use `match udp sports 10000:10100` (my asterisk box will be transmitting from these ports, so I am matching the source ports of the outgoing packets).
 
 SIP devices are also using the STUN protocol to discover the type of NAT available. STUN is using ports 3478 and 5349 both TCP and UDP. Since these ports are the server ports available on the internet, I'll match source ports on incoming traffic (`match sports 3478,5349`) and destination ports on outgoing traffic (`match dports 3478,5349`). I did not specify TCP or UDP, so that any of them will be matched. 
 
@@ -563,7 +566,7 @@ For Facetime, I googled around and found that Facetime is using UDP ports in the
 
 For VPNs, I use PPtP and OpenVPN.
 
-PPtP is using port tcp/1723 for signalling. I run an PPtP server but I also use PPtP as client when I am connecting to my office. Therefore I'll match either source or destination ports in both directions: `match tcp port 1723`. Once a PPtP tunnel is established it sends packets over the GRE protocol: `match gre`. 
+PPtP is using port tcp/1723 for signalling. I use PPtP as a client, but I also run an PPtP server. Therefore I'll match either source or destination ports in both directions: `match tcp port 1723`. Once a PPtP tunnel is established it sends packets over the GRE protocol: `match gre`. 
 
 For OpenVPN I have 4 permanent tunnels on ports 1195 to 1198. From time to time though I use these tunnels over TCP or UDP. So I'll omit the protocol to match any of them. Since I run the OpenVPN server, for `input` I'll match the destination ports: `match dport 1195:1198`, while for `output` I'll match the source ports: `match sport 1195:1198`.
 
@@ -632,17 +635,23 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE balanced
 
 Torrent clients are supposed to be using ports 6881 to 6999. However, most modern clients are using random high numbered ports. Unfortunately, torrents cannot be matched. The torrent clients exchange traffic at random ports and they use encryption, making it impossible to match them by port or the data exchanged. What can we do then?
 
-The only available tool we have, is to prioritize other traffic that can be matched (like we have done), and leave the torrents go to the default class.
+So far, we have classified all important traffic to classes and left the torrents go to the default class.
 
-So what should we put on the `torrents` class? If you control the torrent clients and your clients have a configuration for setting a fixed port for them, I suggest to take the opportunity and use a predefined port, instead of a random port, for each one. For example, I have mine set to use port 51414. Usually, this setting does not mean the torrent client will always use this port. Most of the time though, it will. If you do set ports for your torrent clients, we can match these ports at the `torrents` class using `match dport 51414` on `input` and `match sport 51414` on `output` interfaces. I also add `prio 1` to these matches, just to make sure that is a smart guy on the net puts his client on a port from 0 to 1023, the rule that matches my torrent port will be executed first.
+We can leave it like that. However, there will always be some traffic we didn't classify in the classes above. For example, a web server on the internet is using an unusual port number, or we opened a networked game that uses unusual port numbers. This traffic will be competing with torrents. It will be an unfair fight, since a single socket may be competing with dozens or hundreds of torrent sockets.
 
-Another more adventurous trick to match most of the torrents traffic, is to match for packets having source and destination ports above 16384. It is very unlikely that an internet server is listening on a port above 16384. So it is relatively safe to assume that almost all packets with source and destination ports above 16384 are torrent packets.
+There are three things we can do to settle this issue:
 
-There is also another reason for using a separate torrents class and fixed ports on your clients. There will always be traffic that we failed to match on the classes we have so far. For example, you may access a web server listening on an unusual high port, or play a networked game that uses high numbered ports. If we leave torrents on the `default` class, our other traffic will compete with these torrents. So it is good to match as much as possible of the torrents traffic to the `torrents` class.
+1. Match as much as possible of torrents, in the torrents class. We will never match all of it. But we should try to match as much as possible.
 
-We also need another change. Since we put our classes in order of importance, the `torrents` class should go bellow the `default` class. We will add the `default` class ourselves and put `torrents` bellow it.
+ If you control the torrent clients and your clients have a configuration for setting a fixed port for them, I suggest to take the opportunity and use a predefined port, instead of a random port, for each one. For example, I have mine set to use port 51414. Usually, this setting does not mean the torrent client will always use this port. Most of the time though, it will. If you do set ports for your torrent clients, we can match these ports at the `torrents` class using `match dport 51414` on `input` and `match sport 51414` on `output` interfaces. I also add `prio 1` to these matches, just to make sure that is a smart guy on the net puts his client on a port from 0 to 1023, the rule that matches the fixed torrent port will be executed first.
 
-Finally, there is one more thing that can be done to have better control over torrents. I would like to have all TCP handshake packets of the traffic in the `default` class, preferred over the packets with data in them. So, even if all my torrents end up in the `default` class, the handshake of a new socket going out or coming in, will be preferred over the torrent packets. TCP handshake packets as packets with the SYN option set and small packets with the ACK option set. I'll add a new class `synacks` just above `default`.
+ Another more adventurous trick, is to match packets having source and destination ports above 16384. It is very unlikely that an internet server is listening on a port above 16384. So it is relatively safe to assume that almost all packets with source and destination ports above 16384 are torrent packets.
+
+2. Make sure the torrents class has a lower priority than the `default` class that is automatically added by FireQOS. By default, the `default` class has the lowest priority of all other classes.
+
+ We will add the `default` class ourselves, just above torrents.
+
+3. Even if a few torrent sockets end up in the `default` class, I would like to have all TCP handshake packets of the traffic in the `default` class, preferred over the packets with data in them. So, the handshake of a new socket going out or coming in, will be preferred over the torrent packets. TCP handshake packets are packets with the SYN option set and small packets with the ACK option set. I'll add a new class `synacks` just above `default`.
 
 ```sh
 DEVICE=dsl0
