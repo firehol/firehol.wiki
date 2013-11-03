@@ -643,7 +643,7 @@ There are three things we can do to settle this issue:
 
 1. Match as much as possible of torrents, in the torrents class. We will never match all of it. But we should try to match as much as possible.
 
- If you control the torrent clients and your clients have a configuration for setting a fixed port for them, I suggest to take the opportunity and use a predefined port, instead of a random port, for each one. For example, I have mine set to use port 51414. Usually, this setting does not mean the torrent client will always use this port. Most of the time though, it will. If you do set ports for your torrent clients, we can match these ports at the `torrents` class using `match dport 51414` on `input` and `match sport 51414` on `output` interfaces. I also add `prio 1` to these matches, just to make sure that is a smart guy on the net puts his client on a port from 0 to 1023, the rule that matches the fixed torrent port will be executed first.
+ If you control the torrent clients and your clients have a configuration for setting a fixed port for them, I suggest to take the opportunity and use a predefined port, instead of a random port, for each one. For example, I have mine set to use port 51414. Usually, this setting does not mean the torrent client will always use this port. Most of the time though, it will. If you do set ports for your torrent clients, we can match these ports at the `torrents` class using `match dport 51414` on `input` and `match sport 51414` on `output` interfaces. I also add `prio 1` to these matches, just to make sure that if a smart guy on the net puts his client on a port from 0 to 1023, the rule that matches the fixed torrent port will be executed first.
 
  Another more adventurous trick, is to match packets having source and destination ports above 16384. It is very unlikely that an internet server is listening on a port above 16384. So it is relatively safe to assume that almost all packets with source and destination ports above 16384 are torrent packets.
 
@@ -845,30 +845,40 @@ It is now time to discuss traffic shaping.
 
 #### STEP 4: Traffic Shaping
 
-We can shape traffic by tweaking the following:
+Traffic shaping is achieved by controlling how bandwidth is allocated to classes.
 
-1. Each class has a **committed rate**. A committed rate is the bandwidth a class will always get, when it needs it (only when it needs it). The committed bandwidth of a class that is not currently used by the class it is assigned to, I call it **spare bandwidth**. It is bandwidth that although it is committed to a class, this class does not currently need it and it is made available to other classes as **spare bandwidth**.
+We can control traffic allocation to classes by tweaking the following:
+
+1. Each class has a **committed rate**. A committed rate is the bandwidth a class will always get, when it needs it (only when it needs it).
+
+ The committed bandwidth of a class that is not currently used by the class it is assigned to, I call it **spare bandwidth**. It is bandwidth that although it is committed to a class, this class does not currently need it and it is made available to other classes as **spare bandwidth**.
 
  By default, FireQOS commits 1/100th of the interface rate to each class. You can overwrite this default of all classes, by appending `minrate XXXX` to the interface.
  
- If you overcommit the interface rate, FireQOS will warn you. Do not overcommit the interface bandwidth.
+ You commit bandwidth to classes by appending 'commit X' to a class, where ` X ` can be a speed definition, similar to the `rate` of interfaces.
+ 
+ If you overcommit the interface rate, FireQOS will warn you. Do not overcommit the interface bandwidth. If you leave some interface bandwidth uncommitted, it will be available as spare bandwidth.
 
 2. Each class has a **maximum or ceiling rate**. This ceiling rate defines if the class can exceed its committed rate, and up to which rate. For a class to exceed its committed rate, there needs to be **spare bandwidth** available. If there is no spare bandwidth available, the class cannot exceed its committed rate.
 
  By default, FireQOS allows all classes to reach the interface speed, utilizing all spare bandwidth available.
+
+ You can define a ceiling rate by appending `max X` to a class, where ` X ` is a speed definition.
  
 3. Each class has a **priority**. The priority gives the importance of the class, compared to the other classes, when to comes to spare bandwidth allocation. Priority has nothing to do with their committed rate. The committed rate of a class will always be given to the class it is assigned to, when it needs it. The priority controls only spare bandwidth allocation. Here is how it works:
 
  i. **Two classes with the same priority**, that both need all the bandwidth they can get, they will get spare bandwidth proportionally to their committed rate. So if class A has 1Mbit committed rate and class B has 2Mbit committed rate, class B will get twice the spare bandwidth of class A. In all cases all spare bandwidth will be given to them.
- 
+
  ii. **The class with highest priority** will get all the spare bandwidth there is, of course only when it needs it.
- 
+
  iii. **The class with lowest priority** will get spare bandwidth only when all other classes (with higher priorities) do not need it.
- 
+
  By default, FireQOS assigns priorities to classes in the order they appear in the configuration file. The most important class with the highest priority is the first. If we add the `balanced` keyword to the interface (or class groups), then all classes will be given the same priority (`prio 4`).
- 
+
  `prio 0` is the highest priority (lower number = higher priority). HTB and therefore FireQOS supports only 8 priorities for classes (0 to 7).
- 
+
+ You can assign a priority to a class by using `prio X`, where ` X ` is a number between 0 and 7. It can also be the keyword `last`, or `keep`, or `same`, in which case the class will get the same priority as the class just above it.
+
 ---
  
 To commit traffic to classes, I prefer to think like this:
