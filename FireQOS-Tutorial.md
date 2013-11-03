@@ -877,7 +877,7 @@ We can control traffic allocation to classes by tweaking the following:
 
  `prio 0` is the highest priority (lower number = higher priority). HTB and therefore FireQOS supports only 8 priorities for classes (0 to 7).
 
- You can assign a priority to a class by using `prio X`, where ` X ` is a number between 0 and 7. It can also be the keyword `last`, or `keep`, or `same`, in which case the class will get the same priority as the class just above it.
+ You can assign a priority to a class by using `prio X`, where ` X ` is a number between 0 and 7. It can also be the keyword `last`, or `keep`, in which case the class will get the same priority as the class just above it.
 
 ---
  
