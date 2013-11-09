@@ -294,7 +294,7 @@ The following options can be given to both interfaces and classes.
 
  By default (when `minrate` is not given) FireQOS assigns to it the value 1/100 of the interface rate speed.
 
-* **qdisc [name]** or **pfifo** or **bfifo** or **sfq** or **codel** or **none**
+* **qdisc [name]** or **pfifo** or **bfifo** or **sfq** or **fq_codel** or **codel** or **none**
 
  the qdisc defines the method to distribute class bandwidth to its sockets. It is applied within the class itself and is useful in cases a class gets saturated. For information about these, check: http://www.tldp.org/HOWTO/Traffic-Control-HOWTO/classless-qdiscs.html
 
@@ -303,6 +303,8 @@ The following options can be given to both interfaces and classes.
  To pass options to a qdisc, there are two methods:
   - add ` options "qdisc options here" `. So to specify, for example sfq options you have to write ` class name sfq options "perturb 10 quantum 2000" `. The `options` keyword must appear just after the qdisc name.
   - set the variable `FIREQOS_DEFAULT_QDISC_OPTIONS_qdiscname` in the config file. For example, for sfq, set the variable `FIREQOS_DEFAULT_QDISC_OPTIONS_sfq="perturb 10 quantum 2000"`. Using this variable each sfq will by default get these options. You can still specify different options for each qdisc though.
+
+ FireQOS adds by default `fq_codel`. If this is not available in your kernel, it used `codel`. If that is not available too, it used `sfq`.
 
 * **prio X** or **prio keep** or **prio last**
  
