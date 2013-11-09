@@ -232,7 +232,7 @@ The output you will get from FireQOS status mode is colorful. Yellow numbers ind
 
 You can also check the incoming direction my running `sudo ./sbin/fireqos.in status world-in`.
 
-> At this point we have just the proper interfaces set up, without any shaping, without any traffic classification. This is pretty much the same with no traffic control applied. In reality though we are a little bit better - FireQOS uses `sfq` by default for all classes, including the `default`. Since all traffic ends up in the `default` class, its `sfq` qdisc tries to be balance the bandwidth between the sockets, so even with this minimal configuration, our traffic is distributed with some fairness among all sockets.
+> At this point we have just the proper interfaces set up, without any shaping, without any traffic classification. This is pretty much the same with no traffic control applied. In reality though we are a little bit better - FireQOS uses `fq_codel` (if available, `sfq` otherwise) by default for all classes, including the `default`. Since all traffic ends up in the `default` class, this qdisc tries to be balance the bandwidth between the sockets, so even with this minimal configuration, our traffic is distributed with some fairness among all sockets. `fq_codel` is even smarter to favor new sockets over the older ones so that surfing for example will be snappier even when big downloads are in place.
 
 
 #### STEP 2: Adding Classes
@@ -1144,9 +1144,9 @@ Excellent! Traffic shaping works as expected.
 #### Final Notes
 
 ##### Traffic Control on Very Busy Servers
-On very busy servers with thousands of concurrent clients, you may see small and random packet drops on the busiest classes, even when there is plenty of bandwidth available. This happens because an `sfq` qdisc (one `sfq` qdisc is added to every class, by default) has a very small queue size. If this queue becomes full (for example due to a burst), the class around the full qdisc has no place to deliver the packet, and therefore it drops it.
+If your kernel does not support `fq_codel` or `codel`, on very busy servers with thousands of concurrent clients, you may see small and random packet drops on the busiest classes, even when there is plenty of bandwidth available. This happens because an `sfq` qdisc (one `sfq` qdisc is added to every class, by default) has a very small queue size. If this queue becomes full (for example due to a burst), the class around the full qdisc has no place to deliver the packet, and therefore it drops it. This issue does not exist if your kernel has `fq_codel` or `codel` available. FireQOS will use these instead of `sfq`.
 
-You can overcome the problem by replacing the `sfq` qdisc with `pfifo`. `pfifo` uses a queue size that is equal to the queue size of the underlying interface, so packet loss should only occur when the interface in also congested.
+If you don't have `fq_codel` or `codel` available, you can overcome the problem by replacing the `sfq` qdisc with `pfifo`. `pfifo` uses a queue size that is equal to the queue size of the underlying interface, so packet loss should only occur when the interface in also congested.
 
 To replace `sfq` with `pfifo` just append ` qdisc pfifo ` to any class or the interface. If you append it to an interface, then all classes within this interface will get `pfifo` by default.
 
