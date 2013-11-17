@@ -1,3 +1,5 @@
+Please make sure you have read the [FireQOS tutorial](https://github.com/ktsaou/firehol/wiki/FireQOS-Tutorial). It will help you understand better what is explained in this page.
+
 ## Sharing the same internet link across multiple organizations
 
 The way you should setup traffic shaping depends on the way your linux box connects to the internet and the way the organizations are connected to your linux box.
