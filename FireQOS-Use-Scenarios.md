@@ -1,3 +1,6 @@
+(this page is incomplete)
+
+
 ## Sharing the same internet link across multiple organizations
 
 The way you should setup traffic shaping depends on the way your linux box connects to the internet and the way the organizations are connected to your linux box.
@@ -7,7 +10,7 @@ In all cases we assume that each organization has its own LAN IP address space. 
 Our goal is to segment inbound and outbound traffic. Each organization should have some committed bandwidth in each direction. We will allow each organization exceed this committed bandwidth, in case the organizations the bandwidth it is committed to, are not using it.
 
 
-### How the organizations are connected to your linux box?
+#### How the organizations are connected to your linux box?
 
 Each organization may be using its own Ethernet connection (physical or vlan) or they may be sharing the same Ethernet LAN using a different subnet. What we are interested here is, how your linux box sees the organizations. It may see:
 
@@ -21,7 +24,7 @@ The later two have exactly the same setup. So there are only 2 cases here:
 2. Each on a separate device (each organization takes a separate link - as reported by `ip link show`)
 
 
-### How you linux box is connected to the internet?
+#### How you linux box is connected to the internet?
 
 If you can have a separate public IP for each organization on the internet side, things will be a lot simpler. We can setup all QoS on the internet link.
 
