@@ -1,4 +1,3 @@
-
 ## Sharing the same internet link across multiple organizations
 
 The way you should setup traffic shaping depends on the way your linux box connects to the internet and the way the organizations are connected to your linux box.
@@ -52,6 +51,8 @@ interface eth2 world-out output balanced rate...
 In the above example, each organization has a separate IP on the internet side of the linux box running FireQOS. Based on this IP, we created a `class group` for each organization, and we added a `match` to classify the traffic from/to the organization IP, to the `class group` of the organization.
 
 Within each `class group`, classes can be added as if the `class group` was an interface deticated to the organization.
+
+If your linux box is also running a few servers that need internet access, you could allocate another IP for all its servers. This will allow you to have another organization, the linux server itself, for which you should define how its traffic is shapped.
 
 #### Case 2: all organizations share the same internet IP
 
@@ -155,4 +156,6 @@ interface br0 lan-out output rate 100Mbit
    class group end
 ```
 
-In this example, 
+In this example, we added a class that matches local traffic and a class group that matches internet (public) traffic. This class group defines link overheads, so that our link bandwidth will be properly calculated.
+
+In both examples above, we assumed that the linux host running FireQOS, will just route traffic for the organizations. If it also runs servers like asterisk, squid, named, etc, things are even more complicated. If you run servers on the linux box running FireQOS, bandwidth calculation on the LAN side will be incorrect, since the internet link is also servicing the linux host itself.
