@@ -9,27 +9,99 @@ In all cases we assume that each organization has its own LAN IP address space. 
 
 Our goal is to segment inbound and outbound traffic. Each organization should have some committed bandwidth in each direction. We will allow each organization exceed this committed bandwidth, in case the organizations the bandwidth it is committed to, are not using it.
 
+#### Case 1: each organization is mapped to a separate IP address on the internet side
 
-#### How the organizations are connected to your linux box?
+The easiest setup can be achieved if you can have a separate IP for each organization, on the internet interface of the linux box that FireQOS will be running.
 
-Each organization may be using its own Ethernet connection (physical or vlan) or they may be sharing the same Ethernet LAN using a different subnet. What we are interested here is, how your linux box sees the organizations. It may see:
+If you can have one IP per organization on the internet side of your linux box, you can create a group class for each organization and within each group class apply traffic shaping for the organization.
 
-- a different Ethernet alias for each (e.g. eth0:1, eth0:2).
-- a different Ethernet link for each (e.g. eth0, eth1)
-- a different vlan for each (e.g. vlan1, vlan2).
+Example:
 
-The later two have exactly the same setup. So there are only 2 cases here:
+```sh
+interface eth2 world-in input rate...
+   
+   class group org1 rate 50%
+      match dst IP_OF_ORG1
 
-1. Sharing one device (each organization on a separate subnet on the same link)
-2. Each on a separate device (each organization takes a separate link - as reported by `ip link show`)
+      # add classes for org1 here
 
+   class group end
 
-#### How your linux box is connected to the internet?
+   class group org2 rate 50%
+      match dst IP_OF_ORG2
 
-If you can have a separate public IP for each organization on the internet side, things will be a lot simpler. We can setup all QoS on the internet link.
+      # add classes for org2 here
 
-If however they also share the same public IP, we will not be able to distinquise the organization by examining the traffic on the internet interface. All organizations will be seen having the same IP. In this case, we are forced to control traffic on the LAN side. To make things even more complex, if the organizations are connected using different links (case 2 of the previous section - different links as seen by `ip link show`), they will not be able to exceed its committed bandwidth. Each organization will be forced to have a committed rate, which will also be its ceiling rate. To allow sharing spare bandwidth between organizations, you will have to [bridge the interfaces together](http://www.linuxfoundation.org/collaborate/workgroups/networking/bridge).
+   class group end
 
+interface eth2 world-out output rate...
+   
+   class group org1 rate 50%
+      match src IP_OF_ORG1
 
+      # add classes for org1 here
 
+   class group end
+
+   class group org2 rate 50%
+      match src IP_OF_ORG2
+
+      # add classes for org2 here
+
+   class group end
+```
+
+In the above example, each organization has a separate IP on the internet side of the linux box running FireQOS. Based on this IP, we created a `class group` for each organization, and we added a `match` to classify the traffic from/to the organization IP, to the `class group` of the organization.
+
+Within each `class group`, classes can be added as if the `class group` was an interface deticated to the organization.
+
+#### Case 2: all organizations share the same internet IP
+
+This one is a bit trickier. QoS cannot be applied on the internet interface, since we cannot seraparate traffic to organizations by examining the packets alone (for the output interface we could use iptables MARKs to separate the organizations; for the input interface though IFB does not support iptables MARKs, thus making it impossible to separate the packets in the incoming direction).
+
+Since QoS cannot be applied at the internet interface, we have to set it up at the LAN side.
+
+There is one problem though. If the organizations are using different Ethernet links (different eth interfaces or VLANs - different links in general as reported by `ip link show` on the FireQOS linux host), we hit a limitation of the linux QoS: **traffic shaping cannot span multiple interfaces**. Each interface can have its own, atomic, traffic shaping. Of course we can limit each of the interfaces to the organization committed rate, but this will not allow one organization to lend traffic it does not need to another organization than needs it. Spare bandwidth distribution will not work.
+
+To fix this problem, we have to bridge the LAN interfaces to one. Linux can do this: [bridge multiple interfaces together](http://www.linuxfoundation.org/collaborate/workgroups/networking/bridge).
+
+Once we bridge the interfaces together and setup networking and firewalling, we could just apply FireQOS on the LAN side, like this:
+
+```sh
+interface br0 lan-in input rate...
+   
+   class group org1 rate 50%
+      match src SUBNET_OF_ORG1
+
+      # add classes for org1 here
+
+   class group end
+
+   class group org2 rate 50%
+      match src SUBNET_OF_ORG2
+
+      # add classes for org2 here
+
+   class group end
+
+interface br0 lan-out output rate...
+   
+   class group org1 rate 50%
+      match dst SUBNET_OF_ORG1
+
+      # add classes for org1 here
+
+   class group end
+
+   class group org2 rate 50%
+      match dst SUBNET_OF_ORG2
+
+      # add classes for org2 here
+
+   class group end
+```
+
+In the above example, each organization has a separate subnet on the LAN side of the linux box running FireQOS. Based on this SUBNET, we created a `class group` for each organization, and we added a `match` to classify the traffic from/to the organization SUBNET, to the `class group` of the organization.
+
+Within each `class group`, classes can be added as if the `class group` was an interface deticated to the organization.
 
