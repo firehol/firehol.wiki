@@ -24,7 +24,7 @@ The later two have exactly the same setup. So there are only 2 cases here:
 2. Each on a separate device (each organization takes a separate link - as reported by `ip link show`)
 
 
-#### How you linux box is connected to the internet?
+#### How your linux box is connected to the internet?
 
 If you can have a separate public IP for each organization on the internet side, things will be a lot simpler. We can setup all QoS on the internet link.
 
