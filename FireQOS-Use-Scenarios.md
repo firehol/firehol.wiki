@@ -1,5 +1,3 @@
-(this page is incomplete)
-
 
 ## Sharing the same internet link across multiple organizations
 
@@ -18,7 +16,7 @@ If you can have one IP per organization on the internet side of your linux box, 
 Example:
 
 ```sh
-interface eth2 world-in input rate...
+interface eth2 world-in input balanced rate...
    
    class group org1 rate 50%
       match dst IP_OF_ORG1
@@ -34,7 +32,7 @@ interface eth2 world-in input rate...
 
    class group end
 
-interface eth2 world-out output rate...
+interface eth2 world-out output balanced rate...
    
    class group org1 rate 50%
       match src IP_OF_ORG1
@@ -68,7 +66,7 @@ To fix this problem, we have to bridge the LAN interfaces to one. Linux can do t
 Once we bridge the interfaces together and setup networking and firewalling, we could just apply FireQOS on the LAN side, like this:
 
 ```sh
-interface br0 lan-in input rate...
+interface br0 lan-in input balanced rate 1Mbit
    
    class group org1 rate 50%
       match src SUBNET_OF_ORG1
@@ -84,7 +82,7 @@ interface br0 lan-in input rate...
 
    class group end
 
-interface br0 lan-out output rate...
+interface br0 lan-out output balanced rate 10Mbit
    
    class group org1 rate 50%
       match dst SUBNET_OF_ORG1
@@ -103,5 +101,58 @@ interface br0 lan-out output rate...
 
 In the above example, each organization has a separate subnet on the LAN side of the linux box running FireQOS. Based on this SUBNET, we created a `class group` for each organization, and we added a `match` to classify the traffic from/to the organization SUBNET, to the `class group` of the organization.
 
+Note that the speed rates are reverse. The download bandwidth of the internet link is given as the rate of lan-out and the upload of the internet link as the rate of lan-in. 
+
 Within each `class group`, classes can be added as if the `class group` was an interface deticated to the organization.
 
+If you need to allow full speed access between the organizations and also apply link overheads calculations to the internet traffic, you could do this:
+
+```sh
+interface br0 lan-in input rate 100Mbit
+   class local
+      match dst SUBNET_OF_ORG1,SUBNET_OF_ORG2
+
+   class group public rate 1Mbit ceil 1Mbit adsl pppoe-llc local balanced
+      match all
+
+      class group org1 rate 50%
+         match src SUBNET_OF_ORG1
+
+         # add classes for org1 here
+
+      class group end
+
+      class group org2 rate 50%
+         match src SUBNET_OF_ORG2
+
+         # add classes for org2 here
+
+      class group end
+
+   class group end
+
+interface br0 lan-out output rate 100Mbit
+   class local
+      match src SUBNET_OF_ORG1,SUBNET_OF_ORG2
+   
+   class group public rate 10Mbit ceil 10Mbit adsl pppoe-llc local balanced
+      match all
+
+      class group org1 rate 50%
+         match dst SUBNET_OF_ORG1
+
+         # add classes for org1 here
+
+      class group end
+
+      class group org2 rate 50%
+         match dst SUBNET_OF_ORG2
+
+         # add classes for org2 here
+
+      class group end
+
+   class group end
+```
+
+In this example, 
