@@ -1,6 +1,6 @@
-FireQOS requires a recent Linux kernel (2.6.30+) and iproute2. There is no iptables dependency, although iptables CLASSIFY targets and MARKs may be used.
+FireQOS requires a recent Linux kernel (2.6.30+) and iproute2. There is no iptables dependency, although iptables CLASSIFY targets and MARKs may be used. FireHOL requires iptables and can run on much older kernels.
 
-FireHOL and FireHOL require bash.
+FireHOL and FireQOS require bash.
 
 In addition you need the following programs installed. They are commonly pre-installed on modern Linux distributions. FireHOL and FireQOS will refuse to run if they do not find the necessary prerequisites.
 
