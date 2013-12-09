@@ -1,4 +1,8 @@
-In addition to bash, in order to run FireHOL you need the following programs installed. They are commonly pre-installed on modern Linux distributions. FireHOL will refuse to run if it does not find the prerequisites.
+FireQOS requires a recent Linux kernel (2.6.30+) and iproute2. There is no iptables dependency, although iptables CLASSIFY targets and MARKs may be used.
+
+FireHOL and FireHOL require bash.
+
+In addition you need the following programs installed. They are commonly pre-installed on modern Linux distributions. FireHOL and FireQOS will refuse to run if they do not find the necessary prerequisites.
 
 One of:
 
@@ -26,7 +30,7 @@ One of:
     more
     cat
 
-If you want to use the wizard, you will need these:
+If you want to use the FireHOL wizard, you will need these:
 
     ip
     ss
@@ -35,7 +39,6 @@ If you want to use the wizard, you will need these:
 The following will be used if found but are optional:
 
     renice
-    lockfile
 
 The following are used throughout the program:
 
@@ -46,6 +49,7 @@ The following are used throughout the program:
     date
     egrep
     expr
+    flock (in older versions, lockfile, which was optional)
     find
     fold
     grep
