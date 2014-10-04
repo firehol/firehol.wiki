@@ -63,6 +63,7 @@ The following are used throughout the program:
     logger
     lsmod
     mkdir
+    mktemp
     mv
     rm
     sed
