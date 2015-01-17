@@ -42,6 +42,189 @@ Of course you can use all these features without Link Balancer. If you do, you w
 
 ## How it works
 
+### Gateways
+
+First you need to define all your gateways.
+
+It is required each gateway to have each own interface. If you have multiple gateways on the same interface, it would be impossible to know which one of the two is talking to your linux host. This means you will not be able to pick the right gateways when sending packets back to the gateways.
+
+If you do have multiple gateways on the same interface, try to create vlans to separate them.
+
+The template for defining gateways is:
+
+
+```sh
+gateway GATEWAY_NAME dev DEVICE [gw "IPs"] [src "IPs"] [check METHOD ["IPs"] ]
+```
+
+where:
+
+- `DEVICE` is the interface via which the gateway is accessible
+- `gw IPs` is autodetected if not given. You can give multiple IPs (space separated and enclosed in quotes), but keep in mind this assumes all the IPs are exactly the same gateway.
+- `src IPs` is autodetected if not given. This is a list IPs your host is using to access the gateways. This is not NAT or anything related. It is used to figure out how we can check if the gateway is a live (i.e ping from this IP to the gateway IP).
+- available `METHODs` are `ping` `traceroute` and `alwayson` (default is `ping`)
+- check IPs are the IPs to be checked (pinged) to figure out if the gateway is alive. There are cases where in order to be sure the gateway is alive, you need to ping something behind the gateway. In this case specify these IPs. If not given, the gateway IPs will be used.
+
+In general:
+- for point to point PPP interfaces everything is autodetected
+- for point to lan PPP interfaces, you have to give gw IP and src IP
+- for eth devices you have to specify the gateway IP
+
+Hint: If you use PPP devices, specify in the peers file of pppd the unit number you want it to use. This way, you will know that, for example, your office VPN is always at ppp14. Another way is to rename the ppp device in /etc/ppp/ip-up, so that instead of having 'ppp14', you will have the interface as 'work1'.
+
+Examples:
+
+```sh
+# wan providers
+gateway dsl1 dev ppp11
+gateway dsl2 dev eth3 gw 2.2.2.2
+gateway dsl3 dev eth4 gw 3.3.3.3
+
+# dual path office VPN
+gateway work1 dev ppp14 check 172.16.1.2
+gateway work2 dev tun0 check 172.16.1.4
+
+```
+
+### Routing Tables
+
+Then define all the routing tables.
+
+Tables can be defined using numbers from 1 to 252. Do not use tables 0, 253, 254 and 255. They are system tables.
+
+You can give names to tables by editing `/etc/iproute2/rt_tables` If you give names, you can use them in link balancer.
+
+The template for defining tables is:
+
+```sh
+table NAME [from ORIGIN_TABLE_NAME] [nodefault]
+```
+- `NAME` and `ORIGIN_TABLE_NAME` can either be IDs or names.
+- The default `ORIGIN_TABLE_NAME` is `main`.
+- `nodefault` means in case the table is left without a default gateway, do not copy the default gateway of the `ORIGIN_TABLE_NAME`.
+
+Then for each table, define the default gateways you want:
+The template is:
+
+```sh
+default via GATEWAY_NAME [weight 0-250]
+```
+
+- `GATEWAY_NAME` is the name of the gateway as given in the gateways section.
+- default `weight` is 100. Weights can be given as 0 to 255.
+- weight 0 is special. It means don't use this unless there is no other gateway available. You can also define fallbacks as `fallback via GATEWAY_NAME`.
+
+You may add as many default gateways per table, as you need. They will be balanced.
+
+You should define one table per gateway and one for load-balancing the gateways. You need one table per gateway, so that if you receive requests from the gateways, you will respond to these requests via the same path.
+
+Examples:
+
+```sh
+# one table per WAN gateway
+table dsl1
+	default via dsl1
+
+table dsl2
+	default via dsl2
+
+table dsl3
+	default via dsl3
+
+# this is the main system routing table
+table main
+	default via dsl1 weight 250
+	default via dsl2 weight 150
+	default via dsl3 weight 50
+
+
+# one table per WORK gateway
+table work1 from WORK # we copy WORK here, not 'main'
+	default via work1
+
+table work2 from WORK # we copy WORK here, not 'main'
+	default via work2
+
+# this is based on 'main'
+# but we don't need its default gateway
+table WORK nodefault
+	default via work1 weight 100
+	default via work2 weight 50
+
+```
+
+### Policy Based Routing
+
+You start policy based routing using this:
+
+```sh
+policy
+```
+
+The first thing you need to do in policy based routing is to handle responses back to the gateways. We do this using iptables connection marking.
+
+To 
+
+# define a mark for each gateway table.
+# this makes packets originated from them to be routed back to them
+	connmark 0x1 table dsl1
+	connmark 0x2 table dsl2
+	connmark 0x3 table dsl3
+	connmark 0x11 table work1
+	connmark 0x12 table work2
+
+# You will have to add these connmark rules at the top of your firehol.conf:
+# connmark 0x1 inface ppp11
+# connmark 0x2 inface eth3
+# connmark 0x3 inface eth4
+# connmark 0x11 inface ppp14
+# connmark 0x12 inface tun0
+
+# Now you can add policy routing rules.
+# TEMPLATE:
+#        rules [not] [from|src IPs] [to|dst IPs] [mark X] [tos X] table TABLE_NAME
+#
+# example:
+
+	# clients at 192.168.1.0 use only dsl1
+	rules src 192.168.1.0/24 table dsl1
+
+	# web server at 1.2.3.4 is routed only via dsl2
+	rules dst 1.2.3.4 table dsl2
+
+# You can use LinkBalancer to find all the IP address space of your upstream
+# providers:
+# Run:
+#
+#  ${LB_FILE} asips ONE_IP_OF_YOUR_PROVIDER
+#
+# LinkBalancer will query RIPE to find all the IPs of your provider.
+# So you can add:
+
+	rules dst IPS_OF_PROVIDER_1 table dsl1
+	rules dst IPS_OF_PROVIDER_2 table dsl2
+	rules dst IPS_OF_PROVIDER_3 table dsl3
+
+# You can also have all the IPs in separate files:
+# Run:
+#
+#  ${LB_FILE} asips ONE_IP_OF_YOUR_PROVIDER_1 >/etc/firehol/PROVIDER1_IPS
+#
+# Then:
+	rules dst loadfile PROVIDER1_IPS table dsl1
+
+
+# Last, you may want to route local traffic to the proper table.
+# This is not required through.
+# It will only help if you run daemons that bind to specific IPs
+# and you want them to be routed based on these IPs.
+
+	rules src gw-src-ips dsl1 table dsl1
+	rules src gw-src-ips dsl2 table dsl2
+	rules src gw-src-ips dsl3 table dsl3
+	rules src gw-src-ips work1 table work1
+	rules src gw-src-ips work2 table work2
+
 
 
 ### Gateways
