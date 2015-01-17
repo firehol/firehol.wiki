@@ -369,4 +369,15 @@ link-balancer -f
 `-f` stands for FAST.
 In this mode, Link Balancer assumes the check for all gateways is `alwayson`. So if the interface of a gateway is up, the gateway of this interface is assumed to be alive too.
 
+## Hooks
+
+Link Balancer provides two hooks for running custom actions when something is changed.
+
+You can define two function in `/etc/firehol/link-balancer.conf` like this:
+
+```sh
+updated_rules() {
+	return 0
+}
+```
 
