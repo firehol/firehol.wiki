@@ -34,7 +34,7 @@ Of course you can use all these features without Link Balancer. If you do, you w
 
 2. When you use routing tables to apply policy based routing, you may need to copy the routes from the `main` table to the new routing table. This is needed because you may have direct routes to LANs or VPNs that you want to be respected by traffic sent to the new routing table.
 
- Link Balancer is automatically doing this for you. You just say that routing table A should be a copy of table B with a different default-gateway. Link Balancer will also do a full dependency check on the tables, so that if you say A comes from B which comes from C which comes from D, it will properly process first D, then C, then B, then A. It will also report an error is build a circular dependency (a dependency graph without end).
+ Link Balancer is automatically doing this for you. You just say that routing table A should be a copy of table B with a different default-gateway. Link Balancer will also do a full dependency check on the tables, so that if you say A comes from B which comes from C which comes from D, it will properly process first D, then C, then B, then A. It will also report an error if you define an endless loop (a dependency graph without end).
 
 3. When an interface goes down all its routes are vanished from all routing tables. But the policy based routing rules you will have, will continue to send traffic to the routing table that has no routes any more.
 
