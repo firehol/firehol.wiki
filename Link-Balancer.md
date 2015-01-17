@@ -389,6 +389,7 @@ updated_routes() {
 ```
 
 `updated_rules` is called every time the policy based rules are updated.
+
 `updated_routes` is called every time a table is updated. The first parameter is the table name, the second is either 0 or 1. If it is 1, the default gateway of the table has been updated.
 
 ## Custom Gateway Checks
