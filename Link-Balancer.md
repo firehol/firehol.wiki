@@ -30,15 +30,15 @@ Of course you can use all these features without Link Balancer. If you do, you w
 
 1. When you have a balanced default gateway (multiple gateways as a default gateway), like the one defined above, if the interface of one gateway goes down, the whole default gateway (all of them) will be removed. You will need to add the remaining gateways back in the routing table by hand.
 
- *Link Balancer solves this by allowing you to call Link Balancer from (for example) `/etc/ppp/ip-down` to re-apply the remaining default gateways back. It can also run continuously (once every 300 secs for example) to check gateways and update the routing tables with the remaining gateways.
+ *Link Balancer solves this by allowing you to call Link Balancer from (for example) `/etc/ppp/ip-down` to re-apply the remaining default gateways back. It can also run continuously (once every 300 secs for example) to check gateways and update the routing tables with the remaining gateways.*
 
- Furthermore, Link Balancer allows you to configure fallback gateways, i.e. gateways that will be used only when none of the primary ones is available.*
+ *Furthermore, Link Balancer allows you to configure fallback gateways, i.e. gateways that will be used only when none of the primary ones is available.*
 
 2. When you use routing tables to apply policy based routing, you may need to copy the routes from the `main` table to the new routing table. This is needed because you may have direct routes to LANs or VPNs that you want to be respected by traffic sent to the new routing table.
 
- *Link Balancer will automatically copy and update tables for you. You just define that routing table A should be a copy of table B with a different default-gateway. On each run Link Balancer will compare the routing tables and even perform incremental updates.
+ *Link Balancer will automatically copy and update tables for you. You just define that routing table A should be a copy of table B with a different default-gateway. On each run Link Balancer will compare the routing tables and even perform incremental updates.*
 
- Link Balancer will also do a full dependency check on the tables, so that if you say A comes from B which comes from C which comes from D, it will properly process first D, then C, then B, then A. It will also report an error if you define an endless loop (a dependency graph without end).*
+ *Link Balancer will also do a full dependency check on the tables, so that if you say A comes from B which comes from C which comes from D, it will properly process first D, then C, then B, then A. It will also report an error if you define an endless loop (a dependency graph without end).*
 
 3. When an interface goes down all its routes are vanished from all routing tables. But the policy based routing rules you will have, will continue to send traffic to the routing table that has no routes any more.
 
