@@ -221,7 +221,7 @@ rules src 192.168.1.0/24 table dsl1
 rules dst 1.2.3.4 table dsl2
 
 # even complex ones:
-rules src 192.168.2.0/24 dst 10.0.0.0/24 mark 0x98 via work2
+rules src 192.168.2.0/24 dst 10.0.0.0/24 mark 0x98 table work2
 ```
 
 ### Finding Provider IP Address Space
