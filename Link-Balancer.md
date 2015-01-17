@@ -233,6 +233,7 @@ link-balancer asips ONE_IP_OF_YOUR_PROVIDER
 ```
 
 LinkBalancer will query RIPE to find all the IPs of your provider.
+Note that you need `whois` and `jq` installed for this to work.
 
 So you can add in link-balancer.conf:
 
