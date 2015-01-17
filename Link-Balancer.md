@@ -345,3 +345,20 @@ policy
 
 
 ```
+
+## Running Link Balancer
+
+You can run link balancer without making any changes to the system by issuing:
+
+```sh
+link-balancer -t
+```
+
+`-t` stand for TEST.
+
+This will do everything except altering the system. It will show you though which commands is going to run.
+
+There are cases where you need run Link Balancer from ppp scripts to enable new interfaces that just came up, or re-act to interfaces that just went down.
+
+By default Link Balancer will check all the gateways by pinging them. This can be time consuming.
+
