@@ -360,5 +360,13 @@ This will do everything except altering the system. It will show you though whic
 
 There are cases where you need run Link Balancer from ppp scripts to enable new interfaces that just came up, or re-act to interfaces that just went down.
 
-By default Link Balancer will check all the gateways by pinging them. This can be time consuming.
+By default Link Balancer will check all the gateways by pinging them. This can be time consuming. You can run Link Balancer with option `-f` like this:
+
+```sh
+link-balancer -f
+```
+
+`-f` stands for FAST.
+In this mode, Link Balancer assumes the check for all gateways is `alwayson`. So if the interface of a gateway is up, the gateway of this interface is assumed to be alive too.
+
 
