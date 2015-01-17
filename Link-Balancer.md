@@ -348,7 +348,7 @@ policy
 	connmark 0x11 table work1
 	connmark 0x12 table work2
 
-	# add your own rules here
+	# add advanced policy based routing rules here
 
 	# handle local daemons
 	rules src gw-src-ips dsl1 table dsl1
