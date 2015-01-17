@@ -46,9 +46,15 @@ Of course you can use all these features without Link Balancer. If you do, you w
 
 First you need to define all your gateways.
 
-It is required each gateway to have each own interface. If you have multiple gateways on the same interface, it would be impossible to know which one of the two is talking to your linux host. This means you will not be able to pick the right gateway when sending packets back.
+It is required each gateway to have each own interface. If you have multiple gateways on the same interface, it would be impossible to know which one of them is talking to your linux host. This means you will not be able to pick the right gateway when sending packets back.
 
-If you do have multiple gateways on the same interface, try to create vlans to separate them.
+If you do have multiple gateways on the same interface, you have the following options:
+
+1. If they are on the same ethernet, try to create one vlan for each of them.
+2. If you cannot use vlans, you may create IP in IP tunnels with iproute. Check this: http://www.lartc.org/lartc.html#LARTC.TUNNEL
+3. Use different Ethernet devices. If they are DSL modems you can find very cheap USB Ethernet ports.
+
+Keep in mind that if you have multi PPPoE connections on the same Ethernet, this should not be a problem, since each PPPoE should have its own PPP device.
 
 The template for defining gateways is:
 
