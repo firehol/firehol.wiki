@@ -46,7 +46,7 @@ Of course you can use all these features without Link Balancer. If you do, you w
 
 First you need to define all your gateways.
 
-It is required each gateway to have each own interface. If you have multiple gateways on the same interface, it would be impossible to know which one of the two is talking to your linux host. This means you will not be able to pick the right gateways when sending packets back to the gateways.
+It is required each gateway to have each own interface. If you have multiple gateways on the same interface, it would be impossible to know which one of the two is talking to your linux host. This means you will not be able to pick the right gateway when sending packets back.
 
 If you do have multiple gateways on the same interface, try to create vlans to separate them.
 
