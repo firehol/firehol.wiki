@@ -180,7 +180,9 @@ connmark 0x11 interface ppp14 # device of work1
 connmark 0x12 interface tun0  # device of work2
 ```
 
-As you see, you define the mark id and the input interface you expect to receive traffic from this gateway.
+As you see, you define the mark id and the input interface you expect to receive traffic from this gateway. These commands will mark all the incoming connections with the proper mark. These are connection marks, not just marks. The difference is that connection marks will automatically mark with the same mark every packet of the same connection.
+
+The result is that all packets that originated from dsl1 (ppp11) and their replies will now have mark 0x1.
 
 Next in `link-balancer.conf` add these next to the `policy` section:
 
@@ -195,7 +197,29 @@ policy
 	connmark 0x12 table work2
 ```
 
-The above says that all packets that have a the mark `0x1` should be served by the table `dsl1`. Similarly for the rest of the marks.
+The above says that all packets that have a the mark `0x1` should be served by the table `dsl1`. Similarly for the rest of the marks. You have to have this above all other policy based routing rules.
+
+Next, you may need to have a few daemon binded on specific interfaces or IPs, and based on this alone, to have them use the proper table.
+
+You can use this syntax:
+
+```sh
+rules src gw-src-ips GATEWAY_NAME table TABLE_NAME
+```
+
+`gw-src-ips` is a keyword that resolves to `src IPs` of the gateway.
+
+The above says that all the source IPs of gateway GATEWAY_NAME should be routed via TABLE_NAME.
+
+Examples:
+
+```sh
+rules src gw-src-ips dsl1 table dsl1
+rules src gw-src-ips dsl2 table dsl2
+rules src gw-src-ips dsl3 table dsl3
+rules src gw-src-ips work1 table work1
+rules src gw-src-ips work2 table work2
+```
 
 That's all you need!
 
@@ -204,6 +228,8 @@ The above should give you a working load-balanced environment for both your WAN 
 Now you can define advanced policy based routing.
 
 ### Advanced Policy Based Routing
+
+You may add more policy based routing rules. Normally, any other rule you may add should be placed below the connmarks and above the `src gw-src-ips` rules.
 
 The template for defining policy routing rules is this:
 
@@ -261,28 +287,6 @@ Then you can add in link-balancer.conf:
 
 ```sh
 rules dst loadfile PROVIDER1_IPS table dsl1
-```
-
-### Policy Routing for daemons
-
-You may need to have a few daemon binded on specific interfaces or IPs, and based on this alone, to have them use the proper table.
-
-You can use this syntax:
-
-```sh
-rules src gw-src-ips GATEWAY_NAME table TABLE_NAME
-```
-
-The above says that all the source IPs of gateway GATEWAY_NAME should be routes via TABLE_NAME.
-
-Examples:
-
-```sh
-rules src gw-src-ips dsl1 table dsl1
-rules src gw-src-ips dsl2 table dsl2
-rules src gw-src-ips dsl3 table dsl3
-rules src gw-src-ips work1 table work1
-rules src gw-src-ips work2 table work2
 ```
 
 ## Final Configuration
@@ -343,6 +347,8 @@ policy
 	connmark 0x3 table dsl3
 	connmark 0x11 table work1
 	connmark 0x12 table work2
+
+	# add your own rules here
 
 	# handle local daemons
 	rules src gw-src-ips dsl1 table dsl1
