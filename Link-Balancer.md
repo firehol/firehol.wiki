@@ -163,8 +163,21 @@ policy
 
 The first thing you need to do in policy based routing is to handle responses back to the gateways. We do this using iptables connection marking.
 
-To 
+First you should give every gateway a different connmark. You do this in `firehol.conf`. At the top of your firehol.conf add these:
 
+```sh
+connmark 0x1 inface ppp11  # device of dsl1
+connmark 0x2 inface eth3   # device of dsl2
+connmark 0x3 inface eth4   # device of dsl3
+connmark 0x11 inface ppp14 # device of work1
+connmark 0x12 inface tun0  # device of work2
+```
+
+As you see, you define the mark id and the input interface you expect to receive traffic from this gateway.
+
+Next in `link-balancer.conf` add these at the top of the `policy` section:
+
+```sh
 # define a mark for each gateway table.
 # this makes packets originated from them to be routed back to them
 	connmark 0x1 table dsl1
@@ -172,25 +185,40 @@ To
 	connmark 0x3 table dsl3
 	connmark 0x11 table work1
 	connmark 0x12 table work2
+```
 
-# You will have to add these connmark rules at the top of your firehol.conf:
-# connmark 0x1 inface ppp11
-# connmark 0x2 inface eth3
-# connmark 0x3 inface eth4
-# connmark 0x11 inface ppp14
-# connmark 0x12 inface tun0
+The above says that all packets that have a the mark `0x1` should be served by the table `dsl1`. Similarly for the rest of the marks.
 
-# Now you can add policy routing rules.
-# TEMPLATE:
-#        rules [not] [from|src IPs] [to|dst IPs] [mark X] [tos X] table TABLE_NAME
-#
-# example:
+That's all you need. The above should give you a working load-balanced environment for both your WAN and your WORK.
 
-	# clients at 192.168.1.0 use only dsl1
-	rules src 192.168.1.0/24 table dsl1
+Now you can define advanced policy based routing.
 
-	# web server at 1.2.3.4 is routed only via dsl2
-	rules dst 1.2.3.4 table dsl2
+### Advanced Policy Based Routing
+
+The template for defining policy routing rules is this:
+
+```sh
+rules [not] [from|src IPs] [to|dst IPs] [mark X] [tos X] table TABLE_NAME
+```
+
+- `not` will match packets not match matched by this rule. Unlike firehol, `not` is applied to the entire rule.
+- `from` or `src` matches the source IP of packets
+- `to` or `dst` matches the destination IP of packets
+- `mark` matches the iptables on the packets. Please used hex in the form `0xNNN`.
+- `tos` matches the type of service on the packets. Possible values are: `mincost`, `reliability`, `throughput`, `lowdelay`.
+
+examples:
+
+```sh
+# clients at 192.168.1.0 use only dsl1
+rules src 192.168.1.0/24 table dsl1
+
+# web server at 1.2.3.4 is routed only via dsl2
+rules dst 1.2.3.4 table dsl2
+
+# even complex ones:
+rules src 192.168.2.0/24 dst 10.0.0.0/24 mark 0x98 via work2
+```
 
 # You can use LinkBalancer to find all the IP address space of your upstream
 # providers:
