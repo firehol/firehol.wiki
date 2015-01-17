@@ -12,7 +12,7 @@ For example, the following can all be handled by Link Balancer:
 
 - 2 or more DSL providers balanced concurrently.
 - Each gateway may be given a weight. The links do not need to be of the same speed.
-- Some destination IPs will be routes via one or some of the available DSLs. For example, certain internet IPs will be routed via DSL A. If DSL A is not available, the system will automatically fallback to another DSL.
+- Some destination IPs will be routed via one or some of the available DSLs. For example, certain internet IPs will be routed via DSL A. If DSL A is not available, the system will automatically fallback to another DSL.
 - some source (lan) IPs will use one or some of the available DSLs. For example PC1 will only use DSL A. If DSL A is not available, PC1 may be routed as all the other PCs.
 - Multiple indepedent default gateways may be configured in any combination.
 - In cooperation with FireHOL, even individual services may have special routing (for example SMTP goes through DSL A, HTTP through DSL B, anything else through DSL C).
