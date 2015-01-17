@@ -179,7 +179,7 @@ As you see, you define the mark id and the input interface you expect to receive
 Next in `link-balancer.conf` add these next to the `policy` section:
 
 ```sh
-# at the top of /etc/firehol/link-balancer.conf
+# at the policy section of /etc/firehol/link-balancer.conf
 
 policy
 	connmark 0x1 table dsl1
