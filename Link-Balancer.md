@@ -379,5 +379,53 @@ You can define two function in `/etc/firehol/link-balancer.conf` like this:
 updated_rules() {
 	return 0
 }
+
+updated_routes() {
+	local table="${1}"
+	local def="${2}" # if this is 1, the default route has been updated
+
+	return 0
+}
 ```
 
+`updated_rules` is called every time the policy based rules are updated.
+`updated_routes` is called every time a table is updated. The first parameter is the table name, the second is either 0 or 1. If it is 1, the default gateway of the table has been updated.
+
+## Custom Gateway Checks
+
+Link Balancer allows you to write your own checks for determining if a gateway is alive or not.
+
+The format is like this:
+
+```sh
+check_mycheck() {
+	DEBUGCMD "${FUNCNAME}" "${#FUNCNAME[*]}" "${@}"
+	
+	local dev="$1"
+	local src="$2"
+	local dst="$3"
+	
+	if [ "${LB_IPV}" = "6" ]
+	then
+		echo >&2 "Checking IPv6..."
+		
+		# do your IPv6 check here
+
+		# return 0 for success, or 1 for failure
+	else
+		echo >&2 "Checking IPv4..."
+		
+		# do your IPv4 check here
+		
+		# return 0 for success, or 1 for failure
+	fi
+}
+```
+
+Using the above you may use something like this:
+
+```sh
+gateway mygw dev eth0 check mycheck 1.2.3.4
+```
+
+If there are multiple check IPs, link balancer will call this function once for every IP.
