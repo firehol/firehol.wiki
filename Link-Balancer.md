@@ -430,3 +430,16 @@ gateway mygw dev eth0 check mycheck 1.2.3.4
 ```
 
 If there are multiple check IPs, link balancer will call this function once for every IP.
+
+## Running Link Balancer at boot
+
+You can call Link Balancer like this:
+
+```sh
+link-balancer boot [seconds]
+```
+
+This will create a screen session and run Link Balancer in it. Link Balancer will run every `seconds` (by default 300 = 5 mins).
+
+You can enter this screen yourself by running `screen -r link-balancer`.
+To exit the screen without stopping link-balancer, hit `Control-a`, then `d`.
