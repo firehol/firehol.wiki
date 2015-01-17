@@ -176,16 +176,17 @@ connmark 0x12 interface tun0  # device of work2
 
 As you see, you define the mark id and the input interface you expect to receive traffic from this gateway.
 
-Next in `link-balancer.conf` add these at the top of the `policy` section:
+Next in `link-balancer.conf` add these next to the `policy` section:
 
 ```sh
 # at the top of /etc/firehol/link-balancer.conf
 
-connmark 0x1 table dsl1
-connmark 0x2 table dsl2
-connmark 0x3 table dsl3
-connmark 0x11 table work1
-connmark 0x12 table work2
+policy
+	connmark 0x1 table dsl1
+	connmark 0x2 table dsl2
+	connmark 0x3 table dsl3
+	connmark 0x11 table work1
+	connmark 0x12 table work2
 ```
 
 The above says that all packets that have a the mark `0x1` should be served by the table `dsl1`. Similarly for the rest of the marks.
