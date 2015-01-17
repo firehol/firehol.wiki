@@ -167,11 +167,11 @@ First you should give every gateway a different connmark. You do this in `fireho
 ```sh
 # at the top of /etc/firehol/firehol.conf
 
-connmark 0x1 inface ppp11  # device of dsl1
-connmark 0x2 inface eth3   # device of dsl2
-connmark 0x3 inface eth4   # device of dsl3
-connmark 0x11 inface ppp14 # device of work1
-connmark 0x12 inface tun0  # device of work2
+connmark 0x1 interface ppp11  # device of dsl1
+connmark 0x2 interface eth3   # device of dsl2
+connmark 0x3 interface eth4   # device of dsl3
+connmark 0x11 interface ppp14 # device of work1
+connmark 0x12 interface tun0  # device of work2
 ```
 
 As you see, you define the mark id and the input interface you expect to receive traffic from this gateway.
