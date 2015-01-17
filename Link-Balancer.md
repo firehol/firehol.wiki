@@ -32,7 +32,7 @@ Of course you can use all these features without Link Balancer. If you do, you w
 
  Link Balancer solves this by allowing you to call Link Balancer from (for example) `/etc/ppp/ip-down` to re-apply the remaining default gateways back. It can also run continiously (once every 300 secs for example) to check gateways and try to fix the routing tables.
 
-2. When you use routing tables to apply policy based routing, you may need to copy the routing table from the `main` table to the new routing table. This is needed because you may have direct routes to LANs or VPNs that you want to be respected by traffic sent to the new routing table.
+2. When you use routing tables to apply policy based routing, you may need to copy the routes from the `main` table to the new routing table. This is needed because you may have direct routes to LANs or VPNs that you want to be respected by traffic sent to the new routing table.
 
  Link Balancer is automatically doing this for you. You just say that routing table A should be a copy of `main` with a different default-gateway.
 
