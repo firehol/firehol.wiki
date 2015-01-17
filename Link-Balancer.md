@@ -279,9 +279,11 @@ rules src gw-src-ips work2 table work2
 
 ## Final Configuration
 
-This is the final link-balancer configuration for 
+This is the final link-balancer configuration for balancing 3 upstream providers for your main routing table, and 2 VPNs for your WORK dual-path routing.
 
 ```sh
+# -----------------------------------------
+
 # wan providers
 gateway dsl1 dev ppp11
 gateway dsl2 dev eth3 gw 2.2.2.2
@@ -290,5 +292,56 @@ gateway dsl3 dev eth4 gw 3.3.3.3
 # dual path office VPN
 gateway work1 dev ppp14 check 172.16.1.2
 gateway work2 dev tun0 check 172.16.1.4
+
+
+# -----------------------------------------
+
+# one table per WAN gateway
+table dsl1
+	default via dsl1
+
+table dsl2
+	default via dsl2
+
+table dsl3
+	default via dsl3
+
+# this is the main system routing table
+table main
+	default via dsl1 weight 250
+	default via dsl2 weight 150
+	default via dsl3 weight 50
+
+
+# one table per WORK gateway
+table work1 from WORK # we copy WORK here, not 'main'
+	default via work1
+
+table work2 from WORK # we copy WORK here, not 'main'
+	default via work2
+
+# this is based on 'main'
+# but we don't need its default gateway
+table WORK nodefault
+	default via work1 weight 100
+	default via work2 weight 50
+
+# -----------------------------------------
+
+policy
+	# handle replies
+	connmark 0x1 table dsl1
+	connmark 0x2 table dsl2
+	connmark 0x3 table dsl3
+	connmark 0x11 table work1
+	connmark 0x12 table work2
+
+	# handle local daemons
+	rules src gw-src-ips dsl1 table dsl1
+	rules src gw-src-ips dsl2 table dsl2
+	rules src gw-src-ips dsl3 table dsl3
+	rules src gw-src-ips work1 table work1
+	rules src gw-src-ips work2 table work2
+
 
 ```
