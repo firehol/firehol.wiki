@@ -20,7 +20,7 @@ For example, the following can all be handled by Link Balancer:
 
 ## Background - Some Theory
 
-Linux supports multiple routing tables. When you enter `ip route show` you actually mean `ip route show table main`. Table `main` is the default routing table of the machine. You may create up to 253 routing tables. Each routing table is independent of the others, having its own routes, including a default-gateway.
+Linux supports multiple routing tables. When you enter `ip route show` you actually mean `ip route show table main`. Table `main` is the default routing table of the machine. You may create up to 252 routing tables. Each routing table is independent of the others, having its own routes, including a default-gateway.
 
 Linux supports policy based routing. Run `ip rule show` to list it. Policy based routing allows matching traffic (using source ips, destination ips, input interface, marks and tos) and for the traffic matched, defining the routing table that will serve it. This means you can say `ip rule add src 1.1.1.1 dst 2.2.2.2 table ABC` to have all packets from 1.1.1.1 to 2.2.2.2 (and their replies) use the routes in routing table ABC.
 
@@ -83,7 +83,6 @@ gateway dsl3 dev eth4 gw 3.3.3.3
 # dual path office VPN
 gateway work1 dev ppp14 check 172.16.1.2
 gateway work2 dev tun0 check 172.16.1.4
-
 ```
 
 ### Routing Tables
@@ -166,6 +165,8 @@ The first thing you need to do in policy based routing is to handle responses ba
 First you should give every gateway a different connmark. You do this in `firehol.conf`. At the top of your firehol.conf add these:
 
 ```sh
+# at the top of /etc/firehol/firehol.conf
+
 connmark 0x1 inface ppp11  # device of dsl1
 connmark 0x2 inface eth3   # device of dsl2
 connmark 0x3 inface eth4   # device of dsl3
@@ -178,18 +179,20 @@ As you see, you define the mark id and the input interface you expect to receive
 Next in `link-balancer.conf` add these at the top of the `policy` section:
 
 ```sh
-# define a mark for each gateway table.
-# this makes packets originated from them to be routed back to them
-	connmark 0x1 table dsl1
-	connmark 0x2 table dsl2
-	connmark 0x3 table dsl3
-	connmark 0x11 table work1
-	connmark 0x12 table work2
+# at the top of /etc/firehol/link-balancer.conf
+
+connmark 0x1 table dsl1
+connmark 0x2 table dsl2
+connmark 0x3 table dsl3
+connmark 0x11 table work1
+connmark 0x12 table work2
 ```
 
 The above says that all packets that have a the mark `0x1` should be served by the table `dsl1`. Similarly for the rest of the marks.
 
-That's all you need. The above should give you a working load-balanced environment for both your WAN and your WORK.
+That's all you need!
+
+The above should give you a working load-balanced environment for both your WAN and your WORK.
 
 Now you can define advanced policy based routing.
 
@@ -220,39 +223,72 @@ rules dst 1.2.3.4 table dsl2
 rules src 192.168.2.0/24 dst 10.0.0.0/24 mark 0x98 via work2
 ```
 
-# You can use LinkBalancer to find all the IP address space of your upstream
-# providers:
-# Run:
-#
-#  ${LB_FILE} asips ONE_IP_OF_YOUR_PROVIDER
-#
-# LinkBalancer will query RIPE to find all the IPs of your provider.
-# So you can add:
+### Finding Provider IP Address Space
 
-	rules dst IPS_OF_PROVIDER_1 table dsl1
-	rules dst IPS_OF_PROVIDER_2 table dsl2
-	rules dst IPS_OF_PROVIDER_3 table dsl3
+You can use LinkBalancer to find all the IP address space of your upstream providers:
+Run:
 
-# You can also have all the IPs in separate files:
-# Run:
-#
-#  ${LB_FILE} asips ONE_IP_OF_YOUR_PROVIDER_1 >/etc/firehol/PROVIDER1_IPS
-#
-# Then:
-	rules dst loadfile PROVIDER1_IPS table dsl1
+```sh
+link-balancer asips ONE_IP_OF_YOUR_PROVIDER
+```
 
+LinkBalancer will query RIPE to find all the IPs of your provider.
 
-# Last, you may want to route local traffic to the proper table.
-# This is not required through.
-# It will only help if you run daemons that bind to specific IPs
-# and you want them to be routed based on these IPs.
+So you can add in link-balancer.conf:
 
-	rules src gw-src-ips dsl1 table dsl1
-	rules src gw-src-ips dsl2 table dsl2
-	rules src gw-src-ips dsl3 table dsl3
-	rules src gw-src-ips work1 table work1
-	rules src gw-src-ips work2 table work2
+```sh
+rules dst IPS_OF_PROVIDER_1 table dsl1
+rules dst IPS_OF_PROVIDER_2 table dsl2
+rules dst IPS_OF_PROVIDER_3 table dsl3
+```
 
+You can also have all the IPs in separate files.
+Run:
 
+```sh
+link-balancer asips ONE_IP_OF_YOUR_PROVIDER_1 >/etc/firehol/PROVIDER1_IPS
+```
 
-### Gateways
+Then you can add in link-balancer.conf:
+
+```sh
+rules dst loadfile PROVIDER1_IPS table dsl1
+```
+
+### Policy Routing for daemons
+
+You may need to have a few daemon binded on specific interfaces or IPs, and based on this alone, to have them use the proper table.
+
+You can use this syntax:
+
+```sh
+rules src gw-src-ips GATEWAY_NAME table TABLE_NAME
+```
+
+The above says that all the source IPs of gateway GATEWAY_NAME should be routes via TABLE_NAME.
+
+Examples:
+
+```sh
+rules src gw-src-ips dsl1 table dsl1
+rules src gw-src-ips dsl2 table dsl2
+rules src gw-src-ips dsl3 table dsl3
+rules src gw-src-ips work1 table work1
+rules src gw-src-ips work2 table work2
+```
+
+## Final Configuration
+
+This is the final link-balancer configuration for 
+
+```sh
+# wan providers
+gateway dsl1 dev ppp11
+gateway dsl2 dev eth3 gw 2.2.2.2
+gateway dsl3 dev eth4 gw 3.3.3.3
+
+# dual path office VPN
+gateway work1 dev ppp14 check 172.16.1.2
+gateway work2 dev tun0 check 172.16.1.4
+
+```
