@@ -24,7 +24,7 @@ Linux supports multiple routing tables. When you enter `ip route show` you actua
 
 Linux supports policy based routing. Run `ip rule show` to list it. Policy based routing allows matching traffic (using source ips, destination ips, input interface, marks and tos) and for the traffic matched, defining the routing table that will serve it. This means you can say `ip rule add src 1.1.1.1 dst 2.2.2.2 table ABC` to have all packets from 1.1.1.1 to 2.2.2.2 (and their replies) use the routes in routing table ABC.
 
-Linux supports multiple default-gateways on each routing table. For example the command `ip route add default nexthop via 1.1.1.1 weight 100 nexthop via 2.2.2.2 weight 50 nexthop via 3.3.3.3 weight 200` defines 3 default gateways (1.1.1.1, 2.2.2.2 and 3.3.3.3) that will be balanced according to the weights given. This balancing is done per connection, not per packet. Each gateway will receive complete connections, not random packet for multiple connections. This means each of these gateways may apply connection tracking on these packets it receives.
+Linux supports multiple default-gateways on each routing table. For example the command `ip route add default nexthop via 1.1.1.1 weight 100 nexthop via 2.2.2.2 weight 50 nexthop via 3.3.3.3 weight 200` defines 3 default gateways (1.1.1.1, 2.2.2.2 and 3.3.3.3) that will be balanced according to the weights given. This balancing is done per connection, not per packet. Each gateway will receive complete connections, not random packets from multiple connections. This means each of these gateways may apply connection tracking on these packets it receives.
 
 Of course you can use all these features without Link Balancer. If you do, you will face these problems:
 
