@@ -42,7 +42,7 @@ When you have a balanced default gateway (multiple gateways as a default gateway
 
 >Furthermore, it allows you to configure fallback gateways, i.e. gateways that will be used only when none of the primary ones is available.
 
-When you use routing tables to apply policy based routing, you may need to copy the routes from the `main` table to the new routing table. This is needed because you may have direct routes to LANs or VPNs that you want to be respected by traffic sent to the new routing table.
+When you use routing tables to apply policy based routing, you may need to copy the routes from the `main` table to the new routing table and update them when new routes become available. This is needed because you may have direct routes to LANs or VPNs that you want to be respected by traffic sent to the new routing table.
 
 >**Link Balancer** will automatically copy and update tables for you. You just define that routing table A should be a copy of table B with a different default-gateway. On each run **Link Balancer** will compare the routing tables and even perform incremental updates.
 
