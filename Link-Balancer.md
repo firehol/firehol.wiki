@@ -36,7 +36,7 @@ Of course you can use all these features without **Link Balancer**. If you do, y
 
 1. When you have a balanced default gateway (multiple gateways as a default gateway), like the one defined above, if the interface of one gateway goes down, the whole default gateway (all of them) will be removed. You will need to add the remaining gateways back in the routing table by hand.
 
- * **Link Balancer** solves this by allowing you to call **Link Balancer** from (for example) `/etc/ppp/ip-down` to re-apply the remaining default gateways back. It can also run continuously (once every 300 secs for example) to check gateways and update the routing tables with the remaining gateways.*
+ *Link Balancer solves this by allowing you to call **Link Balancer** from (for example) `/etc/ppp/ip-down` to re-apply the remaining default gateways back. It can also run continuously (once every 300 secs for example) to check gateways and update the routing tables with the remaining gateways.*
 
  *Furthermore, **Link Balancer** allows you to configure fallback gateways, i.e. gateways that will be used only when none of the primary ones is available.*
 
