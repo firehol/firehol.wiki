@@ -1,23 +1,23 @@
 # Link Balancer
 
-Link Balancer is a program to help you manage multiple internet connections, or in-general multiple connections between any two points (for example you can use Link Balancer to balance a dual-path VPN between two offices).
+**Link Balancer** is a program to help you manage multiple internet connections, or in-general multiple connections between any two points (for example you can use **Link Balancer** to balance a dual-path VPN between two offices).
 
-Link Balancer has 4 key functions:
+**Link Balancer** has 4 key functions:
 
 1. It can check all your gateways, if they are alive.
  You can even write your own checks for your gateways.
- Link Balancer can continuously monitor them and react to failures.
+ **Link Balancer** can continuously monitor them and react to failures.
 
 2. It can set multiple default gateways that will be used in a round-robin fashion.
- Link Balancer can configure your routing tables to achieve optimal balancing of all your upstream providers, or balance multiple VPN links.
+ **Link Balancer** can configure your routing tables to achieve optimal balancing of all your upstream providers, or balance multiple VPN links.
 
 3. It can manage your routing tables.
- Link Balancer will copy routing tables and apply all changes incrementally, after comparing routing tables line by line.
+ **Link Balancer** will copy routing tables and apply all changes incrementally, after comparing routing tables line by line.
  
 4. It can apply policy based routing rules.
- Link Balancer can configure policy based routing rules, allowing you to configure routes based both on source and destination IPs, on marks, tos, etc.
+ **Link Balancer** can configure policy based routing rules, allowing you to configure routes based both on source and destination IPs, on marks, tos, etc.
 
-For example, the following can all be handled by Link Balancer:
+For example, the following can all be handled by **Link Balancer**:
 
 - 2+ internet provider links are balanced concurrently.
 - Balancing can be combined in any fashion. For example a LAN is using providers A and B, another link is using providers B and C, host 1 is using only B, host 2 is using A, B and C and some internet servers are always being routed through A.
@@ -32,23 +32,23 @@ Linux supports policy based routing. Run `ip rule show` to list it. Policy based
 
 Linux supports multiple default-gateways on each routing table. For example the command `ip route add default nexthop via 1.1.1.1 weight 100 nexthop via 2.2.2.2 weight 50 nexthop via 3.3.3.3 weight 200` defines 3 default gateways (1.1.1.1, 2.2.2.2 and 3.3.3.3) that will be balanced according to the weights given. This balancing is done per connection, not per packet. Each gateway will receive complete connections, not random packets from multiple connections. This means each of these gateways may apply connection tracking on the packets it receives.
 
-Of course you can use all these features without Link Balancer. If you do, you will face these problems:
+Of course you can use all these features without **Link Balancer**. If you do, you will face these problems:
 
 1. When you have a balanced default gateway (multiple gateways as a default gateway), like the one defined above, if the interface of one gateway goes down, the whole default gateway (all of them) will be removed. You will need to add the remaining gateways back in the routing table by hand.
 
- *Link Balancer solves this by allowing you to call Link Balancer from (for example) `/etc/ppp/ip-down` to re-apply the remaining default gateways back. It can also run continuously (once every 300 secs for example) to check gateways and update the routing tables with the remaining gateways.*
+ ***Link Balancer** solves this by allowing you to call **Link Balancer** from (for example) `/etc/ppp/ip-down` to re-apply the remaining default gateways back. It can also run continuously (once every 300 secs for example) to check gateways and update the routing tables with the remaining gateways.*
 
- *Furthermore, Link Balancer allows you to configure fallback gateways, i.e. gateways that will be used only when none of the primary ones is available.*
+ *Furthermore, **Link Balancer** allows you to configure fallback gateways, i.e. gateways that will be used only when none of the primary ones is available.*
 
 2. When you use routing tables to apply policy based routing, you may need to copy the routes from the `main` table to the new routing table. This is needed because you may have direct routes to LANs or VPNs that you want to be respected by traffic sent to the new routing table.
 
- *Link Balancer will automatically copy and update tables for you. You just define that routing table A should be a copy of table B with a different default-gateway. On each run Link Balancer will compare the routing tables and even perform incremental updates.*
+ ***Link Balancer** will automatically copy and update tables for you. You just define that routing table A should be a copy of table B with a different default-gateway. On each run **Link Balancer** will compare the routing tables and even perform incremental updates.*
 
- *Link Balancer will also do a full dependency check on the tables, so that if you say A comes from B which comes from C which comes from D, it will properly process first D, then C, then B, then A. It will also report an error if you define an endless loop (a dependency graph without end).*
+ ***Link Balancer** will also do a full dependency check on the tables, so that if you say A comes from B which comes from C which comes from D, it will properly process first D, then C, then B, then A. It will also report an error if you define an endless loop (a dependency graph without end).*
 
 3. When an interface goes down all its routes are vanished from all routing tables. But the policy based routing rules you will have, will continue to send traffic to the routing table that has no routes any more.
 
- *Link Balancer will automatically either use a fallback gateway or copy the default-gateway of the origin table to the new table, so that traffic will continue to be served by the routing table that all its gateways went down. Of course, when the interface is restored, Link Balancer will restore the proper default gateway for this interface.*
+ ***Link Balancer** will automatically either use a fallback gateway or copy the default-gateway of the origin table to the new table, so that traffic will continue to be served by the routing table that all its gateways went down. Of course, when the interface is restored, **Link Balancer** will restore the proper default gateway for this interface.*
 
 ## How it works
 
@@ -107,7 +107,7 @@ Then define all the routing tables.
 
 Tables can be defined using numbers from 1 to 252. Do not use tables 0, 253, 254 and 255. They are system tables.
 
-You can give names to tables by editing `/etc/iproute2/rt_tables` If you give names, you can use them in link balancer.
+You can give names to tables by editing `/etc/iproute2/rt_tables` If you give names, you can use them in **Link Balancer**.
 
 The template for defining tables is:
 
@@ -370,9 +370,9 @@ policy
 
 ```
 
-## Running Link Balancer
+## Running **Link Balancer**
 
-You can run link balancer without making any changes to the system by issuing:
+You can run **Link Balancer** without making any changes to the system by issuing:
 
 ```sh
 link-balancer -t
@@ -382,20 +382,20 @@ link-balancer -t
 
 This will do everything except altering the system. It will show you though which commands is going to run.
 
-There are cases where you need run Link Balancer from ppp scripts to enable new interfaces that just came up, or re-act to interfaces that just went down.
+There are cases where you need run **Link Balancer** from ppp scripts to enable new interfaces that just came up, or re-act to interfaces that just went down.
 
-By default Link Balancer will check all the gateways by pinging them. This can be time consuming. You can run Link Balancer with option `-f` like this:
+By default **Link Balancer** will check all the gateways by pinging them. This can be time consuming. You can run **Link Balancer** with option `-f` like this:
 
 ```sh
 link-balancer -f
 ```
 
 `-f` stands for FAST.
-In this mode, Link Balancer assumes the check for all gateways is `alwayson`. So if the interface of a gateway is up, the gateway of this interface is assumed to be alive too.
+In this mode, **Link Balancer** assumes the check for all gateways is `alwayson`. So if the interface of a gateway is up, the gateway of this interface is assumed to be alive too.
 
 ## Hooks
 
-Link Balancer provides two hooks for running custom actions when something is changed.
+**Link Balancer** provides two hooks for running custom actions when something is changed.
 
 You can define two function in `/etc/firehol/link-balancer.conf` like this:
 
@@ -418,7 +418,7 @@ updated_routes() {
 
 ## Custom Gateway Checks
 
-Link Balancer allows you to write your own checks for determining if a gateway is alive or not.
+**Link Balancer** allows you to write your own checks for determining if a gateway is alive or not.
 
 The format is like this:
 
@@ -453,17 +453,17 @@ Using the above you may use something like this:
 gateway mygw dev eth0 check mycheck 1.2.3.4
 ```
 
-If there are multiple check IPs, link balancer will call this function once for every IP.
+If there are multiple check IPs, **Link Balancer** will call this function once for every IP.
 
-## Running Link Balancer at boot
+## Running **Link Balancer** at boot
 
-You can call Link Balancer like this:
+You can call **Link Balancer** like this:
 
 ```sh
 link-balancer boot [seconds]
 ```
 
-This will create a screen session and run Link Balancer in it. Link Balancer will run every `seconds` (by default 300 = 5 mins).
+This will create a screen session and run **Link Balancer** in it. **Link Balancer** will run every `seconds` (by default 300 = 5 mins).
 
 You can enter this screen yourself by running `screen -r link-balancer`.
 To exit the screen without stopping link-balancer, hit `Control-a`, then `d`.
