@@ -5,17 +5,23 @@ Link Balancer is a program to help you manage multiple internet connections, or 
 Link Balancer has 4 key functions:
 
 1. It can check all your gateways, if they are alive.
-2. It can set multiple default gateways that will be used in a round-robin fashion
-3. It can manage your routing tables so that in case of failure the system reacts properly.
-4. It can apply policy based routing rules, allowing you to configure the way the gateways are used.
+ You can even write your own checks for your gateways.
+ Link Balancer can continuously monitor them and react to failures.
+
+2. It can set multiple default gateways that will be used in a round-robin fashion.
+ Link Balancer can configure your routing tables to achieve optimal balancing of all your upstream providers, or balance multiple VPN links.
+
+3. It can manage your routing tables.
+ Link Balancer will copy routing tables and apply all changes incrementally, after comparing routing tables line by line.
+ 
+4. It can apply policy based routing rules.
+ Link Balancer can configure policy based routing rules, allowing you to configure routes based both on source and destination IPs, on marks, tos, etc.
 
 For example, the following can all be handled by Link Balancer:
 
-- 2 or more DSL providers balanced concurrently.
-- Each gateway may be given a weight. The links do not need to be of the same speed.
-- Some destination IPs will be routed via one or some of the available DSLs. For example, certain internet IPs will be routed via DSL A. If DSL A is not available, the system will automatically fallback to another DSL.
-- some source (lan) IPs will use one or some of the available DSLs. For example PC1 will only use DSL A. If DSL A is not available, PC1 may be routed as all the other PCs.
-- Multiple independent default gateways may be configured and balanced in any combination.
+- 2+ internet provider links are balanced concurrently.
+- Balancing can be combined in any fashion. For example a LAN is using providers A and B, another link is using providers B and C, host 1 is using only B, host 2 is using A, B and C and some internet servers are always being routed through A.
+- Balancing is implemented using weights, so that each provider is getting a percentage of the connections. The links do not need to be of the same speed.
 - In cooperation with FireHOL, even individual services may have special routing (for example SMTP goes through DSL A, HTTP through DSL B, anything else through DSL C).
 
 ## Background - Some Theory
