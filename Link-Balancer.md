@@ -34,23 +34,25 @@ Linux supports multiple default-gateways on each routing table. For example the 
 
 Of course you can use all these features without **Link Balancer**. If you do, you will face these problems:
 
-1. When you have a balanced default gateway (multiple gateways as a default gateway), like the one defined above, if the interface of one gateway goes down, the whole default gateway (all of them) will be removed. You will need to add the remaining gateways back in the routing table by hand.
+When you have a balanced default gateway (multiple gateways as a default gateway), like the one defined above, if the interface of one gateway goes down, the whole default gateway (all of them) will be removed. You will need to add the remaining gateways back in the routing table by hand.
 
-> **Link Balancer** solves this by allowing you to call it from (for example) `/etc/ppp/ip-down` to re-apply the remaining default gateways back. It can also run continuously (once every 300 secs for example) to check gateways and update the routing tables with the remaining gateways.
+>**Link Balancer** solves this by allowing you to call it from (for example) `/etc/ppp/ip-down` to re-apply the remaining default gateways back. It can also run continuously (once every 300 secs for example) to check gateways and update the routing tables with the remaining gateways.
 
-> Furthermore, it allows you to configure fallback gateways, i.e. gateways that will be used only when none of the primary ones is available.
+>Furthermore, it allows you to configure fallback gateways, i.e. gateways that will be used only when none of the primary ones is available.
 
-2. When you use routing tables to apply policy based routing, you may need to copy the routes from the `main` table to the new routing table. This is needed because you may have direct routes to LANs or VPNs that you want to be respected by traffic sent to the new routing table.
+When you use routing tables to apply policy based routing, you may need to copy the routes from the `main` table to the new routing table. This is needed because you may have direct routes to LANs or VPNs that you want to be respected by traffic sent to the new routing table.
 
-> **Link Balancer** will automatically copy and update tables for you. You just define that routing table A should be a copy of table B with a different default-gateway. On each run **Link Balancer** will compare the routing tables and even perform incremental updates.
+>**Link Balancer** will automatically copy and update tables for you. You just define that routing table A should be a copy of table B with a different default-gateway. On each run **Link Balancer** will compare the routing tables and even perform incremental updates.
 
-> **Link Balancer** will also do a full dependency check on the tables, so that if you say A comes from B which comes from C which comes from D, it will properly process first D, then C, then B, then A. It will also report an error if you define an endless loop (a dependency graph without end).
+>**Link Balancer** will also do a full dependency check on the tables, so that if you say A comes from B which comes from C which comes from D, it will properly process first D, then C, then B, then A. It will also report an error if you define an endless loop (a dependency graph without end).
 
-3. When an interface goes down all its routes are vanished from all routing tables. But the policy based routing rules you will have, will continue to send traffic to the routing table that has no routes any more.
+When an interface goes down all its routes are vanished from all routing tables. But the policy based routing rules you will have, will continue to send traffic to the routing table that has no routes any more.
 
-> **Link Balancer** will automatically either use a fallback gateway or copy the default-gateway of the origin table to the new table, so that traffic will continue to be served by the routing table that all its gateways went down. Of course, when the interface is restored, **Link Balancer** will restore the proper default gateway for this interface.
+>**Link Balancer** will automatically either use a fallback gateway or copy the default-gateway of the origin table to the new table, so that traffic will continue to be served by the routing table that all its gateways went down. Of course, when the interface is restored, **Link Balancer** will restore the proper default gateway for this interface.
 
-## How it works
+## Configuration
+
+**Link Balancer** configuration is `/etc/firehol/link-balancer.conf`. As with **FireHOL** and **FireQOS**, **Link Balancer** configuration is a BASH script file, allowing to write whatever BASH accepts in its scripts.
 
 ### Gateways
 
