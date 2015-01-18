@@ -42,13 +42,13 @@ Of course you can use all these features without **Link Balancer**. If you do, y
 
 2. When you use routing tables to apply policy based routing, you may need to copy the routes from the `main` table to the new routing table. This is needed because you may have direct routes to LANs or VPNs that you want to be respected by traffic sent to the new routing table.
 
- * **Link Balancer** will automatically copy and update tables for you. You just define that routing table A should be a copy of table B with a different default-gateway. On each run **Link Balancer** will compare the routing tables and even perform incremental updates.*
+ *Link Balancer will automatically copy and update tables for you. You just define that routing table A should be a copy of table B with a different default-gateway. On each run **Link Balancer** will compare the routing tables and even perform incremental updates.*
 
- * **Link Balancer** will also do a full dependency check on the tables, so that if you say A comes from B which comes from C which comes from D, it will properly process first D, then C, then B, then A. It will also report an error if you define an endless loop (a dependency graph without end).*
+ *Link Balancer will also do a full dependency check on the tables, so that if you say A comes from B which comes from C which comes from D, it will properly process first D, then C, then B, then A. It will also report an error if you define an endless loop (a dependency graph without end).*
 
 3. When an interface goes down all its routes are vanished from all routing tables. But the policy based routing rules you will have, will continue to send traffic to the routing table that has no routes any more.
 
- * **Link Balancer** will automatically either use a fallback gateway or copy the default-gateway of the origin table to the new table, so that traffic will continue to be served by the routing table that all its gateways went down. Of course, when the interface is restored, **Link Balancer** will restore the proper default gateway for this interface.*
+ *Link Balancer will automatically either use a fallback gateway or copy the default-gateway of the origin table to the new table, so that traffic will continue to be served by the routing table that all its gateways went down. Of course, when the interface is restored, **Link Balancer** will restore the proper default gateway for this interface.*
 
 ## How it works
 
