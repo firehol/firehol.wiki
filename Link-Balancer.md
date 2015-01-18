@@ -32,6 +32,8 @@ Linux supports policy based routing. Run `ip rule show` to list it. Policy based
 
 Linux supports multiple default-gateways on each routing table. For example the command `ip route add default nexthop via 1.1.1.1 weight 100 nexthop via 2.2.2.2 weight 50 nexthop via 3.3.3.3 weight 200` defines 3 default gateways (1.1.1.1, 2.2.2.2 and 3.3.3.3) that will be balanced according to the weights given. This balancing is done per connection, not per packet. Each gateway will receive complete connections, not random packets from multiple connections. This means each of these gateways may apply connection tracking on the packets it receives.
 
+---
+
 Of course you can use all these features without **Link Balancer**. If you do, you will face these problems:
 
 When you have a balanced default gateway (multiple gateways as a default gateway), like the one defined above, if the interface of one gateway goes down, the whole default gateway (all of them) will be removed. You will need to add the remaining gateways back in the routing table by hand.
@@ -88,7 +90,7 @@ In general:
 - for point to lan PPP interfaces, you have to give gw IP and src IP
 - for eth devices you have to specify the gateway IP
 
-Hint: If you use PPP devices, specify in the peers file of pppd the unit number you want it to use. This way, you will know that, for example, your office VPN is always at ppp14. Another way is to rename the ppp device in /etc/ppp/ip-up, so that instead of having 'ppp14', you will have the interface as 'work1'.
+>Hint: If you use PPP devices, specify in the peers file of pppd the unit number you want it to use. This way, you will know that, for example, your office VPN is always at ppp14. Another way is to rename the ppp device in /etc/ppp/ip-up, so that instead of having 'ppp14', you will have the interface as 'work1'.
 
 Examples:
 
