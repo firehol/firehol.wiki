@@ -49,7 +49,7 @@ What are these options:
 
  **temporary** does not save this mark type to the connection tracker.
 
- It is also confusing. We will discuss this in detail at [Defining Mark Options](#definining-mark-options).
+ It is also confusing. We will discuss this in detail at [Defining Mark Options](#defining-mark-options).
 
 
 There are a few shortcuts:
@@ -57,7 +57,7 @@ There are a few shortcuts:
 - **default** means **permanent stateful**
 - **classic** means **temporary stateless**
 
-At the section [Defining Mark Options](#definining-mark-options) will discuss these flags in detail.
+At the section [Defining Mark Options](#defining-mark-options) will discuss these flags in detail.
 
 ### How do configure marks
 
