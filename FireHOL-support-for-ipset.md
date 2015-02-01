@@ -158,7 +158,7 @@ Now, create a small script to update it daily:
 
 tmp=$(mktemp) || exit 1
 wget -O $tmp "http://rules.emergingthreats.net/fwrules/emerging-Block-IPs.txt"
-if [ $? -ne 0 ]
+if [ $? -ne 0 -o ! -s $tmp ]
 then
     rm $tmp
     echo >&2 "Cannot download rules."
