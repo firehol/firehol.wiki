@@ -20,7 +20,7 @@
 For example, the following can all be handled by **Link Balancer**:
 
 - 2+ internet provider links are balanced concurrently.
-- Balancing can be combined in any fashion. For example a LAN is using providers A and B, another link is using providers B and C, host 1 is using only B, host 2 is using A, B and C and some internet servers are always being routed through A.
+- Balancing can be combined in any fashion. For example LAN1 is using providers A and B, LAN2 is using providers B and C, host 1 is using only B, host 2 is using A, B and C and some internet servers are always being routed through A.
 - Balancing is implemented using weights, so that each provider is getting a percentage of the connections. The links do not need to be of the same speed.
 - In cooperation with FireHOL, even individual services may have special routing (for example SMTP goes through DSL A, HTTP through DSL B, anything else through DSL C).
 
