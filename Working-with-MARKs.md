@@ -55,30 +55,30 @@ There are also a few shortcuts:
 - **classic** means **temporary stateless**
 
 
-### How do configure marks
+### How to Configure Marks
 
-Open `/etc/firehol/firehol-defaults.conf` and find the section where marks are defined.
+You can add `markdef` lines at the top of `firehol.conf`.
+
+Alternatively you can edit `/etc/firehol/firehol-defaults.conf`.
 
 This is an abstract of the default configuration:
 
 ```sh
-
 # clear the marks
 markdef clear
 
 # define the default marks
 markdef connmark 64
 markdef usermark 128
-
 ```
 
-The default mark types `connmark` and `usermark` should always be defined. Of course you can adapt their max values to your needs.
+The mark types `connmark` and `usermark` should always be defined. Of course you can adapt their max values to your needs.
 
-You can also add more mark types, for example the following will add a few more marks:
+You can also add more mark types, for example appending the following will add a few more marks:
 
 ```sh
 markdef qos 16
-markdef ipsec 2 temporary stateless
+markdef ipsec 2 classic
 ```
 
 ### How match packets with specific marks
