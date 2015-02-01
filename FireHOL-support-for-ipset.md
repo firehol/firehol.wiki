@@ -199,3 +199,7 @@ rm $tmp
 
 As you can see we called FireHOL, but this just updates the IPs in the ipsets. It does not touch the firewall.
 After the `ipset_update_from_file` parameter, FireHOL accepts everything `ipset addfile` accepts.
+
+> #### IMPORTANT
+
+> Blacklisting IPs from a file downloaded over the net, **is bad practice**. You actually trust someone one the net for setting up the blacklist for you. Even if by error the maintainers of the list include IPs that they should not, you may end-up completely locked up out of your system.
