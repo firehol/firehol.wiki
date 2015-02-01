@@ -116,6 +116,15 @@ ipv4 blacklist full ipset:badguys
 
 ```
 
+The `ipset add` command implemented in FireHOL also allows you to give multiple IPs separated by comma or enclosed in quotes and separated by space. This will also not work on your terminal.
+
+```sh
+ipv4 ipset create badguys hash:ip
+ipv4 ipset add badguys 1.2.3.4,5.6.7.8,9.10.11.12 # << comma separated
+ipv4 ipset add badguys "11.22.33.44 55.66.77.88"  # << space separated in quotes
+```
+
+
 ## Real life example
 
 The url http://rules.emergingthreats.net/fwrules/emerging-Block-IPs.txt contains a list of IPs that we would like to block.
