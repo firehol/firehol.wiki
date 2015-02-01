@@ -70,20 +70,21 @@ markdef usermark 128
 
 The default mark types `connmark` and `usermark` should always be defined. Of course you can adapt their max values to your needs.
 
-You can also add more mark types, for example the following will add another mark type with name `qos` with 16 possible values (0 - 15):
+You can also add more mark types, for example the following will add a few more marks:
 
 ```sh
 markdef qos 16
+markdef ipsec 2 temporary stateless
 ```
 
 
 ### Mark options
 
-There are 4 possible combination for the options:
+There are 4 possible combinations for the options:
 
 ---
 
-#### permanent stateful marks
+#### permanent stateful marks, or 'default'
 
 This is the default.
 
@@ -94,9 +95,15 @@ This is the default.
 
 This is the most efficient and simple mark, this is why it is the default.
 
+```sh
+markdef qos 16 default
+```
+
+Yes, you can use the `default` keyword too.
+
 ---
 
-#### temporary stateless marks
+#### temporary stateless marks, or 'classic'
 
 This is the 'classic' mark we see in iptables MARK examples all over the net.
 
@@ -107,9 +114,18 @@ This is the 'classic' mark we see in iptables MARK examples all over the net.
 
 So if you just want to port to FireHOL something you found on the net, you will most probably need this kind of mark.
 
+Example:
+
+```sh
+markdef ipsec 2 classic
+```
+
+Yes, you can use the `classic` keyword too.
+
 ---
 
 #### temporary stateful marks
+
 
 
 #### permanent stateless marks
