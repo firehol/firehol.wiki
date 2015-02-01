@@ -76,7 +76,7 @@ server smtp accept src "1.2.3.4 ipset:NAME1 ipset:NAME2" \
 
 The good thing about `ipset` is that you can manipulate the IPs without restarting the firewall. Just add or remove IPs or networks with the `ipset` command, and immediately the firewall will use the new IPs.
 
-The bad thing is that the `ipset` collection must exist before activating the firewall. This why FireHOL can initialize the `ipset` collections for you:
+The bad thing is that the `ipset` collection must exist before activating the firewall. This is why FireHOL can initialize the `ipset` collections for you:
 
 ## Defining ipset collections in FireHOL
 
