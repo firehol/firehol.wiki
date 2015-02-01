@@ -58,6 +58,13 @@ markdef usermark 128
 
 ```
 
+The default mark types `connmark` and `usermark` should always be defined. Of course you can adapt their max values to your needs.
+
+You can also add more mark types, for example the following will add another mark type with name `qos` with 16 possible values (0 - 15):
+
+```sh
+markdef qos 16
+```
 
 
 ### Mark options
