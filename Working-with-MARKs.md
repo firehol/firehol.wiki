@@ -97,6 +97,12 @@ This is the most efficient and simple mark, this is why it is the default.
 
 ```sh
 markdef qos 16 default
+
+...
+
+# set the qos mark 1 on all packets sent from the local machine to an smtp server
+# their replies will be marked automatically
+custommark qos 1 OUTPUT dport 25
 ```
 
 Yes, you can use the `default` keyword too.
@@ -117,7 +123,13 @@ So if you just want to port to FireHOL something you found on the net, you will 
 Example:
 
 ```sh
-markdef ipsec 2 classic
+markdef qos 2 classic
+
+...
+
+# set the qos mark 1 on all packets sent from the local machine to an smtp server
+# its replies will not be marked
+custommark qos 1 OUTPUT dport 25
 ```
 
 Yes, you can use the `classic` keyword too.
@@ -126,9 +138,12 @@ Yes, you can use the `classic` keyword too.
 
 #### temporary stateful marks
 
+Using these mark options, only the NEW packets of each connection will be marked, that is the first request packet. No other packets will have the mark set.
 
+```sh
+markdef test 2 temporary stateful
+```
+
+---
 
 #### permanent stateless marks
-
-
-
