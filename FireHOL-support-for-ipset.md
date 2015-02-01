@@ -185,12 +185,14 @@ then
     exit 1
 fi
 
-# update the ipsets
-firehol ipset_update_from_file emerging_block_ips ips $tmp
-firehol ipset_update_from_file emerging_block_nets nets $tmp
+error=0
 
-# keep the file
-cp $tmp /etc/firehol/emerging-Block-IPs.txt
+# update the ipsets
+firehol ipset_update_from_file emerging_block_ips ips $tmp || error=1
+firehol ipset_update_from_file emerging_block_nets nets $tmp || error=1
+
+# keep the file, if we didn't have errors
+test $error -eq 0 && cp $tmp /etc/firehol/emerging-Block-IPs.txt
 rm $tmp
 
 ```
