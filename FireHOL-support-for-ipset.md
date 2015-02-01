@@ -161,11 +161,11 @@ wget -O $tmp "http://rules.emergingthreats.net/fwrules/emerging-Block-IPs.txt"
 if [ $? -ne 0 -o ! -s $tmp ]
 then
     rm $tmp
-    echo >&2 "Cannot download rules."
+    echo >&2 "Cannot download blacklist."
     exit 1
 fi
 
-# update the ipset rules
+# update the ipsets
 firehol ipset_update_from_file emerging_block_ips ips $tmp
 firehol ipset_update_from_file emerging_block_nets nets $tmp
 rm $tmp
