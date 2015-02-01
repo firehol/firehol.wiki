@@ -1,0 +1,37 @@
+# Working with MARKs
+
+## Background
+MARKs allow marking traffic with an ID, so that the marked packets will carry a label or tag.
+
+One packets have been marked, the marking can be used to take decisions based on it:
+
+- Allow or deny access (in firehol)
+- classify packets for traffic shaping (in fireqos)
+- take routing decisions (in link-balancer)
+
+Packets can only be marked with the `mark` firehol helper. Once the packets are marked, all tools provide a common set of optional rule parameters or match statements to make make decisions based on these marks.
+
+## Multiple Marks
+
+The kernel supports only one mark per packet. Just one mark can be set. It allows however a mask to be given for each operation on marks.
+
+Using this bitmasking mechanism, all FireHOL tools allow multiple MARKs to be set on each packet. So, a packet can have mark A for packet filtering, mark B for traffic shaping, mark C for routing and mark D for other special purposes.
+
+The way this is implemented in FireHOL tools, marks A, B, C, D are completely isolated and independent. Each one can have its own value that does not interfere with the others in any way.
+
+Furthermore, FireHOL tools allow you to customize these marks any way you like. You can add your mark types and configure their options.
+
+What are these options:
+
+1. Each mark type has a **minimum** and a **maximum** value.
+
+ Although MARKs are 32 bit numbers (0 to 4294967295), when we bitmask them we actually use a few of these bits for each mark type. We allocate a certain number of bits dedicated to each mark type.
+
+ For example, for our 4 mark types A, B, C, D we could use 8 bits for each. This means each mark type will get a value from 0 to 255 and all 32 bits will be used. Or we could use 8 bits for A, B (values 0 - 255) and 4 bits for C and D (values 0 - 15). Or 10 bits for A (values 0 - 1023), 6 bits for B (values 0 - 63), 5 bits for C (values 0 - 31) and just 1 bit for D (values 0 - 1).
+
+ When you define mark types in FireHOL you don't need to care about the bits used. You just say the number of values a mark type should have and FireHOL will make all the calculations. If you overflow the 32 bits, FireHOL will give you an error. The only thing to remember is that the possible values of each mark type should be a power of 2 (2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, etc.)
+
+2. Each mark
+
+ 
+
