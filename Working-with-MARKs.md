@@ -11,6 +11,8 @@ One packets have been marked, the marking can be used to take decisions based on
 
 Packets can only be marked with the `mark` firehol helper. Once the packets are marked, all tools provide a common set of optional rule parameters or match statements to make make decisions based on these marks.
 
+---
+
 ## Multiple Marks
 
 The kernel supports only one mark per packet. Just one mark can be set.
@@ -54,6 +56,7 @@ There are also a few shortcuts:
 - **default** means **permanent stateful**
 - **classic** means **temporary stateless**
 
+---
 
 ### How to Configure Marks
 
