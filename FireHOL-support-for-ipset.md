@@ -84,7 +84,7 @@ FireHOL has an `ipset` helper. It is a wrapper around the real `ipset` command a
 
 FireHOL is also smart enough to restore the ipsets after a reboot, before it restores the firewall, so that everything will work as seamlessly as possible.
 
-The `ipset` helper has the same syntax with the real `ipset` command. So in FireHOL you just the `ipset` statements you need, and FireHOL will do the rest.
+The `ipset` helper has the same syntax with the real `ipset` command. So in FireHOL you just add the `ipset` statements you need, and FireHOL will do the rest.
 
 Keep in mind that each `ipset` collection is either IPv4 or IPv6. In FireHOL prefix `ipset` with either `ipv4` or `ipv6` and FireHOL will choose the right IP version.
 
