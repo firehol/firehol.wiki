@@ -151,3 +151,17 @@ ipv4 ipset addfile emerging_block_nets nets emerging-Block-IPs.txt
 ipv4 blacklist full ipset:emerging_block_ips ipset:emerging_block_nets
 ```
 
+Now, create a small script to update it daily:
+
+```sh
+#!/bin/bash
+
+tmp=$(mktemp) || exit 1
+wget -O $tmp "http://rules.emergingthreats.net/fwrules/emerging-Block-IPs.txt"
+firehol ipset_update_from_file emerging_block_ips ip $tmp
+firehol ipset_update_from_file emerging_block_nets net $tmp
+```
+
+As you can see we called FireHOL, but this just updates the IPs in the ipsets. It does not touch the firewall.
+After the `ipset_update_from_file` parameter, FireHOL accepts everything `ipset addfile` accepts.
+
