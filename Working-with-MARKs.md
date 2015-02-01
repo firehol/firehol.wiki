@@ -33,7 +33,13 @@ What are these options:
 
  When you define mark types in FireHOL you don't need to care about the bits used. You just say the number of values a mark type should have and FireHOL will make all the calculations. If you overflow the 32 bits, FireHOL will give you an error. The only thing to remember is that the possible values of each mark type should be a power of 2 (2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, etc.)
 
-2. Each mark can be configured to be **stateless** or **stateful**
+2. Each mark can be configured as **temporary** or **permanent**
+
+ **permanent** saves this mark type to the connection tracker (CONNMARK), so that all packets related to the marked one, will automatically get the mark.
+
+ **temporary** does not save this mark type to the connection tracker.
+
+3. Each mark can be configured to be **stateless** or **stateful**
 
  This option controls which packets get marked by the `mark` helper.
 
@@ -41,23 +47,13 @@ What are these options:
 
  **stateful** will only mark the NEW packets of each connection that is matched by the `mark` helper optional rule parameters.
 
- It is confusing. We will discuss this in detail at [Defining Mark Options](#defining-mark-options).
+ **stateful/stateless** and **permanent/temporary** interact with each other. We will discuss this in detail at [Defining Mark Options](#defining-mark-options).
 
-3. Each mark can be configured as **temporary** or **permanent**
-
- **permanent** saves this mark type to the connection tracker (CONNMARK), so that all packets related to this will automatically get the mark.
-
- **temporary** does not save this mark type to the connection tracker.
-
- It is also confusing. We will discuss this in detail at [Defining Mark Options](#defining-mark-options).
-
-
-There are a few shortcuts:
+There are also a few shortcuts:
 
 - **default** means **permanent stateful**
 - **classic** means **temporary stateless**
 
-At the section [Defining Mark Options](#defining-mark-options) will discuss these flags in detail.
 
 ### How do configure marks
 
@@ -121,8 +117,6 @@ markdef qos 16 default
 custommark qos 1 OUTPUT dport 25
 ```
 
-Yes, you can use the `default` keyword too.
-
 ---
 
 #### temporary stateless marks, or 'classic'
@@ -147,8 +141,6 @@ markdef qos 2 classic
 # its replies will not be marked
 custommark qos 1 OUTPUT dport 25
 ```
-
-Yes, you can use the `classic` keyword too.
 
 ---
 
