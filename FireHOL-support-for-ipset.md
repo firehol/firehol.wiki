@@ -62,6 +62,12 @@ server smtp accept src ipset:NAME dst ipset:NAME
 You can actually use `ipset:NAME` like an IP, in all statements:
 
 ```sh
+blacklist full ipset:BADGUYS
+...
+transparent_squid 3128 "root squid proxy" inface eth0 \
+         src ipset:mylans \
+         dst not ipset:servers_that_dont_like_proxies
+...
 mark 1 OUTPUT dst "ipset:NAME 1.2.3.4"
 ...
 server smtp accept src "1.2.3.4 ipset:NAME1 ipset:NAME2" \
