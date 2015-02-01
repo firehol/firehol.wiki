@@ -168,6 +168,8 @@ fi
 # update the ipset rules
 firehol ipset_update_from_file emerging_block_ips ip $tmp
 firehol ipset_update_from_file emerging_block_nets net $tmp
+rm $tmp
+
 ```
 
 As you can see we called FireHOL, but this just updates the IPs in the ipsets. It does not touch the firewall.
