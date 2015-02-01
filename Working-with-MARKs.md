@@ -35,9 +35,13 @@ What are these options:
 
 2. Each mark can be configured to be **stateless** or **stateful**
 
+ This option controls which packets get marked by the `mark` helper.
+
  We will discuss this in detail below.
 
 3. Each mark can be configured as **temporary** or **permanent**
+
+ **permanent** saves this mark type to the connection tracker, so that all packets related to this will automatically get the mark.
 
  We will discuss this in detail below.
 
@@ -71,25 +75,37 @@ markdef qos 16
 
 There are 4 possible combination for the options:
 
+---
+
 #### permanent stateful marks
 
 This is the default.
 
-**stateful** makes FireHOL match only the NEW packets of each connection and **permanent** makes the kernel restore this mark for every packet that is part of the same connection or related to the same connection.
+**stateful** makes the FireHOL `mark` helper mark only the NEW packets of each connection and **permanent** makes the kernel restore this mark for every packet that is part of the same connection or related to the same connection.
 
 > ###### what to mark at the helper:
-> You should use the 'mark' helper to just mark the first packet of a request.
-> All replies and (related connections) will automatically get the same mark.
+> You should use the 'mark' helper to just mark the first packet of a request. All replies and (related connections) will automatically get the same mark.
 
 This is the most efficient and simple match.
 
+---
+
+#### temporary stateless marks
+
+This is the 'classic' mark we see in iptables MARK examples all over the net.
+
+**temporary** means never restore indirectly this mark for any packet and **stateless** means that only what the `mark` helper matches will get the mark.
+
+> ###### what to mark at the helper:
+> You should use the 'mark' helper to mark the traffic you want to have the mark. Nothing else will get it.
 
 
+---
 
 #### temporary stateful marks
 
+
 #### permanent stateless marks
 
-#### temporary stateless marks
 
 
