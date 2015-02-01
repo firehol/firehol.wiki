@@ -166,8 +166,8 @@ then
 fi
 
 # update the ipset rules
-firehol ipset_update_from_file emerging_block_ips ip $tmp
-firehol ipset_update_from_file emerging_block_nets net $tmp
+firehol ipset_update_from_file emerging_block_ips ips $tmp
+firehol ipset_update_from_file emerging_block_nets nets $tmp
 rm $tmp
 
 ```
