@@ -80,3 +80,65 @@ The bad thing is that the `ipset` collection must exist before activating the fi
 
 ## Defining ipset collections in FireHOL
 
+FireHOL has an `ipset` helper. It is a wrapper around the real `ipset` command and is handled internally within FireHOL in such a way so that the ipset collections defined in the configuration will be activated before activating the firewall.
+
+FireHOL is also smart enough to restore the ipsets after a reboot, before it restores the firewall, so that everything will work as seamlessly as possible.
+
+The `ipset` helper has the same syntax with the real `ipset` command. So in FireHOL you just the `ipset` statements you need, and FireHOL will do the rest.
+
+Keep in mind that each `ipset` collection is either IPv4 or IPv6. In FireHOL prefix `ipset` with either `ipv4` or `ipv6` and FireHOL will choose the right IP version.
+
+The FireHOL helper also allows the mass import of ipset collections from files. This is done with `ipset addfile` command. This command is only supported from within `firehol.conf`. It will not work on your terminal.
+
+The `ipset addfile` command will get a filename, remove all comments (anything after a `#` on the same line), trim any empty lines and spaces, and add all the remaining lines to `ipset`, as if each line of the file was run as `ipset add COLLECTION_NAME IP_FROM_FILE [other options]`.
+
+The syntax of the `ipset addfile` command is:
+
+```sh
+ipset addfile COLLECTION_NAME [ip|net] filename [other ipset add options]
+```
+
+- `COLLECTION_NAME` is the collection to add the IPs
+- `ip` will select all the lines of the file that do not contain a `/`
+- `net` will select all the lines of the file that contain a `/`
+- `filename` is the filename to read. You can give relative filenames to `/etc/firehol`
+- `other ipset add options` is whatever else `ipset add` support that you are willing to give for each line
+
+Example in `firehol.conf`
+```sh
+ipv4 ipset create badguys hash:ip
+ipv4 ipset add badguys 1.2.3.4
+ipv4 ipset addfile badguys file-with-the-bad-guys-ips.txt
+
+...
+
+ipv4 blacklist full ipset:badguys
+
+```
+
+## Real life example
+
+The url http://rules.emergingthreats.net/fwrules/emerging-Block-IPs.txt contains a list of IPs that we would like to block.
+
+Get this file to `/etc/firehol/` with:
+
+```sh
+cd /etc/firehol
+wget "http://rules.emergingthreats.net/fwrules/emerging-Block-IPs.txt"
+```
+
+open `/etc/firehol/firehol.conf` and add these:
+
+```sh
+# one collection for the single IPs
+ipv4 ipset create emerging_block_ips hash:ip
+ipv4 ipset addfile emerging_block_ips ips emerging-Block-IPs.txt
+
+# another collection for the networks
+ipv4 ipset create emerging_block_nets hash:net
+ipv4 ipset addfile emerging_block_nets nets emerging-Block-IPs.txt
+
+# blacklist them
+ipv4 blacklist full ipset:emerging_block_ips ipset:emerging_block_nets
+```
+
