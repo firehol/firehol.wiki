@@ -41,7 +41,7 @@ What are these options:
 
  **stateful** will only mark the NEW packets of each connection that is matched by the `mark` helper optional rule parameters.
 
- It is confusing. We will discuss this in detail at [Defining Mark Options](#definining-mark-options).
+ It is confusing. We will discuss this in detail at [Defining Mark Options](#defining-mark-options).
 
 3. Each mark can be configured as **temporary** or **permanent**
 
