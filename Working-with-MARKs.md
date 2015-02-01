@@ -73,7 +73,16 @@ There are 4 possible combination for the options:
 
 #### permanent stateful marks
 
-This is the default when no options are specified.
+This is the default.
+
+**stateful** makes FireHOL match only the NEW packets of each connection and **permanent** makes the kernel restore this mark for every packet that is part of the same connection or related to the same connection.
+
+> ###### what to mark at the helper:
+> You should use the 'mark' helper to just mark the first packet of a request.
+> All replies and (related connections) will automatically get the same mark.
+
+This is the most efficient and simple match.
+
 
 
 
