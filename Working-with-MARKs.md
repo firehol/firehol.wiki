@@ -13,9 +13,11 @@ Packets can only be marked with the `mark` firehol helper. Once the packets are 
 
 ## Multiple Marks
 
-The kernel supports only one mark per packet. Just one mark can be set. It allows however a mask to be given for each operation on marks.
+The kernel supports only one mark per packet. Just one mark can be set.
 
-Using this bitmasking mechanism, all FireHOL tools allow multiple MARKs to be set on each packet. So, a packet can have mark A for packet filtering, mark B for traffic shaping, mark C for routing and mark D for other special purposes.
+It allows however a mask to be given for each operation on marks.
+
+Using this masking mechanism, all FireHOL tools allow multiple MARKs to be set on each packet. So, a packet can have mark A for packet filtering, mark B for traffic shaping, mark C for routing and mark D for other special purposes.
 
 The way this is implemented in FireHOL tools, marks A, B, C, D are completely isolated and independent. Each one can have its own value that does not interfere with the others in any way.
 
@@ -31,7 +33,47 @@ What are these options:
 
  When you define mark types in FireHOL you don't need to care about the bits used. You just say the number of values a mark type should have and FireHOL will make all the calculations. If you overflow the 32 bits, FireHOL will give you an error. The only thing to remember is that the possible values of each mark type should be a power of 2 (2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, etc.)
 
-2. Each mark
+2. Each mark can be configured to be **stateless** or **stateful**
 
- 
+ We will discuss this in detail below.
+
+3. Each mark can be configured as **temporary** or **permanent**
+
+ We will discuss this in detail below.
+
+### How do configure marks
+
+Open `/etc/firehol/firehol-defaults.conf` and find the section where marks are defined.
+
+This is an abstract of the default configuration:
+
+```sh
+
+# clear the marks
+markdef clear
+
+# define the default marks
+markdef connmark 64
+markdef usermark 128
+
+```
+
+
+
+### Mark options
+
+There are 4 possible combination for the options:
+
+#### permanent stateful marks
+
+This is the default when no options are specified.
+
+
+
+#### temporary stateful marks
+
+#### permanent stateless marks
+
+#### temporary stateless marks
+
 
