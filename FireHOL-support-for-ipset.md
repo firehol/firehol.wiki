@@ -202,4 +202,4 @@ After the `ipset_update_from_file` parameter, FireHOL accepts everything `ipset 
 
 > #### IMPORTANT
 
-> Blacklisting IPs from a file downloaded over the net, **is bad practice**. You actually trust someone one the net for setting up the blacklist for you. Even if by error the maintainers of the list include IPs that they should not, you may end-up completely locked up out of your system.
+> Blacklisting IPs from a file downloaded over the net, **is bad practice**. You actually trust someone for setting up the blacklist for you. Even if by error the maintainers of the list include a large set of IPs, you may end-up completely locked out of your system.
