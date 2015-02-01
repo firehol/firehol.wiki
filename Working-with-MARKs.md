@@ -15,9 +15,9 @@ Packets can only be marked with the `mark` firehol helper. Once the packets are 
 
 ## Multiple Marks
 
-The kernel supports only one mark per packet. Just one mark can be set.
+The kernel supports only one mark per packet. Just one mark.
 
-It allows however a mask to be given for each operation on marks.
+It allows however a mask to be given for each operation on this mark.
 
 Using this masking mechanism, all FireHOL tools allow multiple MARKs to be set on each packet. So, a packet can have mark A for packet filtering, mark B for traffic shaping, mark C for routing and mark D for other special purposes.
 
