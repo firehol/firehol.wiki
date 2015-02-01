@@ -65,22 +65,29 @@ server smtp accept dst ipset:NAME
 Matching both clients' and servers' IPs is also possible:
 
 ```sh
-server smtp accept src ipset:NAME dst ipset:NAME
+server smtp accept src ipset:NAME1 dst ipset:NAME2
 ```
 
 You can actually use `ipset:NAME` like an IP, in all statements:
 
 ```sh
 blacklist full ipset:BADGUYS
+
 ...
+
 transparent_squid 3128 "root squid proxy" inface eth0 \
          src ipset:mylans \
          dst not ipset:servers_that_dont_like_proxies
+
 ...
+
 mark 1 OUTPUT dst "ipset:NAME 1.2.3.4"
+
 ...
+
 server smtp accept src "1.2.3.4 ipset:NAME1 ipset:NAME2" \
                    dst not "ipset:NAME3 5.6.7.8 ipset:NAME4 10.1.2.3"
+
 ```
 
 The good thing about `ipset` is that you can manipulate the IPs without restarting the firewall. Just add or remove IPs or networks with the `ipset` command, and immediately the firewall will use the new IPs.
@@ -97,9 +104,13 @@ The `ipset` helper has the same syntax with the real `ipset` command. So in Fire
 
 Keep in mind that each `ipset` collection is either IPv4 or IPv6. In FireHOL prefix `ipset` with either `ipv4` or `ipv6` and FireHOL will choose the right IP version.
 
-The FireHOL helper also allows mass import of ipset collections from files. This is done with `ipset addfile` command. This command is only supported from within `firehol.conf`. It will not work on your terminal.
+### FireHOL ipset extensions
 
-The `ipset addfile` command will get a filename, remove all comments (anything after a `#` on the same line), trim any empty lines and spaces, and add all the remaining lines to `ipset`, as if each line of the file was run as `ipset add COLLECTION_NAME IP_FROM_FILE [other options]`.
+The features below are extensions of `ipset` that can only be used from within `firehol.conf`. They will not work on a terminal.
+
+The FireHOL helper allows mass import of ipset collections from files. This is done with `ipset addfile` command.
+
+The `ipset addfile` command will get a filename, remove all comments (anything after a `#` on the same line), trim any empty lines and spaces, and add all the remaining lines to `ipset`, as if each line of the file was run with `ipset add   COLLECTION_NAME   IP_FROM_FILE   [other options]`.
 
 The syntax of the `ipset addfile` command is:
 
@@ -108,10 +119,10 @@ ipset addfile COLLECTION_NAME [ip|net] filename [other ipset add options]
 ```
 
 - `COLLECTION_NAME` is the collection to add the IPs
-- `ip` will select all the lines of the file that do not contain a `/`
-- `net` will select all the lines of the file that contain a `/`
-- `filename` is the filename to read. You can give relative filenames to `/etc/firehol`
-- `other ipset add options` is whatever else `ipset add` support that you are willing to give for each line
+- `ip` is optional and will select all the lines of the file that do not contain a `/`
+- `net` is optional and will select all the lines of the file that contain a `/`
+- `filename` is the filename to read. You can give absolute filenames and relative filenames (to `/etc/firehol`)
+- `other ipset add options` is whatever else `ipset add` supports, that you are willing to give for each line
 
 Example in `firehol.conf`
 ```sh
@@ -125,7 +136,7 @@ ipv4 blacklist full ipset:badguys
 
 ```
 
-The `ipset add` command implemented in FireHOL also allows you to give multiple IPs separated by comma or enclosed in quotes and separated by space. This will also not work on your terminal.
+The `ipset add` command implemented in FireHOL also allows you to give multiple IPs separated by comma or enclosed in quotes and separated by space.
 
 ```sh
 ipv4 ipset create badguys hash:ip
@@ -175,8 +186,11 @@ then
 fi
 
 # update the ipsets
-firehol ipset_update_from_file emerging_block_ips ips $tmp
-firehol ipset_update_from_file emerging_block_nets nets $tmp
+firehol ipset_update_from_file emerging_block_ips ips $tmp || exit 1
+firehol ipset_update_from_file emerging_block_nets nets $tmp || exit 1
+
+# keep the file
+cp $tmp /etc/firehol/emerging-Block-IPs.txt
 rm $tmp
 
 ```
