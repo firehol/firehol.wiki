@@ -37,13 +37,19 @@ What are these options:
 
  This option controls which packets get marked by the `mark` helper.
 
- We will discuss this in detail below.
+ **stateless** will simply mark the packets the optional rule parameters of the `mark` helper match.
+
+ **stateful** will only mark the NEW packets of each connection that is matched by the `mark` helper optional rule parameters.
+
+ It is confusing. We will discuss this in detail below.
 
 3. Each mark can be configured as **temporary** or **permanent**
 
- **permanent** saves this mark type to the connection tracker, so that all packets related to this will automatically get the mark.
+ **permanent** saves this mark type to the connection tracker (CONNMARK), so that all packets related to this will automatically get the mark.
 
- We will discuss this in detail below.
+ **temporary** does not save this mark type to the connection tracker.
+
+ It is also confusing. We will discuss this in detail below.
 
 ### How do configure marks
 
@@ -86,7 +92,7 @@ This is the default.
 > ###### what to mark at the helper:
 > You should use the 'mark' helper to just mark the first packet of a request. All replies and (related connections) will automatically get the same mark.
 
-This is the most efficient and simple match.
+This is the most efficient and simple mark, this is why it is the default.
 
 ---
 
@@ -97,8 +103,9 @@ This is the 'classic' mark we see in iptables MARK examples all over the net.
 **temporary** means never restore indirectly this mark for any packet and **stateless** means that only what the `mark` helper matches will get the mark.
 
 > ###### what to mark at the helper:
-> You should use the 'mark' helper to mark the traffic you want to have the mark. Nothing else will get it.
+> You should use the 'mark' helper to mark the traffic you want to have marked. Nothing else will be marked.
 
+So if you just want to port to FireHOL something you found on the net, you will most probably need this kind of mark.
 
 ---
 
