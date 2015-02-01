@@ -88,7 +88,7 @@ The `ipset` helper has the same syntax with the real `ipset` command. So in Fire
 
 Keep in mind that each `ipset` collection is either IPv4 or IPv6. In FireHOL prefix `ipset` with either `ipv4` or `ipv6` and FireHOL will choose the right IP version.
 
-The FireHOL helper also allows the mass import of ipset collections from files. This is done with `ipset addfile` command. This command is only supported from within `firehol.conf`. It will not work on your terminal.
+The FireHOL helper also allows mass import of ipset collections from files. This is done with `ipset addfile` command. This command is only supported from within `firehol.conf`. It will not work on your terminal.
 
 The `ipset addfile` command will get a filename, remove all comments (anything after a `#` on the same line), trim any empty lines and spaces, and add all the remaining lines to `ipset`, as if each line of the file was run as `ipset add COLLECTION_NAME IP_FROM_FILE [other options]`.
 
