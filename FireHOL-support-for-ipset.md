@@ -186,8 +186,8 @@ then
 fi
 
 # update the ipsets
-firehol ipset_update_from_file emerging_block_ips ips $tmp || exit 1
-firehol ipset_update_from_file emerging_block_nets nets $tmp || exit 1
+firehol ipset_update_from_file emerging_block_ips ips $tmp
+firehol ipset_update_from_file emerging_block_nets nets $tmp
 
 # keep the file
 cp $tmp /etc/firehol/emerging-Block-IPs.txt
