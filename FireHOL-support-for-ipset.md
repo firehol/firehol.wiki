@@ -64,6 +64,7 @@ You can actually use `ipset:NAME` like an IP, in all statements:
 ```sh
 mark 1 OUTPUT dst "ipset:NAME 1.2.3.4"
 ...
-server smtp accept src "1.2.3.4 ipset:NAME1 ipset:NAME2" dst not "ipset:NAME3 5.6.7.8 ipset:NAME4 10.1.2.3"
+server smtp accept src "1.2.3.4 ipset:NAME1 ipset:NAME2" \
+                   dst not "ipset:NAME3 5.6.7.8 ipset:NAME4 10.1.2.3"
 ```
 
