@@ -41,7 +41,7 @@ What are these options:
 
  **stateful** will only mark the NEW packets of each connection that is matched by the `mark` helper optional rule parameters.
 
- It is confusing. We will discuss this in detail below.
+ It is confusing. We will discuss this in detail at [Defining Mark Options](#definining-mark-options).
 
 3. Each mark can be configured as **temporary** or **permanent**
 
@@ -49,7 +49,15 @@ What are these options:
 
  **temporary** does not save this mark type to the connection tracker.
 
- It is also confusing. We will discuss this in detail below.
+ It is also confusing. We will discuss this in detail at [Defining Mark Options](#definining-mark-options).
+
+
+There are a few shortcuts:
+
+- **default** means **permanent stateful**
+- **classic** means **temporary stateless**
+
+At the section [Defining Mark Options](#definining-mark-options) will discuss these flags in detail.
 
 ### How do configure marks
 
