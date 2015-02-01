@@ -158,10 +158,17 @@ Now, create a small script to update it daily:
 
 tmp=$(mktemp) || exit 1
 wget -O $tmp "http://rules.emergingthreats.net/fwrules/emerging-Block-IPs.txt"
+if [ $? -ne 0 ]
+then
+    rm $tmp
+    echo >&2 "Cannot download rules."
+    exit 1
+fi
+
+# update the ipset rules
 firehol ipset_update_from_file emerging_block_ips ip $tmp
 firehol ipset_update_from_file emerging_block_nets net $tmp
 ```
 
 As you can see we called FireHOL, but this just updates the IPs in the ipsets. It does not touch the firewall.
 After the `ipset_update_from_file` parameter, FireHOL accepts everything `ipset addfile` accepts.
-
