@@ -1,17 +1,26 @@
 # FireHOL support for ipset
 
-`ipset` is command line utility that allows the firewall admins to manage large lists of IPs.
+`ipset` is a command line utility that allows the firewall admins to manage large lists of IPs.
 
-`ipset` is independent of `iptables`. Once a collection of IPs has been created with `ipset`, `iptables` and FireHOL can use it. Adding or removing IPs to/from the collection, does not need any change at the firewall. Collections are manipulated by the ipset command and the firewall will automatically use the new IPs.
+`ipset` is independent of `iptables`. Once a collection of IPs has been created with `ipset`, `iptables` and FireHOL can use it.
 
-An `ipset` collection is defined by its name. To create an new collection run on a shell:
+Adding or removing IPs to/from the collection, does not need any change at the firewall. Collections are manipulated by the `ipset` command and the firewall will automatically and immediately use the new IPs, without altering a single `iptables` statement.
+
+An `ipset` collection of IPs is defined by its name. To create a new collection run on a shell:
 
 ```sh
 ipset create NAME hash:ip
 ```
 
 - `NAME` is the name of the collection.
-- `hash:ip` is the method of storing and searching the collection. Mainly 2 types are used: `hash:ip` for a collection of individual IPs and `hash:net` for a collection of networks. The difference is how efficient the storage of the collection will be and how fast the kernel will search in the collection for matching packets.
+- `hash:ip` is the method of storing and searching the collection.
+
+ Mainly 2 types are used:
+
+  - `hash:ip` for a collection of individual IPs, and
+  - `hash:net` for a collection of networks
+
+ The difference is how efficient the storage of the collection will be and how fast the kernel will search in the collection for matching packets.
 
 To see the active collections, run:
 
