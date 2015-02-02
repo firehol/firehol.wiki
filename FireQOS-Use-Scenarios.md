@@ -95,6 +95,7 @@ If you want to do it with SNAT, use this:
 ```sh
 snat to PUBLIC_IP:20000-29999 outface dsl0 src 192.168.1.0/24
 snat to PUBLIC_IP:30000-39999 outface dsl0 src 192.168.2.0/24
+...
 ```
 
 The above statements will allow you to match each organization on the public side, like this:
