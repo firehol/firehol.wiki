@@ -17,7 +17,7 @@ If you can have one IP per organization on the internet side of your linux box, 
 Example:
 
 ```sh
-interface eth2 world-in input balanced rate...
+interface dsl0 world-in input balanced rate...
    
    class group org1 rate 50%
       match dst IP_OF_ORG1
@@ -33,7 +33,7 @@ interface eth2 world-in input balanced rate...
 
    class group end
 
-interface eth2 world-out output balanced rate...
+interface dsl0 world-out output balanced rate...
    
    class group org1 rate 50%
       match src IP_OF_ORG1
@@ -58,7 +58,82 @@ If your linux box is also running a few servers that need internet access, you c
 
 #### Case 2: all organizations share the same internet IP
 
-This one is a bit trickier. QoS cannot be applied on the internet interface, since we cannot seraparate traffic to organizations by examining the packets alone (for the output interface we could use iptables MARKs to separate the organizations; for the input interface though IFB does not support iptables MARKs, thus making it impossible to separate the packets in the incoming direction).
+This one is a bit trickier. QoS cannot be applied on the internet interface, since we cannot separate traffic to organizations by examining the packets alone (for the output interface we could use iptables MARKs to separate the organizations; for the input interface though IFB does not support iptables MARKs, thus making it impossible to separate the packets in the incoming direction).
+
+You have 3 options here.
+
+1. Use the `act_connmark` kernel module. This has been developed by the openwrt devs and allows using MARKs on inbound traffic.
+
+ To use it in **FireQOS** just add this line at the top of `fireqos.conf`: `FIREQOS_CONNMARK_RESTORE="act_connmark"`.
+
+ Once you do this and you have the `act_connmark` kernel module installed, you will be able to match marks on the inbound direction.
+
+2. Use the SNAT or MASQUERADE helper of **FireHOL** to map each organization to a different set of ports on the same internet IP.
+
+3. Move the QoS to the LAN side.
+
+Lets see the latter two in detail:
+
+##### Mapping SNAT or MASQUERADE ports for each organization
+
+When you SNAT or MASQUERADE IPs what you actually do is map, for example the port A of 192.168.1.10 (a PC) to port B on the public internet IP.
+
+What if we could map all internal PCs of organization 1 to ports 20000-29999, organization 2 to ports 30000-39999, organization 3 to ports 40000-49999, etc? If we can do such a mapping, then we could apply QoS on the internet side by just examining the ports of the linux router!
+
+So, to do it, add these to `firehol.conf`:
+
+```sh
+masquerade dsl0 to-ports 20000-29999 src 192.168.1.0/24
+masquerade dsl0 to-ports 30000-39999 src 192.168.2.0/24
+...
+```
+
+Keep in mind that your public internet IP has 65536 ports. I suggest however to use 20000-65535.
+
+If you want to do it with SNAT, use this:
+
+```sh
+snat to PUBLIC_IP:20000-29999 outface dsl0 src 192.168.1.0/24
+snat to PUBLIC_IP:30000-39999 outface dsl0 src 192.168.2.0/24
+```
+
+The above statements will allow you to match each organization on the public side, like this:
+
+```sh
+interface dsl0 world-in input balanced rate...
+   
+   class group org1 rate 50%
+      match dport 20000-29999
+
+      # add classes for org1 here
+
+   class group end
+
+   class group org2 rate 50%
+      match dport 30000-39999
+
+      # add classes for org2 here
+
+   class group end
+
+interface dsl0 world-out output balanced rate...
+   
+   class group org1 rate 50%
+      match sport 20000-29999
+
+      # add classes for org1 here
+
+   class group end
+
+   class group org2 rate 50%
+      match sport 30000-39999
+
+      # add classes for org2 here
+
+   class group end
+```
+
+##### QoS on LAN side
 
 Since QoS cannot be applied at the internet interface, we have to set it up at the LAN side.
 
