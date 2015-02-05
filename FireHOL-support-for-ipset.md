@@ -200,6 +200,8 @@ rm $tmp
 As you can see we called FireHOL, but this just updates the IPs in the ipsets. It does not touch the firewall.
 After the `ipset_update_from_file` parameter, FireHOL accepts everything `ipset addfile` accepts.
 
+A more complete script to update ipsets from the internet can be found in the contrib directory of firehol: https://github.com/ktsaou/firehol/blob/master/contrib/update-ipsets.sh
+
 > #### IMPORTANT
 
 > Blacklisting IPs from a file downloaded over the net, **is bad practice**. You actually trust someone for setting up the blacklist for you. Even if by error the maintainers of the list include a large set of IPs, you may end-up completely locked out of your system.
