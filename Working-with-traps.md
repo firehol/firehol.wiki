@@ -167,7 +167,7 @@ iptrap4 knock1 src 30 state NEW \
 	log "KNOCK 1"
 ```
 
-This creates an ip address trap on ipset `knock` for 30 seconds, using the source IP address of packets, which are part of NEW connections, coming in from the internet and going to port tcp/12345. It is very similar to what we have done so far.
+This adds the ip address trap on ipset `knock1` for 30 seconds, using the source IP address of packets, which are part of NEW connections, coming in from the internet and going to port tcp/12345. It is very similar to what we have done so far.
 
 Lets add another one:
 
@@ -177,7 +177,7 @@ iptrap4 knock2 src 30 state NEW \
 	log "KNOCK 2"
 ```
 
-This is tricky. Instead of saying `inface ${wan}` we said `src ipset:knock1`, so only the IPs already in `knock1` are eligible for knock 2.
+This one is tricky. Instead of saying `inface ${wan}` we said `src ipset:knock1`, so only the IPs already in `knock1` are eligible for knock 2.
 
 And another step:
 
@@ -271,4 +271,27 @@ Apply it and try it.
 Attempt to get into the `trap` ipset (you will not be locked out) and knock the ports in sequence to get out.
 
 Once you are confident that it works, lets try to apply some blocking.
+
+## Blacklisting
+
+Just one command will blacklist all the IPs in the `trap` ipset.
+
+> Before adding this command, please make sure that you have tried to enter and leave the `trap` ipset successfully.
+> **The position** you will add this command is important. You have to put it below the `untrap` one. If you put it above, you will not be able to be untrapped.
+
+```bash
+blacklist4 full log "BLACKLIST TRAP" \
+        inface "${wan}" src ipset:trap \
+        except src ipset:whitelist
+```
+
+It is easy to understand what this does. `except src ipset:whitelist` is redundant, I know. The ipset `trap` cannot have any of the IPs of the ipset `whitelist` since all the commands that add IPs to `trap` have already done this check. I add it because it is better to be safe than sorry. You never know if during some misconfiguration you are going to do tomorrow an IP of the whitelist enters the `trap`.
+
+**Remember, add the blacklist below the `ipuntrap`.**
+
+This is it. Network scanning blacklisting and knock functionality.
+
+Lets now move to trapping single host port scans.
+
+## Single host port scans
 
