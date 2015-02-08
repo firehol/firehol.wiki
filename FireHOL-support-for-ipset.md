@@ -147,60 +147,59 @@ ipv4 ipset add badguys "11.22.33.44 55.66.77.88"  # << space separated in quotes
 
 ## Real life example
 
-The url http://rules.emergingthreats.net/fwrules/emerging-Block-IPs.txt contains a list of IPs that we would like to block.
+A complete script to update ipsets from internet sources can be found in the contrib directory of firehol: https://github.com/ktsaou/firehol/blob/master/contrib/update-ipsets.sh
 
-Get this file to `/etc/firehol/` with:
+This script downloads and updates a number of ipsets:
 
-```sh
-cd /etc/firehol
-wget "http://rules.emergingthreats.net/fwrules/emerging-Block-IPs.txt"
-```
+1. Top 20 attackers according to www.dshield.org
+2. Known significantly infected and hostile, compromised hosts
+3. Open black list hosts, according to www.openbl.org
+4. TOR known hosts, according to emergingthreats.net
+5. Command and Control botnets according to emergingthreats.net
+6. Spam networks, according to spamhaus.org
 
-open `/etc/firehol/firehol.conf` and add these:
+Most of the above come from http://doc.emergingthreats.net/bin/view/Main/AllRulesets
 
-```sh
-# one collection for the single IPs
-ipv4 ipset create emerging_block_ips hash:ip
-ipv4 ipset addfile emerging_block_ips ips emerging-Block-IPs.txt
+The script **just creates the ipsets**, and can be used by cron to update them (it knows when to update each - if you run it too frequently nothing will happen).
 
-# another collection for the networks
-ipv4 ipset create emerging_block_nets hash:net
-ipv4 ipset addfile emerging_block_nets nets emerging-Block-IPs.txt
+It is also very easy to extend it for more downloads. Check the commands near its end, to get an idea.
 
-# blacklist them
-ipv4 blacklist full ipset:emerging_block_ips ipset:emerging_block_nets
-```
+The ipsets downloaded are saved in /etc/firehol/ipsets/. Files ending with `.ipset` are lists of IPs (ipset of type `hash:ip`), while files ending in `.netset` are lists of network addresses (ipset of type `hash:net`). Files ending in `.source` are the files as downloaded from their source.
 
-Now, create a small script to update it daily:
+To download the sets for the first time, just run the script by hand.
 
-```sh
-#!/bin/bash
-
-tmp=$(mktemp) || exit 1
-wget -O $tmp "http://rules.emergingthreats.net/fwrules/emerging-Block-IPs.txt"
-if [ $? -ne 0 -o ! -s $tmp ]
-then
-    rm $tmp
-    echo >&2 "Cannot download blacklist."
-    exit 1
-fi
-
-error=0
-
-# update the ipsets
-firehol ipset_update_from_file emerging_block_ips ips $tmp || error=1
-firehol ipset_update_from_file emerging_block_nets nets $tmp || error=1
-
-# keep the file, if we didn't have errors
-test $error -eq 0 && cp $tmp /etc/firehol/emerging-Block-IPs.txt
-rm $tmp
+To update the ipsets regularly, add this to your crontab:
 
 ```
+07 6 * * *    root    /path/to/update-ipsets.sh -s
+```
 
-As you can see we called FireHOL, but this just updates the IPs in the ipsets. It does not touch the firewall.
-After the `ipset_update_from_file` parameter, FireHOL accepts everything `ipset addfile` accepts.
+Instead you can link it to `/etc/cron.daily/` if your cron daemon supports this.
 
-A more complete script to update ipsets from the internet can be found in the contrib directory of firehol: https://github.com/ktsaou/firehol/blob/master/contrib/update-ipsets.sh
+The above runs the script every day (at 06:07) to update the sets (-s stands for silent - it will only output something when an ipset is updated, so that you will receive an email from cron only when an ipset is really updated).
+
+> Remember: **This script does not alter your firewall.** Use the `ipset` and `blacklist` helpers to do whatever you like with these ipsets.
+
+To use the ipsets, use the following template (for your `firehol.conf`):
+
+```sh
+# your internet interface
+wan="dsl0"
+
+# first, create a whitelist
+ipset4 create whitelist
+ipset4 add whitelist "IPS THAT SHOULD WHITELISTED"
+
+# block openbl hosts
+ipset4 create openbl hash:ip
+ipset4 addfile openbl ipsets/openbl.ipset
+blacklist4 full inface "${wan}" ipset:openbl \
+	log "BLACKLIST OPENBL" except src ipset:whitelist
+
+# to add more ipsets adapt the last 4 lines.
+# remember: files ending in .ipset need hash:ip
+#           files ending in .netset need hash:net
+```
 
 > #### IMPORTANT
 
