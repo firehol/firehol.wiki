@@ -8,7 +8,7 @@ It works like this:
 
 1. Linux kernel supports ipsets.
 
-2. iptables supports the SET action. This action allows adding and removing IPs to ipsets, dynamically, from within the firewall itself. To see its options check: iptables -j SET --help
+2. iptables supports the SET action. This action allows adding and removing IPs to ipsets, dynamically, from within the firewall itself. To see its options check: `iptables -j SET --help`
 
 3. We could therefore use these features in several ways:
 
@@ -28,5 +28,18 @@ It works like this:
  - **Knock-knock**
  Another way of using ipsets and traps, is to provide sequences of ports that once "knocked" by and IP, this IP will gain access to a service, or just remove itself from the blacklist, pretty much what knockd does.
  This will work like this: You attempt to access port A and the firewall adds you to an ipset called `step1` for 30 seconds. Now there is another rule that says if anyone on `step1` accesses port B, then add his IP on the ipset `step2`. We can continue added steps as needed. These ipsets (`step1`, `step2`, etc) can be used by services to provide different levels of access (for example, the intranet web server requires 3 steps, but the ssh server requires 6).
+
+The examples bellow refer to `firehol.conf`.
+
+
+## Whitelist
+
+Before we proceed you should create a whitelist. The whitelist should include all IPs you know that should never be blacklisted for any reason.
+
+```bash
+# create the whitelist
+ipset4 create whitelist
+ipset4 add whitelist "IPs IN WHITELIST"
+```
 
 
