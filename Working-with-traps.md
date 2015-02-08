@@ -1,12 +1,24 @@
 # Working with traps
 
-This page requires from you some knowledge of `ipset`. Please check [Working With IPSETs](Working-with-IPSETs) before proceeding.
+
+---
+
+For this feature set you need the latest version of firehol, currently in github.
+You can get it with this:
+
+```bash
+# git clone https://github.com/firehol.git firehol.git
+```
+
+Once you do this, you will have firehol in `firehol.git/sbin/firehol.in`. You can run it from there.
+
+---
 
 There is a feature of recent iptables and kernels that allows us to build some sort of an IDS (intrusion detection system).
 
 It works like this:
 
-1. Linux kernel supports ipsets.
+1. Linux kernel supports ipsets. Please check [Working With IPSETs](Working-with-IPSETs) if you don't know what ipsets are.
 
 2. iptables supports the SET action. This action allows adding and removing IPs to ipsets, dynamically, from within the firewall itself. To see its options check: `iptables -j SET --help`
 
