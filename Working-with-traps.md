@@ -272,6 +272,8 @@ Attempt to get into the `trap` ipset (you will not be locked out) and knock the 
 
 Once you are confident that it works, lets try to apply some blocking.
 
+---
+
 ## Blacklisting
 
 Just one command will blacklist all the IPs in the `trap` ipset.
@@ -287,11 +289,108 @@ blacklist4 full log "BLACKLIST TRAP" \
 
 It is easy to understand what this does. `except src ipset:whitelist` is redundant, I know. The ipset `trap` cannot have any of the IPs of the ipset `whitelist` since all the commands that add IPs to `trap` have already done this check. I add it because it is better to be safe than sorry. You never know if during some misconfiguration you are going to do tomorrow an IP of the whitelist enters the `trap`.
 
-**Remember, add the blacklist below the `ipuntrap`.**
+The first argument to blacklist is `full`. `full` means you will not have **any communication** with the blacklisted hosts. If you replace `full` with `input`, then you will be able to connect to them, **but they will not be able to connect to you**.
+
+> **Remember, add the `blacklist` command below `ipuntrap`.**
 
 This is it. Network scanning blacklisting and knock functionality.
 
 Lets now move to trapping single host port scans.
 
 ## Single host port scans
+
+In order to detect single host port scans we need to examine all the packets not accepted by the firewall. What happens to these packets is controlled by the `policy` command. You can add one such command for each `interface` and `router` you have in your `firehol.conf`.
+
+The default policy for interfaces is `policy DROP`. The default for routers is `policy RETURN` (meaning that the routers do not drop or reject traffic - by default traffic in routers traverses all the routers you have and is dropped at the end of the firewall).
+
+What can we use for a policy that will allow us to examine all packets rejected/dropped and possibly add them to an ipset?
+
+Well, another new feature is an extended `action` helper. The `action` helper allows us to define new actions like this:
+
+action **name** [ table **table_name** ] **type** **type_params** [ next [ type **type_params** [ next ... ] ] ]
+
+It seems complicated, it is not.
+
+- **name** is a name for this action. Lets use TRAP_AND_DROP.
+- **table** is optional, it gives a list of netfilter tables to add the action to. The default is `filter` which is ok for our needs.
+- **type** is the magic. It can be `chain` (or `action` which is an alias for `chain`), `rule` or `iptrap`. Each of these has each own **type_params**. Check the manual page in github. for more about these.
+- **next** is used to link multiple action types together.
+
+This is what we need:
+
+```bash
+action4 TRAP_AND_DROP \
+        iptrap policytrap src 3600 log "POLICYTRAP" \
+	        inface "${wan}" state NEW \
+            except src ipset:whitelist \
+        next action REJECT
+        
+```
+
+The above defines a new action called `TRAP_AND_DROP`.
+
+When packets are given to this action, they are first examined by an `iptrap` that tries to find if they are coming from dsl0, have a state NEW (they are not part of existing connections) and their source IP is not in the ipset `whitelist`. They all these are true, then it adds these source IPs to a new ipset called `policytrap`.
+
+Since ipset does not take any filtering action on the traffic, the next action that will take the packets is `REJECT`.
+
+So, we have done here is that we created an action, that rejects traffic, but before do this, conditionally it adds the IPs we are interested in the ipset `policytrap`.
+
+Try it. It does not blacklist anything yet. Change the policy of your internet interface to `TRAP_AND_DROP`.
+
+If you just do this, you will be able to see what gets into the `policytrap` ipset and decide what to do next. This is mine:
+
+```bash
+# ipset list policytrap
+Name: policytrap
+Type: hash:ip
+Revision: 2
+Header: family inet hashsize 1024 maxelem 65536 timeout 3600 counters
+Size in memory: 50776
+References: 2
+Members:
+94.213.69.177 timeout 3238 packets 2 bytes 118
+5.55.16.96 timeout 994 packets 1 bytes 60
+190.77.166.189 timeout 2427 packets 1 bytes 60
+104.236.25.181 timeout 3165 packets 1 bytes 60
+122.57.33.194 timeout 3077 packets 1 bytes 60
+66.151.55.116 timeout 1918 packets 1 bytes 40
+174.23.214.26 timeout 707 packets 1 bytes 58
+86.155.213.158 timeout 3164 packets 1 bytes 60
+92.98.88.218 timeout 2708 packets 1 bytes 90
+66.151.55.110 timeout 2145 packets 1 bytes 40
+141.237.55.118 timeout 2860 packets 1 bytes 48
+141.237.159.191 timeout 3499 packets 1 bytes 48
+109.108.199.46 timeout 180 packets 1 bytes 60
+92.133.74.138 timeout 3402 packets 1 bytes 90
+203.86.204.111 timeout 3263 packets 1 bytes 60
+141.255.20.29 timeout 2873 packets 1 bytes 64
+213.89.37.53 timeout 3164 packets 5 bytes 296
+149.62.201.225 timeout 3570 packets 1 bytes 90
+146.90.2.35 timeout 3240 packets 1 bytes 60
+84.125.176.60 timeout 3174 packets 5 bytes 300
+77.49.253.125 timeout 3414 packets 1 bytes 60
+82.12.145.144 timeout 3254 packets 2 bytes 138
+66.151.55.111 timeout 2153 packets 1 bytes 40
+66.151.55.113 timeout 2175 packets 1 bytes 40
+216.66.80.30 timeout 2433 packets 1 bytes 124
+198.160.139.101 timeout 3036 packets 1 bytes 60
+46.177.174.38 timeout 362 packets 4 bytes 234
+66.151.55.117 timeout 2167 packets 1 bytes 40
+104.236.25.180 timeout 3168 packets 1 bytes 60
+66.151.55.114 timeout 2157 packets 1 bytes 40
+77.172.37.224 timeout 3168 packets 1 bytes 60
+66.151.55.112 timeout 2025 packets 1 bytes 40
+109.190.58.97 timeout 3162 packets 1 bytes 60
+95.17.166.78 timeout 854 packets 1 bytes 84
+37.6.35.140 timeout 1845 packets 1 bytes 60
+
+```
+
+I have a few IPs in it. Check the details. Each IP has a timeout, an packets counter and total bytes.
+
+The packet counter is what we are interested in. It actually says how many times this IP has reached the policy of the interface for the time it is in the `policytrap` ipset.
+
+Before doing anything more, use an online service and do a port scan on your IP. Once the port scan completes, check the packet counter of the IP that scanned you, on this ipset. It should be very high.
+
+
 
