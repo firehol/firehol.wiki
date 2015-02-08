@@ -201,7 +201,7 @@ blacklist4 full inface "${wan}" log "BLACKLIST OPENBL" \
 #           files ending in .netset need hash:net
 ```
 
-The first argument to blacklist is `full`. This means you will not be able to have any communication with the blacklisted hosts. If you use replace `full` with `input`, then you will be able to connect to them, but they will not be able to connect to you.
+The first argument to blacklist is `full`. This means you will not be able to have any communication with the blacklisted hosts. If you replace `full` with `input`, then you will be able to connect to them, but they will not be able to connect to you.
 
 > #### IMPORTANT
 
