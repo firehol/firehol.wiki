@@ -38,8 +38,8 @@ It works like this:
  Once we have the `policytrap` ipset that counts the illegal accesses, we will add a rule to the firewall so that all IPs that have a count of more than 50, in less than an hour, will be automatically added to the `trap` ipset, that blocks them.
 
  - **Knock-knock**
- Another way of using ipsets and traps, is to provide sequences of ports that once "knocked" by and IP, this IP will gain access to a service, or just remove itself from the blacklist, pretty much what knockd does.
- This will work like this: You attempt to access port A and the firewall adds you to an ipset called `step1` for 30 seconds. Now there is another rule that says if anyone on `step1` accesses port B, then add his IP on the ipset `step2`. We can continue added steps as needed. These ipsets (`step1`, `step2`, etc) can be used by services to provide different levels of access (for example, the intranet web server requires 3 steps, but the ssh server requires 6).
+ Another way of using ipsets and traps, is to provide sequences of ports that once "knocked" in a short time and in proper sequence by an IP, this IP will be allowed to access a service, or just be removed from the blacklist.
+ This will work like this: You attempt to access port A and the firewall adds you to an ipset called `step1` for 30 seconds. Now there is another rule that says if anyone on `step1` accesses port B, then his IP is added on the ipset `step2`. We can continue adding steps as needed. These ipsets (`step1`, `step2`, etc) can be used by services to provide different levels of access (for example, the intranet web server requires 3 steps, but the ssh server requires 6).
 
 The examples bellow refer to `firehol.conf`.
 
@@ -84,9 +84,9 @@ iptrap **ipset** **type** **timeout** [ **rule-params** ] [ except **rule-params
 
 The iptrap helper will compare packets against its first **rule-params**. If they match, and `except` rules have been given it will also check that the packets do NOT match  against the excepted **rule-params** and then, it will add the IP of the packet (src or dst depending on `type`) to the `ipset` given, for `timeout` seconds.
 
-Thats it. It does nothing more. The packet will continue for the next rule. It will not be dropped, rejected or accepted.
+Thats it. It does nothing more. The packet will continue to the next rule. It will not be dropped, rejected or accepted by the iptrap helper.
 
-Now lets create our first iptrap. Remember this will not block anything. It will just add a few IPs to an, otherwise, unused ipset.
+Now lets create our first iptrap. Remember this will **not** block anything. It will just add a few IPs to an, otherwise, unused ipset.
 
 ```bash
 wan="dsl0"
@@ -106,14 +106,14 @@ iptrap4 trap src 86400 \
 
 Lets see what this statement says:
 
-> Create an ip address trap (`iptrap`) on the ipset `trap` (the helper will create it), using the source (`src`) IP address of packets, coming in from the internet (`inface "${wan}"`) and going to mysql (`proto tcp dport 3306`) which are not in our whitelist (`except src ipset:whitelist`). For each packet matched and trapped, "TRAP MYSQL" will appear in the system logs (`log "TRAP MYSQL"`). Each IP address will remain in the ipset `trap` for `86400` seconds (a day).
+> Create an ip address trap (`iptrap`) using the ipset `trap` (the helper will create it), using the source (`src`) IP address of packets, coming in from the internet (`inface "${wan}"`) and going to mysql (`proto tcp dport 3306`) which are not in our whitelist (`except src ipset:whitelist`). For each packet matched and trapped, "TRAP MYSQL" will appear in the system logs (`log "TRAP MYSQL"`). Each IP address will remain in the ipset `trap` for `86400` seconds (a day).
 
 You can apply this. It will not harm. Keep in mind that you need the latest firehol from github.
 
 Once applied, on a remote console (not on your whitelist) run:
 
 ```bash
-telnet YOUR_IP 3306
+telnet YOUR_PUBLIC_IP 3306
 ```
 
 It doesn't matter that you don't have mysql. The firewall will work.
@@ -163,7 +163,7 @@ done
 
 Now start your firewall and leave it running. After seconds you will start seeing IPs in the `trap` ipset and your logs.
 
-Before blocking all these IPs we should prepare a way of unblocking, so that in case we get locked out, we will have a way to get back in.
+Before blocking all these IPs we should prepare a way of unblocking us, so that in case we get locked out, we will have a way to get back in:
 
 ---
 
@@ -179,7 +179,7 @@ iptrap4 knock1 src 30 state NEW \
 	log "KNOCK 1"
 ```
 
-This adds the ip address trap on ipset `knock1` for 30 seconds, using the source IP address of packets, which are part of NEW connections, coming in from the internet and going to port tcp/12345. It is very similar to what we have done so far.
+This adds to ipset `knock1`, for 30 seconds, the source IP addresses of packets, which are part of NEW connections, coming in from the internet and going to port tcp/12345. It is very similar to what we have done before.
 
 Lets add another one:
 
@@ -205,7 +205,7 @@ You get the idea. We just copy IPs from ipset to ipset. Each knock needs a diffe
 
 Of course we can add as many steps as we like.
 
-Without doing anything more, we could say somewhere in the firewall:
+Without adding more rules, we could say somewhere in the firewall:
 
 ```bash
 
@@ -216,7 +216,7 @@ Without doing anything more, we could say somewhere in the firewall:
 
 Using just this, our ssh server will allow connections only from the IPs in knock3. And to get in knock3 to have to be in knock2... and in knock1... and move from knock1 to knock3 in 60 seconds (30 seconds per step).
 
-We could have different servers requiring different levels of protection like this:
+So, we can have different servers requiring different levels of protection like this:
 
 ```bash
 
@@ -238,7 +238,7 @@ ipuntrap4 trap src state NEW \
 	log "UNTRAP"
 ```
 
-This is the 4th step. Its a new dport. If you knock it, and you are in knock3 you will be removed from the `trap` ipset, the one we use for blacklisting IPs.
+This is the 4th step (its a new dport). If you knock it, and you are in knock3 you will be removed from the `trap` ipset, the one we will use for blacklisting IPs.
 
 Lets see all the config together:
 
@@ -280,9 +280,9 @@ ipuntrap4 trap src state NEW \
 ```
 
 Apply it and try it.
-Attempt to get into the `trap` ipset (you will not be locked out) and knock the ports in sequence to get out.
+Attempt to get into the `trap` ipset (you will not be locked out - we have not added the blacklist yet) and knock the ports in sequence to get out. Verify it works by running `ipset list` on your console.
 
-Once you are confident that it works, lets try to apply some blocking.
+Once you are confident that it works, lets drop some packets...
 
 ---
 
@@ -291,7 +291,7 @@ Once you are confident that it works, lets try to apply some blocking.
 Just one command will blacklist all the IPs in the `trap` ipset.
 
 > Before adding this command, please make sure that you have tried to enter and leave the `trap` ipset successfully.
-> **The position** you will add this command is important. You have to put it below the `untrap` one. If you put it above, you will not be able to be untrapped.
+> **The place** you will add this command in `firehol.conf` is important. You have to put it below the `untrap` command. If you put it above, you will not be able to be untrapped.
 
 ```bash
 blacklist4 full log "BLACKLIST TRAP" \
@@ -299,7 +299,7 @@ blacklist4 full log "BLACKLIST TRAP" \
         except src ipset:whitelist
 ```
 
-It is easy to understand what this does. `except src ipset:whitelist` is redundant, I know. The ipset `trap` cannot have any of the IPs of the ipset `whitelist` since all the commands that add IPs to `trap` have already done this check. I add it because it is better to be safe than sorry. You never know if during some misconfiguration you are going to do tomorrow an IP of the whitelist enters the `trap`.
+It is easy to understand what this does. `except src ipset:whitelist` is redundant, I know. The ipset `trap` cannot have any of the IPs of the ipset `whitelist` since all the commands that add IPs to `trap` have already done this check. I add it because it is better to be safe than sorry.
 
 The first argument to blacklist is `full`. `full` means you will not have **any communication** with the blacklisted hosts. If you replace `full` with `input`, then you will be able to connect to them, **but they will not be able to connect to you**.
 
@@ -309,7 +309,7 @@ This is it. Network scanning blacklisting and knock functionality.
 
 Lets now move to trapping single host port scans.
 
-> Keep in mind this is the only blacklist command in this document. **Only this command blocks packets.** All the other commands are just adding or removing IPs from ipsets. Without the blacklist command active, you can test everything without any risk for getting locked out of your systems.
+> Keep in mind this is the only blacklist command in this document. **Only this command drops packets.** All the other commands are just adding or removing IPs from ipsets. Without the blacklist command active, you can test everything without any risk for getting locked out of your systems.
 
 ---
 
@@ -317,19 +317,19 @@ Lets now move to trapping single host port scans.
 
 In order to detect single host port scans we need to examine all the packets not accepted by the firewall. What happens to these packets is controlled by the `policy` command. You can add one such command for each `interface` and `router` you have in your `firehol.conf`.
 
-The default policy for interfaces is `policy DROP`. The default for routers is `policy RETURN` (meaning that the routers do not drop or reject traffic - by default traffic in routers traverses all the routers you have and is dropped at the end of the firewall).
+The default for interfaces is `policy DROP`. The default for routers is `policy RETURN` (the routers do not drop or reject traffic by default - traffic in routers traverses all the routers you have and is dropped at the end of the firewall).
 
 What can we use for a policy that will allow us to examine all packets rejected/dropped and possibly add them to an ipset?
 
-Well, another new feature is an extended `action` helper. The `action` helper allows us to define new actions like this:
+Well, another new feature of FireHOL, is an extended `action` helper. The `action` helper allows us to define new actions like this:
 
 action **name** [ table **table_name** ] **type** **type_params** [ next [ type **type_params** [ next ... ] ] ]
 
 It seems complicated, it is not.
 
 - **name** is a name for this action. Lets use TRAP_AND_DROP.
-- **table** is optional, it gives a list of netfilter tables to add the action to. The default is `filter` which is ok for our needs.
-- **type** is the magic. It can be `chain` (or `action` which is an alias for `chain`), `rule` or `iptrap`. Each of these has each own **type_params**. Check the manual page in github. for more about these.
+- **table** is optional, it defines a list of netfilter tables to add the action to. The default is `filter` which is ok for our needs.
+- **type** is the magic. It can be `chain` (or `action` which is an alias for `chain`), `rule` or `iptrap`. Each of these has each own **type_params**. Check the manual page in github report (doc/firehol/firehol-action.5.md).
 - **next** is used to link multiple action types together.
 
 This is what we need:
@@ -352,6 +352,8 @@ Since ipset does not take any filtering action on the traffic, the next action t
 So, what we have done here is that we created an action, that drops traffic, but before doing this, conditionally it adds the IPs we are interested in the ipset `policytrap`.
 
 Try it. It does not blacklist anything yet. Change the policy of your internet interface to `TRAP_AND_DROP`.
+
+(If you now use REJECT for your internet interface policy, just change the last `DROP` to `REJECT` and rename it to `TRAP_AND_REJECT`).
 
 When you do this, you will be able to see what gets into the `policytrap` ipset and decide what to do next. This is mine:
 
@@ -404,7 +406,7 @@ Members:
 
 I have quite a few IPs in it. Check the details. Each IP has a timeout, a packets counter and total bytes.
 
-The packet counter is what we are interested in. It actually says how many times this IP has reached the policy of the interface, for the time it is in the `policytrap` ipset. As you can see most of them have just 1 packet and just one has 5 packets.
+The packet counter is what we are interested in. It actually says how many times this IP has reached the policy of the interface. As you can see most of them have just 1 packet and just one has 5 packets.
 
 Before doing anything more, use an online service and do a port scan on your IP. Once the port scan completes, check the packet counter of the IP that scanned you, on this ipset. It should be very high.
 
@@ -428,7 +430,7 @@ Another tricky command. This one is an `iptrap` like all the ones we have seen s
 
 The trick here is the `ipset` match. The line `ipset policytrap src packets-above 50` says to match the packet's source IP with all the IPs in the `policytrap` ipset, only if the packets counter for this IP in the ipset is above 50.
 
-So, this `iptrap` command copies once more an IP from one ipset to another.  Only the blacklist command we added above blocks access for all IPs in the `trap` ipset.
+So, this `iptrap` command copies once more an IP from one ipset to another, but it is smart enough to do it only when the packets counter on the source ipset is above 50.  
 
 Now, with the blacklist command disabled, do the port scan again. The IP of the port scanner should now be in `trap` ipset, which means that the `blacklist` helper, once activated, will block it.
 
