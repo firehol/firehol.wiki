@@ -154,7 +154,7 @@ This script downloads and updates a number of ipsets:
 1. Top 20 attackers according to www.dshield.org
 2. Known significantly infected and hostile, compromised hosts
 3. Open black list hosts, according to www.openbl.org
-4. TOR known hosts, according to emergingthreats.net
+4. TOR known hosts, according to emergingthreats.net (these are not necessarily hostile - they more like 'anonymizers')
 5. Command and Control botnets according to emergingthreats.net
 6. Spam networks, according to spamhaus.org
 
