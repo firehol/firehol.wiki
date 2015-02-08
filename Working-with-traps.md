@@ -31,15 +31,123 @@ It works like this:
 
 The examples bellow refer to `firehol.conf`.
 
+---
+
+## Decide which is your public interface
+
+> It is very important to apply all these rules on your internet interface. If, even by error, you apply it on your VPN or intranet link you may end up locked out.
+
+```bash
+wan="dsl0"
+```
+
+We will use the `$wan` variable from now on.
+
+---
 
 ## Whitelist
 
 Before we proceed you should create a whitelist. The whitelist should include all IPs you know that should never be blacklisted for any reason.
 
 ```bash
+wan="dsl0"
+
 # create the whitelist
 ipset4 create whitelist
 ipset4 add whitelist "IPs IN WHITELIST"
 ```
 
+---
+
+
+## Traps
+
+To setup the traps we will use the `iptrap` helper. This works like this:
+
+iptrap **ipset** **type** **timeout** [ **rule-params** ] [ except **rule-params** ]
+
+- `ipset` is the name of the ipset to use. If the ipset does not exist, the iptrap helper will create it.
+- `type` is either `src` or `dst` and defines which IP of the matching packets will be used.
+- `timeout` is the duration in seconds each IP address will remain in the ipset.
+
+The iptrap helper will compare packets against its first **rule-params**. If they match, and `except` rules have been given it will also check that the packets do NOT match  against the excepted **rule-params** and then, it will add the IP of the packet (src or dst depending on `type`) to the `ipset` given, for `timeout` seconds.
+
+Thats it. It does nothing more. The packet will continue for the next rule. It will not be dropped, rejected or accepted.
+
+Now lets create our first iptrap. Remember this will not block anything. It will just add a few IPs to an, otherwise, unused ipset.
+
+```bash
+wan="dsl0"
+
+# create the whitelist
+ipset4 create whitelist
+ipset4 add whitelist "IPs IN WHITELIST"
+
+iptrap4 trap src 86400 \
+	log "TRAP MYSQL" \
+	inface "${wan}" proto tcp dport 3306 \
+	except src ipset:whitelist
+
+
+# ... rest of firehol.conf ...
+```
+
+Lets see what this statement says:
+
+> Create an ip address trap (`iptrap`) on the ipset `trap` (the helper will create it), using the source (`src`) IP address of packets, coming in from the internet (`inface "${wan}"`) and going to mysql (`proto tcp dport 3306`) which are not in our whitelist (`except src ipset:whitelist`). For each packet matched and trapped, "TRAP MYSQL" will appear in the system logs (`log "TRAP MYSQL"`). Each IP address will remain in the ipset `trap` for `86400` seconds (a day).
+
+You can apply this. It will not harm. Keep in mind that you need the latest firehol from github.
+
+Once applied, on a remote console (not on your whitelist) run:
+
+```bash
+telnet YOUR_IP 3306
+```
+
+It doesn't matter that you don't have mysql. The firewall will work.
+
+Now on your server, run on a console:
+
+```bash
+# ipset list trap
+```
+
+You should see the IP of the computer your run telnet from.
+
+Once you have this working you can add more ports. I usually trap:
+
+ - tcp/3306 (mysql)
+ - tcp/21 (ftp)
+ - tcp/22 (ssh)
+ - tcp/23 (telnet)
+ - tcp/3128 and tcp/8080 (proxy)
+ - tcp/5038 (asterisk admin)
+ - tcp/111 and udp/111 (portmap)
+ - tcp/5060 and udp/5060 (SIP)
+ - tcp/5900 (vnc)
+ - tcp/1433 (mssql)
+ - tcp/3389 and udp/3389 (ms rdp)
+
+
+You can write a small loop if you dont want to write too much:
+
+```bash
+
+wan="dsl0"
+
+# create the whitelist
+ipset4 create whitelist
+ipset4 add whitelist "IPs IN WHITELIST"
+
+for x in tcp/3306 tcp/21 tcp/22 tcp/23 tcp/3128 tcp/8080 tcp/5038 tcp/111 udp/111 tcp/5060 udp/5060 tcp/5900 tcp/1433 tcp/3389 udp/3389
+do
+	iptrap4 trap src 86400 \
+		log "TRAP ${x}" \
+		inface "${wan}" proto ${x/\/*/} dport ${x/*\//} \
+		except src ipset:whitelist
+done
+
+```
+
+Now start your firewall and leave it running. After seconds you will start seeing IPs in the `trap` ipset and your logs.
 
