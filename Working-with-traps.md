@@ -297,6 +297,10 @@ This is it. Network scanning blacklisting and knock functionality.
 
 Lets now move to trapping single host port scans.
 
+> Keep in mind this is the only blacklist command in this document. **Only this command blocks packets.** All the other commands are just adding or removing IPs from ipsets. Without the blacklist command active, you can test everything without any risk for getting locked out of your systems.
+
+---
+
 ## Single host port scans
 
 In order to detect single host port scans we need to examine all the packets not accepted by the firewall. What happens to these packets is controlled by the `policy` command. You can add one such command for each `interface` and `router` you have in your `firehol.conf`.
@@ -386,11 +390,32 @@ Members:
 
 ```
 
-I have a few IPs in it. Check the details. Each IP has a timeout, an packets counter and total bytes.
+I have a few IPs in it. Check the details. Each IP has a timeout, a packets counter and total bytes.
 
 The packet counter is what we are interested in. It actually says how many times this IP has reached the policy of the interface for the time it is in the `policytrap` ipset.
 
 Before doing anything more, use an online service and do a port scan on your IP. Once the port scan completes, check the packet counter of the IP that scanned you, on this ipset. It should be very high.
 
+> I suggest to comment out the blacklist line we added above. If the port scanner hits a port we have trapped it will enter the `trap` ipset and be blocked before completing the test. So, **for the test, just comment out the `blacklist` helper we added in the previous section**.
 
+Once you have tested it and feel comfortable with it, it is time to blacklist all the IPs in this set we consider a threat.
 
+Personally, I consider a threat all IPs that have more than 50 packets rejected in an hour. Our blacklist will not wait for an hour. We will keep the IP in the `policytrap` ipset for an hour, but the blacklist will block an IP the moment it receives the 51st packet.
+
+To do it, we need this:
+
+```bash
+
+iptrap4 trap src 86400 log "MOVED FROM POLICYTRAP TO TRAP" \
+        inface "${wan}" state NEW \
+        ipset policytrap src packets-above 50 \
+        except src ipset:trap ipset:whitelist
+```
+
+Another tricky command. This one is an `iptrap` like all the ones we have seen so far. It will add an IP to the `trap` ipset for a day (86400 seconds), much like all the previous iptraps did.
+
+The trick here is the `ipset` match. The line `ipset policytrap src packets-above 50` says to match the packet's source IP with all the IPs in the `policytrap` ipset, only if the packets counter for this IP in the ipset is above 50.
+
+So, this `iptrap` command copies once more an IP from one ipset to another.  Only the blacklist command we added above blocks access for all IPs in the `trap` ipset.
+
+Now, with the blacklist command disabled, do the port scan again. The IP of the port scanner should now be in `trap` ipset, which means that the `blacklist` helper, once activated, will block it.
