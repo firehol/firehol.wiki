@@ -1,4 +1,4 @@
-# FireHOL support for ipset
+# Working with IPSETs
 
 `ipset` is a command line utility that allows the firewall admins to manage large lists of IPs.
 
