@@ -1,0 +1,1 @@
+Moved to https://github.com/ktsaou/firehol/wiki/Working-with-IPSETs
