@@ -392,15 +392,15 @@ Members:
 
 I have a few IPs in it. Check the details. Each IP has a timeout, a packets counter and total bytes.
 
-The packet counter is what we are interested in. It actually says how many times this IP has reached the policy of the interface for the time it is in the `policytrap` ipset.
+The packet counter is what we are interested in. It actually says how many times this IP has reached the policy of the interface for the time it is in the `policytrap` ipset. As you can see most of them have just 1 packet and just one has 5 packets.
 
 Before doing anything more, use an online service and do a port scan on your IP. Once the port scan completes, check the packet counter of the IP that scanned you, on this ipset. It should be very high.
 
-> I suggest to comment out the blacklist line we added above. If the port scanner hits a port we have trapped it will enter the `trap` ipset and be blocked before completing the test. So, **for the test, just comment out the `blacklist` helper we added in the previous section**.
+> I suggest to comment out the blacklist line we added above. If the port scanner hits a port we have trapped, it will enter the `trap` ipset and be blocked before completing the test. So, **for the test, just comment out the `blacklist` helper we added in the previous section**.
 
 Once you have tested it and feel comfortable with it, it is time to blacklist all the IPs in this set we consider a threat.
 
-Personally, I consider a threat all IPs that have more than 50 packets rejected in an hour. Our blacklist will not wait for an hour. We will keep the IP in the `policytrap` ipset for an hour, but the blacklist will block an IP the moment it receives the 51st packet.
+Personally, I consider a threat all IPs that have more than 50 packets rejected in an hour. Our blacklist will not wait for an hour. We will keep the IP in the `policytrap` ipset for an hour, but the blacklist will block the IP the moment it receives the 51st packet from it.
 
 To do it, we need this:
 
@@ -419,3 +419,7 @@ The trick here is the `ipset` match. The line `ipset policytrap src packets-abov
 So, this `iptrap` command copies once more an IP from one ipset to another.  Only the blacklist command we added above blocks access for all IPs in the `trap` ipset.
 
 Now, with the blacklist command disabled, do the port scan again. The IP of the port scanner should now be in `trap` ipset, which means that the `blacklist` helper, once activated, will block it.
+
+Keep in mind that there are cases that packets get rejected and this is not an attack. For example, the connection tracker sometimes closes sockets too early and when the other party sends TCP ACK+FIN packets, they get rejected. Make sure you have `FIREHOL_DROP_ORPHAN_TCP_ACK_FIN=1` (this is the default) so that TCP ACK+FIN packets do not reach our TRAP_AND_DROP action.
+
+You can monitor which IPs get trapped due to the TRAP_AND_DROP action, by checking your iptables logs for lines with the text: `"MOVED FROM POLICYTRAP TO TRAP"`.
