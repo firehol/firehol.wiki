@@ -7,7 +7,7 @@ For this feature set you need the latest version of firehol, currently in github
 You can get it with this:
 
 ```bash
-# git clone https://github.com/firehol.git firehol.git
+# git clone https://github.com/ktsaou/firehol.git firehol.git
 ```
 
 Once you do this, you will have firehol in `firehol.git/sbin/firehol.in`. You can run it from there.
