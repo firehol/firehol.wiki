@@ -193,8 +193,8 @@ ipset4 add whitelist "IPs THAT SHOULD BE WHITELISTED"
 # block openbl hosts
 ipset4 create openbl hash:ip
 ipset4 addfile openbl ipsets/openbl.ipset
-blacklist4 full inface "${wan}" ipset:openbl \
-	log "BLACKLIST OPENBL" except src ipset:whitelist
+blacklist4 full inface "${wan}" log "BLACKLIST OPENBL" \
+	ipset:openbl except src ipset:whitelist
 
 # to add more ipsets adapt the last 4 lines.
 # remember: files ending in .ipset need hash:ip
