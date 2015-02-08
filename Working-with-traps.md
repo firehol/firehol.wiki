@@ -35,7 +35,7 @@ It works like this:
  The second way of using it is for detecting port scans on one host.
  To do it, we will change the policy of the internet interface.
  Normally you have either `REJECT` or `DROP` on the internet side. We will replace this with a custom action that when it detects that someone is trying to reach something that is not allowed, will add his IP on a new ipset named `policytrap`. This ipset does not block him. It just counts how many times he has tried to connect to something we didn't allow.
- Once we have the `policytrap` ipset that counts the illegal accesses, we will add a rule to the firewall so that all IPs that have a count of more than 30 in less than an hour, we be automatically added to the `trap` ipset, that blocks them.
+ Once we have the `policytrap` ipset that counts the illegal accesses, we will add a rule to the firewall so that all IPs that have a count of more than 50, in less than an hour, we be automatically added to the `trap` ipset, that blocks them.
 
  - **Knock-knock**
  Another way of using ipsets and traps, is to provide sequences of ports that once "knocked" by and IP, this IP will gain access to a service, or just remove itself from the blacklist, pretty much what knockd does.
