@@ -327,21 +327,21 @@ action4 TRAP_AND_DROP \
         iptrap policytrap src 3600 log "POLICYTRAP" \
 	        inface "${wan}" state NEW \
             except src ipset:whitelist \
-        next action REJECT
+        next action DROP
         
 ```
 
 The above defines a new action called `TRAP_AND_DROP`.
 
-When packets are given to this action, they are first examined by an `iptrap` that tries to find if they are coming from dsl0, have a state NEW (they are not part of existing connections) and their source IP is not in the ipset `whitelist`. They all these are true, then it adds these source IPs to a new ipset called `policytrap`.
+When packets are given to this action, they are first examined by an `iptrap` that tries to find if they are coming from dsl0, have a state NEW (they are not part of existing connections) and their source IP is not in the ipset `whitelist`. If all these are true, then it adds the source IP of the packet to a new ipset called `policytrap` for an hour (3600 seconds).
 
-Since ipset does not take any filtering action on the traffic, the next action that will take the packets is `REJECT`.
+Since ipset does not take any filtering action on the traffic, the next action that will take the packets is `DROP`.
 
-So, we have done here is that we created an action, that rejects traffic, but before do this, conditionally it adds the IPs we are interested in the ipset `policytrap`.
+So, what we have done here is that we created an action, that drops traffic, but before doing this, conditionally it adds the IPs we are interested in the ipset `policytrap`.
 
 Try it. It does not blacklist anything yet. Change the policy of your internet interface to `TRAP_AND_DROP`.
 
-If you just do this, you will be able to see what gets into the `policytrap` ipset and decide what to do next. This is mine:
+When you do this, you will be able to see what gets into the `policytrap` ipset and decide what to do next. This is mine:
 
 ```bash
 # ipset list policytrap
@@ -390,17 +390,17 @@ Members:
 
 ```
 
-I have a few IPs in it. Check the details. Each IP has a timeout, a packets counter and total bytes.
+I have quite a few IPs in it. Check the details. Each IP has a timeout, a packets counter and total bytes.
 
-The packet counter is what we are interested in. It actually says how many times this IP has reached the policy of the interface for the time it is in the `policytrap` ipset. As you can see most of them have just 1 packet and just one has 5 packets.
+The packet counter is what we are interested in. It actually says how many times this IP has reached the policy of the interface, for the time it is in the `policytrap` ipset. As you can see most of them have just 1 packet and just one has 5 packets.
 
 Before doing anything more, use an online service and do a port scan on your IP. Once the port scan completes, check the packet counter of the IP that scanned you, on this ipset. It should be very high.
 
-> I suggest to comment out the blacklist line we added above. If the port scanner hits a port we have trapped, it will enter the `trap` ipset and be blocked before completing the test. So, **for the test, just comment out the `blacklist` helper we added in the previous section**.
+> I suggest to temporarily comment out the blacklist line we added above. If the port scanner hits a port we have trapped, it will enter the `trap` ipset and be blocked before completing the test. So, **for the test, just comment out the `blacklist` helper we added in the previous section**.
 
 Once you have tested it and feel comfortable with it, it is time to blacklist all the IPs in this set we consider a threat.
 
-Personally, I consider a threat all IPs that have more than 50 packets rejected in an hour. Our blacklist will not wait for an hour. We will keep the IP in the `policytrap` ipset for an hour, but the blacklist will block the IP the moment it receives the 51st packet from it.
+Personally, I consider a threat all IPs that have more than 50 packets dropped in an hour. Our blacklist will not wait for an hour. We will keep the IP in the `policytrap` ipset for an hour, but the blacklist will block the IP the moment it receives the 51st packet from it.
 
 To do it, we need this:
 
@@ -409,7 +409,7 @@ To do it, we need this:
 iptrap4 trap src 86400 log "MOVED FROM POLICYTRAP TO TRAP" \
         inface "${wan}" state NEW \
         ipset policytrap src packets-above 50 \
-        except src ipset:trap ipset:whitelist
+        except src ipset:trap,ipset:whitelist
 ```
 
 Another tricky command. This one is an `iptrap` like all the ones we have seen so far. It will add an IP to the `trap` ipset for a day (86400 seconds), much like all the previous iptraps did.
@@ -420,6 +420,87 @@ So, this `iptrap` command copies once more an IP from one ipset to another.  Onl
 
 Now, with the blacklist command disabled, do the port scan again. The IP of the port scanner should now be in `trap` ipset, which means that the `blacklist` helper, once activated, will block it.
 
-Keep in mind that there are cases that packets get rejected and this is not an attack. For example, the connection tracker sometimes closes sockets too early and when the other party sends TCP ACK+FIN packets, they get rejected. Make sure you have `FIREHOL_DROP_ORPHAN_TCP_ACK_FIN=1` (this is the default) so that TCP ACK+FIN packets do not reach our TRAP_AND_DROP action.
+Keep in mind that there are cases that packets get dropped and this is not an attack. For example, the connection tracker sometimes closes sockets too early and when the other party sends TCP ACK+FIN packets, they get dropped. Make sure you have `FIREHOL_DROP_ORPHAN_TCP_ACK_FIN=1` (this is the default) so that TCP ACK+FIN packets do not reach our TRAP_AND_DROP action.
 
 You can monitor which IPs get trapped due to the TRAP_AND_DROP action, by checking your iptables logs for lines with the text: `"MOVED FROM POLICYTRAP TO TRAP"`.
+
+---
+
+## All together
+
+The whole configuration this this:
+
+```bash
+
+wan="dsl0"
+
+# ----------------------------------------------------
+# create the whitelist
+ipset4 create whitelist
+ipset4 add whitelist "IPs IN WHITELIST"
+
+
+# ----------------------------------------------------
+# auto-blacklisting
+for x in tcp/3306 tcp/21 tcp/22 tcp/23 tcp/3128 tcp/8080 tcp/5038 tcp/111 udp/111 tcp/5060 udp/5060 tcp/5900 tcp/1433 tcp/3389 udp/3389
+do
+	iptrap4 trap src 86400 \
+		log "TRAP ${x}" \
+		inface "${wan}" proto ${x/\/*/} dport ${x/*\//} \
+		except src ipset:whitelist
+done
+
+
+# ----------------------------------------------------
+# knock knock
+iptrap4 knock1 src 30 state NEW \
+	inface "${wan}" proto tcp dport 12345 \
+	log "KNOCK 1"
+
+iptrap4 knock2 src 30 state NEW \
+	src ipset:knock1 proto tcp dport 23456 \
+	log "KNOCK 2"
+
+iptrap4 knock3 src 30 state NEW \
+	src ipset:knock2 proto tcp dport 34567 \
+	log "KNOCK 3"
+
+ipuntrap4 trap src state NEW \
+	src ipset:knock3 proto tcp dport 45678 \
+	log "UNTRAP"
+
+
+# ----------------------------------------------------
+# move IPs from policytrap ipset to trap ipset
+iptrap4 trap src 86400 log "MOVED FROM POLICYTRAP TO TRAP" \
+        inface "${wan}" state NEW \
+        ipset policytrap src packets-above 50 \
+        except src ipset:trap,ipset:whitelist
+        
+
+# ----------------------------------------------------
+# the custom policy action
+action4 TRAP_AND_DROP \
+        iptrap policytrap src 3600 log "POLICYTRAP" \
+	        inface "${wan}" state NEW \
+            except src ipset:whitelist \
+        next action DROP
+
+
+# ----------------------------------------------------
+# the blacklist
+# this is the only command that drops traffic
+blacklist4 full log "BLACKLIST TRAP" \
+        inface "${wan}" src ipset:trap \
+        except src ipset:whitelist
+
+
+# ----------------------------------------------------
+# our internet interface
+interface "${wan}" world
+	policy TRAP_AND_DROP
+
+	...
+```
+
+I keep the blacklist just before the filtering rules and below of iptraps. This is because we need it to be the last action performed, after all knocks, traps and untraps.
