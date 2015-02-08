@@ -180,7 +180,7 @@ The above runs the script every day (at 06:07) to update the sets (-s stands for
 
 > Remember: **This script does not alter your firewall.** Use the `ipset` and `blacklist` helpers to do whatever you like with these ipsets.
 
-To use the ipsets, use the following template (for your `firehol.conf`):
+To use the ipsets on your firewall, use the following template (for your `firehol.conf`):
 
 ```sh
 # your internet interface
@@ -188,7 +188,7 @@ wan="dsl0"
 
 # first, create a whitelist
 ipset4 create whitelist
-ipset4 add whitelist "IPS THAT SHOULD WHITELISTED"
+ipset4 add whitelist "IPs THAT SHOULD BE WHITELISTED"
 
 # block openbl hosts
 ipset4 create openbl hash:ip
