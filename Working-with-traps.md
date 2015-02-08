@@ -151,3 +151,124 @@ done
 
 Now start your firewall and leave it running. After seconds you will start seeing IPs in the `trap` ipset and your logs.
 
+Before blocking all these IPs we should prepare a way of unblocking, so that in case we get locked out, we will have a way to get back in.
+
+---
+
+## knock-knock
+
+Using a very similar procedure we can create a method for removing ourselves from the `trap` ipset.
+
+Lets see what this does:
+
+```bash
+iptrap4 knock1 src 30 state NEW \
+	inface "${wan}" proto tcp dport 12345 \
+	log "KNOCK 1"
+```
+
+This creates an ip address trap on ipset `knock` for 30 seconds, using the source IP address of packets, which are part of NEW connections, coming in from the internet and going to port tcp/12345. It is very similar to what we have done so far.
+
+Lets add another one:
+
+```bash
+iptrap4 knock2 src 30 state NEW \
+	src ipset:knock1 proto tcp dport 23456 \
+	log "KNOCK 2"
+```
+
+This is tricky. Instead of saying `inface ${wan}` we said `src ipset:knock1`, so only the IPs already in `knock1` are eligible for knock 2.
+
+And another step:
+
+```bash
+iptrap4 knock3 src 30 state NEW \
+	src ipset:knock2 proto tcp dport 34567 \
+	log "KNOCK 3"
+```
+
+This one allows all IPs already in knock2 to enter knock3.
+
+You get the idea. We just copy IPs from ipset to ipset. Each knock needs a different dport and a different ipset. The timeout we give is very small. 30 seconds to get from knock to knock.
+
+Of course we can add as many steps as we like.
+
+Without doing anything more, we could say somewhere in the firewall:
+
+```bash
+
+...
+	server ssh accept src ipset:knock3
+...
+```
+
+Using just this, our ssh server will allow connections only from the IPs in knock3. And to get in knock3 to have to be in knock2... and in knock1... and move from knock1 to knock3 in 60 seconds (30 seconds per step).
+
+We could have different servers requiring different levels of protection like this:
+
+```bash
+
+...
+	server ssh accept src ipset:knock3
+	server pptpd accept src ipset:knock1
+...
+```
+
+Using the above, our pptpd requires just one knock, while ssh requires 3.
+
+Now lets go back to "untrapping us".
+
+There is another helper called `untrap`. It is the same with `trap` but it does not need a timeout. It can be used like this:
+
+```bash
+ipuntrap4 trap src state NEW \
+	src ipset:knock3 proto tcp dport 45678 \
+	log "UNTRAP"
+```
+
+This is the 4th step. Its a new dport. If you knock it, and you are in knock3 you will be removed from the `trap` ipset, the one we use for blacklisting IPs.
+
+Lets see all the config together:
+
+```bash
+
+wan="dsl0"
+
+# create the whitelist
+ipset4 create whitelist
+ipset4 add whitelist "IPs IN WHITELIST"
+
+
+# auto-blacklisting
+for x in tcp/3306 tcp/21 tcp/22 tcp/23 tcp/3128 tcp/8080 tcp/5038 tcp/111 udp/111 tcp/5060 udp/5060 tcp/5900 tcp/1433 tcp/3389 udp/3389
+do
+	iptrap4 trap src 86400 \
+		log "TRAP ${x}" \
+		inface "${wan}" proto ${x/\/*/} dport ${x/*\//} \
+		except src ipset:whitelist
+done
+
+# knock knock
+iptrap4 knock1 src 30 state NEW \
+	inface "${wan}" proto tcp dport 12345 \
+	log "KNOCK 1"
+
+iptrap4 knock2 src 30 state NEW \
+	src ipset:knock1 proto tcp dport 23456 \
+	log "KNOCK 2"
+
+iptrap4 knock3 src 30 state NEW \
+	src ipset:knock2 proto tcp dport 34567 \
+	log "KNOCK 3"
+
+ipuntrap4 trap src state NEW \
+	src ipset:knock3 proto tcp dport 45678 \
+	log "UNTRAP"
+
+```
+
+Apply it and try it.
+Attempt to get into the `trap` ipset (you will not be locked out) and knock the ports in sequence to get out.
+
+Once you are confident that it works, lets try to apply some blocking.
+
