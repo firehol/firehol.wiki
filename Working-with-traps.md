@@ -317,7 +317,7 @@ Lets now move to trapping single host port scans.
 
 In order to detect single host port scans we need to examine all the packets not accepted by the firewall. What happens to these packets is controlled by the `policy` command. You can add one such command for each `interface` and `router` you have in your `firehol.conf`.
 
-The default for interfaces is `policy DROP`. The default for routers is `policy RETURN` (the routers do not drop or reject traffic by default - traffic in routers traverses all the routers you have and is dropped at the end of the firewall).
+The default for interfaces is `policy DROP`. The default for routers is `policy RETURN` (routers do not drop or reject traffic by default - traffic in routers traverses all the routers you have and is dropped at the end of the firewall).
 
 What can we use for a policy that will allow us to examine all packets rejected/dropped and possibly add them to an ipset?
 
@@ -329,7 +329,7 @@ It seems complicated, it is not.
 
 - **name** is a name for this action. Lets use TRAP_AND_DROP.
 - **table** is optional, it defines a list of netfilter tables to add the action to. The default is `filter` which is ok for our needs.
-- **type** is the magic. It can be `chain` (or `action` which is an alias for `chain`), `rule` or `iptrap`. Each of these has each own **type_params**. Check the manual page in github report (doc/firehol/firehol-action.5.md).
+- **type** is the magic. It can be `chain` (or `action` which is an alias for `chain`), `rule` or `iptrap`. Each of these has its own **type_params**. Check the manual page in github repo (doc/firehol/firehol-action.5.md).
 - **next** is used to link multiple action types together.
 
 This is what we need:
