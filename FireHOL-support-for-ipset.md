@@ -1,1 +1,1 @@
-Moved to https://github.com/ktsaou/firehol/wiki/Working-with-IPSETs
+Moved to [Working With IPSETs](Working-with-IPSETs)
