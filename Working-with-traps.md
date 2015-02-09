@@ -173,9 +173,39 @@ done
 
 ```
 
-Now start your firewall and leave it running. After seconds you will start seeing IPs in the `trap` ipset and your logs.
+Now start your firewall and leave it running. After a few minutes you will start seeing IPs in the `trap` ipset and your logs.
 
-Before blocking all these IPs we should prepare a way of unblocking us, so that in case we get locked out, we will have a way to get back in:
+This is mine, after just 5 minutes:
+
+```bash
+# ipset list trap
+Name: trap
+Type: hash:ip
+Revision: 2
+Header: family inet hashsize 1024 maxelem 65536 timeout 3600
+Size in memory: 17624
+References: 20
+Members:
+92.101.92.27 timeout 863029
+141.212.121.141 timeout 863946
+94.102.63.55 timeout 862687
+190.146.92.97 timeout 863625
+189.121.206.224 timeout 862676
+110.153.0.208 timeout 863361
+61.156.202.137 timeout 862740
+117.21.173.31 timeout 863914
+112.228.22.176 timeout 862643
+50.77.102.77 timeout 862963
+118.122.95.137 timeout 862804
+175.101.66.73 timeout 862795
+212.7.192.136 timeout 862691
+```
+
+If you `whois` a few of the IPs you will get the idea: China (most of them), Russia, Colombia, a few Universities and virtual machine hosting companies. All these scanned by udp/5060 (SIP), tcp/23 (TELNET), tcp/3306 (mysql) and the other trapped ports.
+
+Personally, I also have a few spare IPs. Public internet IPs that I never used, that do not have a dns name and are not routed to any real machine. I have setup on them a trap (on the router) for all possible ports. That ipset is 3 times longer!
+
+Before blocking IPs we should prepare a way of unblocking us, so that in case we get locked out, we will have a way to get back in:
 
 ---
 
