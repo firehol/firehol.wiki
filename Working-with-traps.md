@@ -201,7 +201,7 @@ Members:
 212.7.192.136 timeout 862691
 ```
 
-If you `whois` a few of the IPs you will get the idea: China (most of them), Russia, Colombia, a few Universities and virtual machine hosting companies. All these scanned by udp/5060 (SIP), tcp/23 (TELNET), tcp/3306 (mysql) and the other trapped ports.
+If you `whois` a few of the IPs you will get the idea: China (most of them), Russia, Colombia, a few Universities and virtual machine hosting companies. All these scanned my udp/5060 (SIP), tcp/23 (TELNET), tcp/3306 (mysql) and the other trapped ports.
 
 Personally, I also have a few spare IPs. Public internet IPs that I never used, that do not have a dns name and are not routed to any real machine. I have setup on them a trap (on the router) for all possible ports. That ipset is 3 times longer!
 
