@@ -50,10 +50,12 @@ The examples bellow refer to `firehol.conf`.
 > It is very important to apply all these rules on your internet interface. If, even by error, you apply it on your VPN or intranet link you may end up locked out.
 
 ```bash
-wan="dsl0"
+world="dsl0"
 ```
 
-We will use the `$wan` variable from now on.
+We will use the `${world}` variable from now on.
+
+Keep in mind that if you have multiple internet interfaces, you can just add them to the same variable. Just separate them with spaces, but keep then inside the quotes (like this: `world="dsl0 ppp12 eth4"`).
 
 ---
 
@@ -62,12 +64,14 @@ We will use the `$wan` variable from now on.
 Before we proceed you should create a whitelist. The whitelist should include all IPs you know that should never be blacklisted for any reason.
 
 ```bash
-wan="dsl0"
+world="dsl0"
 
 # create the whitelist
-ipset4 create whitelist
+ipset4 create whitelist hash:net
 ipset4 add whitelist "IPs IN WHITELIST"
 ```
+
+To avoid any accidental blacklisting of private IP, I always add `${PRIVATE_IPS}` in this list, like this: `ipset4 add whitelist "1.2.3.4 5.6.7.8 ${PRIVATE_IPS}"`.
 
 ---
 
@@ -89,16 +93,16 @@ Thats it. It does nothing more. The packet will continue to the next rule. It wi
 Now lets create our first iptrap. Remember this will **not** block anything. It will just add a few IPs to an, otherwise, unused ipset.
 
 ```bash
-wan="dsl0"
+world="dsl0"
 
 # create the whitelist
-ipset4 create whitelist
+ipset4 create whitelist hash:net
 ipset4 add whitelist "IPs IN WHITELIST"
 
-iptrap4 trap src 86400 \
-	log "TRAP MYSQL" \
-	inface "${wan}" proto tcp dport 3306 \
-	except src ipset:whitelist
+# trap the source IP of packets, going to tcp/3306
+iptrap4 trap src 86400 log "TRAP MYSQL" \
+	inface "${world}" proto tcp dport 3306 \
+	src not ipset:whitelist state NEW
 
 
 # ... rest of firehol.conf ...
@@ -106,7 +110,15 @@ iptrap4 trap src 86400 \
 
 Lets see what this statement says:
 
-> Create an ip address trap (`iptrap`) using the ipset `trap` (the helper will create it), using the source (`src`) IP address of packets, coming in from the internet (`inface "${wan}"`) and going to mysql (`proto tcp dport 3306`) which are not in our whitelist (`except src ipset:whitelist`). For each packet matched and trapped, "TRAP MYSQL" will appear in the system logs (`log "TRAP MYSQL"`). Each IP address will remain in the ipset `trap` for `86400` seconds (a day).
+- create an ip address trap (`iptrap`)
+- using the ipset `trap` (the helper will create it)
+- using the source (`src`) IP address of packets
+- coming in from the internet (`inface "${world}"`)
+- going to mysql (`proto tcp dport 3306`)
+- which are not in our whitelist (`src not ipset:whitelist`)
+- and are not part of an existing connection (`state NEW`) [this is important, because a valid client you run may use port 3306 for making an outgoing call - we don't want to trap the reply]
+- for each packet matched and trapped, "TRAP MYSQL" will appear in the system logs (`log "TRAP MYSQL"`).
+- each IP address will remain in the ipset `trap` for `86400` seconds (a day).
 
 You can apply this. It will not harm. Keep in mind that you need the latest firehol from github.
 
@@ -140,12 +152,11 @@ Once you have this working you can add more ports. I usually trap:
  - tcp/1433 (mssql)
  - tcp/3389 and udp/3389 (ms rdp)
 
-
 You can write a small loop if you dont want to write too much:
 
 ```bash
 
-wan="dsl0"
+world="dsl0"
 
 # create the whitelist
 ipset4 create whitelist
@@ -155,8 +166,8 @@ for x in tcp/3306 tcp/21 tcp/22 tcp/23 tcp/3128 tcp/8080 tcp/5038 tcp/111 udp/11
 do
 	iptrap4 trap src 86400 \
 		log "TRAP ${x}" \
-		inface "${wan}" proto ${x/\/*/} dport ${x/*\//} \
-		except src ipset:whitelist
+		inface "${world}" proto ${x/\/*/} dport ${x/*\//} \
+		src not ipset:whitelist state NEW
 done
 
 ```
@@ -175,7 +186,7 @@ Lets see what this does:
 
 ```bash
 iptrap4 knock1 src 30 state NEW \
-	inface "${wan}" proto tcp dport 12345 \
+	inface "${world}" proto tcp dport 12345 \
 	log "KNOCK 1"
 ```
 
@@ -189,7 +200,7 @@ iptrap4 knock2 src 30 state NEW \
 	log "KNOCK 2"
 ```
 
-This one is tricky. Instead of saying `inface ${wan}` we said `src ipset:knock1`, so only the IPs already in `knock1` are eligible for knock 2.
+This one is tricky. Instead of saying `inface ${world}` we said `src ipset:knock1`, so only the IPs already in `knock1` are eligible for knock 2.
 
 And another step:
 
@@ -244,10 +255,10 @@ Lets see all the config together:
 
 ```bash
 
-wan="dsl0"
+world="dsl0"
 
 # create the whitelist
-ipset4 create whitelist
+ipset4 create whitelist hash:net
 ipset4 add whitelist "IPs IN WHITELIST"
 
 
@@ -256,13 +267,13 @@ for x in tcp/3306 tcp/21 tcp/22 tcp/23 tcp/3128 tcp/8080 tcp/5038 tcp/111 udp/11
 do
 	iptrap4 trap src 86400 \
 		log "TRAP ${x}" \
-		inface "${wan}" proto ${x/\/*/} dport ${x/*\//} \
-		except src ipset:whitelist
+		inface "${world}" proto ${x/\/*/} dport ${x/*\//} \
+		src not ipset:whitelist state NEW
 done
 
 # knock knock
 iptrap4 knock1 src 30 state NEW \
-	inface "${wan}" proto tcp dport 12345 \
+	inface "${world}" proto tcp dport 12345 \
 	log "KNOCK 1"
 
 iptrap4 knock2 src 30 state NEW \
@@ -295,7 +306,7 @@ Just one command will blacklist all the IPs in the `trap` ipset.
 
 ```bash
 blacklist4 full log "BLACKLIST TRAP" \
-        inface "${wan}" src ipset:trap \
+        inface "${world}" src ipset:trap \
         except src ipset:whitelist
 ```
 
@@ -337,7 +348,7 @@ This is what we need:
 ```bash
 action4 TRAP_AND_DROP \
         iptrap policytrap src 3600 log "POLICYTRAP" \
-	        inface "${wan}" state NEW \
+	        inface "${world}" state NEW \
             except src ipset:whitelist \
         next action DROP
         
@@ -421,7 +432,7 @@ To do it, we need this:
 ```bash
 
 iptrap4 trap src 86400 log "MOVED FROM POLICYTRAP TO TRAP" \
-        inface "${wan}" state NEW \
+        inface "${world}" state NEW \
         ipset policytrap src packets-above 50 \
         except src ipset:trap,ipset:whitelist
 ```
@@ -446,11 +457,11 @@ The whole configuration this this:
 
 ```bash
 
-wan="dsl0"
+world="dsl0"
 
 # ----------------------------------------------------
 # create the whitelist
-ipset4 create whitelist
+ipset4 create whitelist hash:net
 ipset4 add whitelist "IPs IN WHITELIST"
 
 
@@ -460,15 +471,15 @@ for x in tcp/3306 tcp/21 tcp/22 tcp/23 tcp/3128 tcp/8080 tcp/5038 tcp/111 udp/11
 do
 	iptrap4 trap src 86400 \
 		log "TRAP ${x}" \
-		inface "${wan}" proto ${x/\/*/} dport ${x/*\//} \
-		except src ipset:whitelist
+		inface "${world}" proto ${x/\/*/} dport ${x/*\//} \
+		src not ipset:whitelist state NEW
 done
 
 
 # ----------------------------------------------------
 # knock knock
 iptrap4 knock1 src 30 state NEW \
-	inface "${wan}" proto tcp dport 12345 \
+	inface "${world}" proto tcp dport 12345 \
 	log "KNOCK 1"
 
 iptrap4 knock2 src 30 state NEW \
@@ -487,7 +498,7 @@ ipuntrap4 trap src state NEW \
 # ----------------------------------------------------
 # move IPs from policytrap ipset to trap ipset
 iptrap4 trap src 86400 log "MOVED FROM POLICYTRAP TO TRAP" \
-        inface "${wan}" state NEW \
+        inface "${world}" state NEW \
         ipset policytrap src packets-above 50 \
         except src ipset:trap,ipset:whitelist
         
@@ -496,7 +507,7 @@ iptrap4 trap src 86400 log "MOVED FROM POLICYTRAP TO TRAP" \
 # the custom policy action
 action4 TRAP_AND_DROP \
         iptrap policytrap src 3600 log "POLICYTRAP" \
-	        inface "${wan}" state NEW \
+	        inface "${world}" state NEW \
             except src ipset:whitelist \
         next action DROP
 
@@ -505,13 +516,13 @@ action4 TRAP_AND_DROP \
 # the blacklist
 # this is the only command that drops traffic
 blacklist4 full log "BLACKLIST TRAP" \
-        inface "${wan}" src ipset:trap \
+        inface "${world}" src ipset:trap \
         except src ipset:whitelist
 
 
 # ----------------------------------------------------
 # our internet interface
-interface "${wan}" world
+interface "${world}" world
 	policy TRAP_AND_DROP
 
 	...
