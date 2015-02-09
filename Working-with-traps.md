@@ -380,47 +380,24 @@ Header: family inet hashsize 1024 maxelem 65536 timeout 3600 counters
 Size in memory: 50776
 References: 2
 Members:
-94.213.69.177 timeout 3238 packets 2 bytes 118
-5.55.16.96 timeout 994 packets 1 bytes 60
-190.77.166.189 timeout 2427 packets 1 bytes 60
-104.236.25.181 timeout 3165 packets 1 bytes 60
-122.57.33.194 timeout 3077 packets 1 bytes 60
-66.151.55.116 timeout 1918 packets 1 bytes 40
-174.23.214.26 timeout 707 packets 1 bytes 58
-86.155.213.158 timeout 3164 packets 1 bytes 60
-92.98.88.218 timeout 2708 packets 1 bytes 90
-66.151.55.110 timeout 2145 packets 1 bytes 40
-141.237.55.118 timeout 2860 packets 1 bytes 48
-141.237.159.191 timeout 3499 packets 1 bytes 48
-109.108.199.46 timeout 180 packets 1 bytes 60
-92.133.74.138 timeout 3402 packets 1 bytes 90
-203.86.204.111 timeout 3263 packets 1 bytes 60
-141.255.20.29 timeout 2873 packets 1 bytes 64
-213.89.37.53 timeout 3164 packets 5 bytes 296
-149.62.201.225 timeout 3570 packets 1 bytes 90
-146.90.2.35 timeout 3240 packets 1 bytes 60
-84.125.176.60 timeout 3174 packets 5 bytes 300
-77.49.253.125 timeout 3414 packets 1 bytes 60
-82.12.145.144 timeout 3254 packets 2 bytes 138
-66.151.55.111 timeout 2153 packets 1 bytes 40
-66.151.55.113 timeout 2175 packets 1 bytes 40
-216.66.80.30 timeout 2433 packets 1 bytes 124
-198.160.139.101 timeout 3036 packets 1 bytes 60
-46.177.174.38 timeout 362 packets 4 bytes 234
-66.151.55.117 timeout 2167 packets 1 bytes 40
-104.236.25.180 timeout 3168 packets 1 bytes 60
-66.151.55.114 timeout 2157 packets 1 bytes 40
-77.172.37.224 timeout 3168 packets 1 bytes 60
-66.151.55.112 timeout 2025 packets 1 bytes 40
-109.190.58.97 timeout 3162 packets 1 bytes 60
-95.17.166.78 timeout 854 packets 1 bytes 84
-37.6.35.140 timeout 1845 packets 1 bytes 60
+92.98.88.218 timeout 2616 packets 1 bytes 90
+188.138.17.205 timeout 2375 packets 1 bytes 40
+37.6.206.145 timeout 2739 packets 9 bytes 540
+79.65.73.164 timeout 2306 packets 11 bytes 639
+41.160.86.241 timeout 2646 packets 3 bytes 1044
+210.101.73.45 timeout 2486 packets 15 bytes 1380
+79.196.34.242 timeout 2438 packets 9 bytes 534
+213.231.139.106 timeout 2644 packets 1 bytes 90
+93.184.211.2 timeout 2408 packets 1 bytes 75
+68.184.31.14 timeout 3273 packets 7 bytes 420
+78.151.154.134 timeout 3239 packets 11 bytes 630
+174.35.32.136 timeout 2485 packets 9 bytes 828
 
 ```
 
 I have quite a few IPs in it. Check the details. Each IP has a timeout, a packets counter and total bytes.
 
-The packet counter is what we are interested in. It actually says how many times this IP has reached the policy of the interface. As you can see most of them have just 1 packet and just one has 5 packets.
+The packet counter is what we are interested in. It actually says how many times this IP has reached the policy of the interface.
 
 Before doing anything more, use an online service and do a port scan on your IP. Once the port scan completes, check the packet counter of the IP that scanned you, on this ipset. It should be very high.
 
