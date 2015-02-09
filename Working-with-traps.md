@@ -448,7 +448,15 @@ So, this `iptrap` command copies once more an IP from one ipset to another, but 
 
 Now, with the blacklist command disabled, do the port scan again. The IP of the port scanner should now be in `trap` ipset, which means that the `blacklist` helper, once activated, will block it.
 
-Keep in mind that there are cases that packets get dropped and this is not an attack. For example, the connection tracker sometimes closes sockets too early and when the other party sends TCP ACK+FIN packets, they get dropped. Make sure you have `FIREHOL_DROP_ORPHAN_TCP_ACK_FIN=1` (this is the default) so that TCP ACK+FIN packets do not reach our TRAP_AND_DROP action.
+### Important
+
+In such a huge network such as the Internet, it is probable that you will encounter all kinds of problems with network traffic. Trapping and blacklisting IPs on the policy of an interface, means that even legitimate clients that face some network related issue may be trapped.
+
+We should make the most to avoid such scenarios. Hopefully, FireHOL provides a few such ways:
+
+1. Add `protection strong` or if your don't want this (`strong` applies a rate-limit on the connections), at least add `protection new-tcp-w/o-syn` to your internet facing `interface` and `router`. This will drop TCP packets that lost their way to you, buffered at some router and came reordered and too late. They are already useless, since the connection tracker has already decided they are not part of an existing connection.
+
+2. The connection tracker sometimes closes sockets too early and when the other party sends TCP ACK+FIN packets, they get dropped. Make sure you have `FIREHOL_DROP_ORPHAN_TCP_ACK_FIN=1` (this is already the default) so that TCP ACK+FIN packets do not reach our TRAP_AND_DROP action.
 
 You can monitor which IPs get trapped due to the TRAP_AND_DROP action, by checking your iptables logs for lines with the text: `"MOVED FROM POLICYTRAP TO TRAP"`.
 
@@ -527,6 +535,7 @@ blacklist4 full log "BLACKLIST TRAP" \
 # our internet interface
 interface "${world}" world
 	policy TRAP_AND_DROP
+	protection new-tcp-w/o-syn
 
 	...
 ```
