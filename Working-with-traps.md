@@ -80,11 +80,12 @@ To avoid any accidental blacklisting of private IP, I always add `${PRIVATE_IPS}
 
 To setup the traps we will use the `iptrap` helper. This works like this:
 
-iptrap **ipset** **type** **timeout** [ **rule-params** ] [ except **rule-params** ]
+iptrap **ipset** **type** **seconds** [ **timeout** | **counters** ] [ **rule-params** ] [ except **rule-params** ]
 
 - `ipset` is the name of the ipset to use. If the ipset does not exist, the iptrap helper will create it.
 - `type` is either `src` or `dst` and defines which IP of the matching packets will be used.
-- `timeout` is the duration in seconds each IP address will remain in the ipset.
+- `seconds` is the duration in seconds each IP address will remain in the ipset.
+- `timeout` and `counters` are mutualy exclusive. They control how IPs that are already in the ipset will be handled. `timeout` is the default and means that for every packet matching the IP address already in the ipset, its **seconds** will be reset and restart counting down, while `counters` means that for every packet matching the IP address already in the ipset, its packets and bytes counters will be incremented. Unfortunately, the kernel cannot do both.
 
 The iptrap helper will compare packets against its first **rule-params**. If they match, and `except` rules have been given it will also check that the packets do NOT match  against the excepted **rule-params** and then, it will add the IP of the packet (src or dst depending on `type`) to the `ipset` given, for `timeout` seconds.
 
@@ -347,7 +348,7 @@ This is what we need:
 
 ```bash
 action4 TRAP_AND_DROP \
-        iptrap policytrap src 3600 log "POLICYTRAP" \
+        iptrap policytrap src 3600 counters log "POLICYTRAP" \
 	        inface "${world}" state NEW \
             except src ipset:whitelist \
         next action DROP
@@ -357,6 +358,8 @@ action4 TRAP_AND_DROP \
 The above defines a new action called `TRAP_AND_DROP`.
 
 When packets are given to this action, they are first examined by an `iptrap` that tries to find if they are coming from dsl0, have a state NEW (they are not part of existing connections) and their source IP is not in the ipset `whitelist`. If all these are true, then it adds the source IP of the packet to a new ipset called `policytrap` for an hour (3600 seconds).
+
+The `counters` keyword is very important.  It makes iptrap increase the packets and bytes counters of the IPs that are already in the ipset. Without it, the default is to reset the timeout of the IPs already in the ipset.
 
 Since ipset does not take any filtering action on the traffic, the next action that will take the packets is `DROP`.
 
@@ -506,7 +509,7 @@ iptrap4 trap src 86400 log "MOVED FROM POLICYTRAP TO TRAP" \
 # ----------------------------------------------------
 # the custom policy action
 action4 TRAP_AND_DROP \
-        iptrap policytrap src 3600 log "POLICYTRAP" \
+        iptrap policytrap src 3600 counters log "POLICYTRAP" \
 	        inface "${world}" state NEW \
             except src ipset:whitelist \
         next action DROP
