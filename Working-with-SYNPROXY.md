@@ -198,7 +198,7 @@ interface eth0 wan
 
 ### Limitations
 
-Internally there are matches that are made without taking into account neither the original `inface` nor the original `dst`.
+Internally there are matches that are made without taking into account the original `inface`.
 
 Consider we have a web server on IP 1.2.3.4. We want to ACCEPT traffic from eth0 but TRAP_AND_REJECT traffic from eth1.
 
