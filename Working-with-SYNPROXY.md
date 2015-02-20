@@ -16,7 +16,7 @@ The net effect of this, is that the real servers will not notice any change duri
  * At the firewall, when this packet arrives it is marked as UNTRACKED
  * The UNTRACKED TCP SYN packet is then given to SYNPROXY
  * SYNPROXY gets this and responds (as server A) with TCP SYN+ACK (UNTRACKED)
- * Client responds with TCP ACK (UNTRACKED) which is also given to SYNPROXY
+ * Client responds with TCP ACK (marked as INVALID in iptables) which is also given to SYNPROXY
 
 * Once a client has been connected to the SYNPROXY, SYNPROXY automatically initiates a 3-way TCP handshake with the real server, spoofing the SYN packet so that the real server will see that the original client is attempting to connect:
 
