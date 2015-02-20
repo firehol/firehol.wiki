@@ -279,7 +279,9 @@ The problem is the last lines of both:
 
 They are the same with a different action, so only the first one will match. Unfortunately `inface` is not available on the packet sent from SYNPROXY to the real web server.
 
-> So, when you have different actions for the same server, always add `src` to the `synproxy` parameters. This `src` will be the key to separate the two. If we just add `src A` and `src B` to each command respectively, what we get is this:
+> So, when you have different actions for the same server, always add `src` to the `synproxy` parameters. This `src` will be the key to separate the two.
+
+If we just add `src A` and `src B` to each command respectively, what we get is this:
 
 ```sh
 /sbin/iptables -t filter -A SYNPROXY2SERVER_IN -i lo -p tcp -s A -d 1.2.3.4 --dport 80 -j ACCEPT
@@ -288,3 +290,22 @@ They are the same with a different action, so only the first one will match. Unf
 ```
 
 Now they are different.
+
+## Other Options
+
+You can change the TCP options used by `synproxy` by setting the variable `FIREHOL_SYNPROXY_OPTIONS`. The default is this:
+
+```sh
+FIREHOL_SYNPROXY_OPTIONS="--sack-perm --timestamp --wscale 7 --mss 1460"
+```
+
+---
+
+If you want to see it in action in the iptables log, then enable logging:
+
+```sh
+FIREHOL_SYNPROXY_LOG=1
+```
+
+The  default is disabled (0). If you enable it, every step of the 3-way setup between the client and SYNPROXY and the SYN packet of SYNPROXY towards the real server will be logged by iptables.
+
