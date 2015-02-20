@@ -57,8 +57,8 @@ So, generally, all cases are covered.
 The general guidelines for using `synproxy` in FireHOL, are:
 
 1. **Design your firewall as you would normally do without SYNPROXY**
-2. Test that it works without SYNPROXY. Test especially the servers you want to protect. They should be working too.
-3. Add `synproxy` statements for the server you want to protect, above all destination NAT statements (`dnat`, `redirect` or `transparent_squid`, `transparent_proxy`, `tproxy`) you may have in `firehol.conf`.
+2. Test that it works without SYNPROXY. Test especially the servers you want to protect. They should be working too
+3. Add `synproxy` statements for the servers you want to protect.
 
 To achieve these requirements:
 
