@@ -195,3 +195,96 @@ ipv4 synproxy input inface eth0 dst 1.2.3.4 dport 2200 redirect to 22
 interface eth0 wan
     server ssh accept
 ```
+
+### Limitations
+
+Internally there are matches that are made without taking into account neither the original `inface` nor the original `dst`.
+
+Consider we have a web server on IP 1.2.3.4. We want to ACCEPT traffic from eth0 but TRAP_AND_REJECT traffic from eth1.
+
+Let's run both of them in the explain feature of FireHOL.
+
+```bash
+# firehol explain
+
+# ... some header ...
+
+FireHOL [:] > ipv4 synproxy input inface eth0 dst 1.2.3.4 dport 80 accept
+
+# ... some chains generation the first time it sees a synproxy ...
+# then:
+
+# CLIENT->SERVER SYN packet untracking at table 'raw'
+/sbin/iptables -t raw -A PREROUTING -i eth0 -p tcp -d 1.2.3.4 --dport 80 -m tcp --syn -j CT --notrack
+
+# CLIENT->SERVER untracked SYN (or ACK) packet intercepted by SYNPROXY at filter.INPUT
+/sbin/iptables -t filter -A INPUT -i eth0 -p tcp -d 1.2.3.4 --dport 80 -m conntrack --ctstate INVALID\,UNTRACKED -j SYNPROXY --sack-perm --timestamp --wscale 7 --mss 1460
+
+# SYNPROXY->CLIENT ACK packet at filter.OUTPUT
+/sbin/iptables -t filter -A OUTPUT -o eth0 -p tcp -s 1.2.3.4 --sport 80 -m conntrack --ctstate INVALID\,UNTRACKED -j ACCEPT
+
+# SYNPROXY->SERVER marking SYN packet at mangle.OUTPUT
+/sbin/iptables -t mangle -A OUTPUT -o lo -p tcp -d 1.2.3.4 --dport 80 -m conntrack --ctstate NEW -j MARK --set-mark 0x00002000/0x00002000
+
+# SYNPROXY->SERVER executing action ACCEPT at filter.OUTPUT (the packet will come back - re-routed via lo)
+/sbin/iptables -t filter -A SYNPROXY2SERVER_OUT -o lo -p tcp -d 1.2.3.4 --dport 80 -j ACCEPT
+
+# SYNPROXY->SERVER executing action ACCEPT after re-route at filter.INPUT
+/sbin/iptables -t filter -A SYNPROXY2SERVER_IN -i lo -p tcp -d 1.2.3.4 --dport 80 -j ACCEPT
+
+# SYNPROXY->SERVER enabling routing eth0 <-> lo
+/sbin/sysctl -w net.ipv4.conf.lo.rp_filter=0
+/sbin/sysctl -w net.ipv4.conf.eth0.route_localnet=1
+
+# > OK <
+
+# ----------------------------------------------------------------
+
+# ... now let's try the second one, with inface eth1 action TRAP_AND_DROP
+
+FireHOL [:] > ipv4 synproxy input inface eth1 dst 1.2.3.4 dport 80 action TRAP_AND_DROP
+
+# CLIENT->SERVER SYN packet untracking at table 'raw'
+/sbin/iptables -t raw -A PREROUTING -i eth1 -p tcp -d 1.2.3.4 --dport 80 -m tcp --syn -j CT --notrack
+
+# CLIENT->SERVER untracked SYN (or ACK) packet intercepted by SYNPROXY at filter.INPUT
+/sbin/iptables -t filter -A INPUT -i eth1 -p tcp -d 1.2.3.4 --dport 80 -m conntrack --ctstate INVALID\,UNTRACKED -j SYNPROXY --sack-perm --timestamp --wscale 7 --mss 1460
+
+# SYNPROXY->CLIENT ACK packet at filter.OUTPUT
+/sbin/iptables -t filter -A OUTPUT -o eth1 -p tcp -s 1.2.3.4 --sport 80 -m conntrack --ctstate INVALID\,UNTRACKED -j ACCEPT
+
+# SYNPROXY->SERVER marking SYN packet at mangle.OUTPUT
+/sbin/iptables -t mangle -A OUTPUT -o lo -p tcp -d 1.2.3.4 --dport 80 -m conntrack --ctstate NEW -j MARK --set-mark 0x00002000/0x00002000
+
+# SYNPROXY->SERVER executing action ACCEPT at filter.OUTPUT (the packet will come back - re-routed via lo)
+/sbin/iptables -t filter -A SYNPROXY2SERVER_OUT -o lo -p tcp -d 1.2.3.4 --dport 80 -j ACCEPT
+
+# SYNPROXY->SERVER executing action TRAP_AND_DROP after re-route at filter.INPUT
+/sbin/iptables -t filter -A SYNPROXY2SERVER_IN -i lo -p tcp -d 1.2.3.4 --dport 80 -j TRAP_AND_DROP
+
+# SYNPROXY->SERVER enabling routing eth1 <-> lo
+/sbin/sysctl -w net.ipv4.conf.eth1.route_localnet=1
+
+# > OK <
+
+```
+
+The problem is the last lines of both:
+
+```sh
+/sbin/iptables -t filter -A SYNPROXY2SERVER_IN -i lo -p tcp -d 1.2.3.4 --dport 80 -j ACCEPT
+
+/sbin/iptables -t filter -A SYNPROXY2SERVER_IN -i lo -p tcp -d 1.2.3.4 --dport 80 -j TRAP_AND_DROP
+```
+
+They are the same with a different action, so only the first one will match. Unfortunately `inface` is not available on the packet sent from SYNPROXY to the real web server.
+
+> So, when you have different actions for the same server, always add `src` to the `synproxy` parameters. This `src` will be the key to separate the two. If we just add `src A` and `src B` to each command respectively, what we get is this:
+
+```sh
+/sbin/iptables -t filter -A SYNPROXY2SERVER_IN -i lo -p tcp -s A -d 1.2.3.4 --dport 80 -j ACCEPT
+
+/sbin/iptables -t filter -A SYNPROXY2SERVER_IN -i lo -p tcp -s B -d 1.2.3.4 --dport 80 -j TRAP_AND_DROP
+```
+
+Now they are different.
