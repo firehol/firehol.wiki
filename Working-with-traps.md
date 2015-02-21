@@ -216,17 +216,19 @@ Using a very similar procedure we can create a method for removing ourselves fro
 Lets see what this does:
 
 ```bash
-iptrap4 knock1 src 30 state NEW \
+iptrap4 knock1 src 30 \
 	inface "${world}" proto tcp dport 12345 \
 	log "KNOCK 1"
 ```
 
-This adds to ipset `knock1`, for 30 seconds, the source IP addresses of packets, which are part of NEW connections, coming in from the internet and going to port tcp/12345. It is very similar to what we have done before.
+This adds to ipset `knock1`, for 30 seconds, the source IP addresses of packets, which are, coming in from the internet and going to port tcp/12345. It is very similar to what we have done before.
+
+We don't want match `state NEW` with this, so that every packet to this port will be examined.
 
 Lets add another one:
 
 ```bash
-iptrap4 knock2 src 30 state NEW \
+iptrap4 knock2 src 30 \
 	src ipset:knock1 proto tcp dport 23456 \
 	log "KNOCK 2"
 ```
@@ -236,7 +238,7 @@ This one is tricky. Instead of saying `inface ${world}` we said `src ipset:knock
 And another step:
 
 ```bash
-iptrap4 knock3 src 30 state NEW \
+iptrap4 knock3 src 30 \
 	src ipset:knock2 proto tcp dport 34567 \
 	log "KNOCK 3"
 ```
@@ -275,7 +277,7 @@ Now lets go back to "untrapping us".
 There is another helper called `untrap`. It is the same with `trap` but it does not need a timeout. It can be used like this:
 
 ```bash
-ipuntrap4 trap src state NEW \
+ipuntrap4 trap src \
 	src ipset:knock3 proto tcp dport 45678 \
 	log "UNTRAP"
 ```
@@ -303,19 +305,19 @@ do
 done
 
 # knock knock
-iptrap4 knock1 src 30 state NEW \
+iptrap4 knock1 src 30 \
 	inface "${world}" proto tcp dport 12345 \
 	log "KNOCK 1"
 
-iptrap4 knock2 src 30 state NEW \
+iptrap4 knock2 src 30 \
 	src ipset:knock1 proto tcp dport 23456 \
 	log "KNOCK 2"
 
-iptrap4 knock3 src 30 state NEW \
+iptrap4 knock3 src 30 \
 	src ipset:knock2 proto tcp dport 34567 \
 	log "KNOCK 3"
 
-ipuntrap4 trap src state NEW \
+ipuntrap4 trap src \
 	src ipset:knock3 proto tcp dport 45678 \
 	log "UNTRAP"
 
@@ -496,19 +498,19 @@ done
 
 # ----------------------------------------------------
 # knock knock
-iptrap4 knock1 src 30 state NEW \
+iptrap4 knock1 src 30 \
 	inface "${world}" proto tcp dport 12345 \
 	log "KNOCK 1"
 
-iptrap4 knock2 src 30 state NEW \
+iptrap4 knock2 src 30 \
 	src ipset:knock1 proto tcp dport 23456 \
 	log "KNOCK 2"
 
-iptrap4 knock3 src 30 state NEW \
+iptrap4 knock3 src 30 \
 	src ipset:knock2 proto tcp dport 34567 \
 	log "KNOCK 3"
 
-ipuntrap4 trap src state NEW \
+ipuntrap4 trap src \
 	src ipset:knock3 proto tcp dport 45678 \
 	log "UNTRAP"
 
