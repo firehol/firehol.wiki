@@ -325,15 +325,15 @@ The  default is disabled (0). If you enable it, every step of the 3-way setup be
 
 ---
 
-Using the variable `FIREHOL_CONNTRACK_LOOSE_MATCHING` you can set `net.netfilter.nf_conntrack_tcp_loose`. FireHOL will automatically set this to 0 when a synproxy a set up.
+Using the variable `FIREHOL_CONNTRACK_LOOSE_MATCHING` you can set `net.netfilter.nf_conntrack_tcp_loose`. FireHOL will automatically set this to 0 when a synproxy is set up.
 
 ---
 
-Using the variable `FIREHOL_TCP_TIMESTAMPS` you can set `net.ipv4.tcp_timestamps`.  FireHOL will automatically set this to 1 when a synproxy a set up.
+Using the variable `FIREHOL_TCP_TIMESTAMPS` you can set `net.ipv4.tcp_timestamps`.  FireHOL will automatically set this to 1 when a synproxy is set up.
 
 ---
 
-Using the variable `FIREHOL_TCP_SYN_COOKIES` you can set `net.ipv4.tcp_syncookies`.  FireHOL will automatically set this to 1 when a synproxy a set up.
+Using the variable `FIREHOL_TCP_SYN_COOKIES` you can set `net.ipv4.tcp_syncookies`.  FireHOL will automatically set this to 1 when a synproxy is set up.
 
 ---
 
