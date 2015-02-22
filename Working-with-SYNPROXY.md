@@ -6,6 +6,12 @@ SYNPROXY is a netfilter module, in the Linux kernel. It is optimized to handle m
 
 The net effect of this, is that the real servers will not notice any change during the attack. The valid TCP connections will pass through and served, while the attack will be stopped at the firewall.
 
+For more information on why you should use a SYNPROXY, check these articles:
+
+- http://rhelblog.redhat.com/2014/04/11/mitigate-tcp-syn-flood-attacks-with-red-hat-enterprise-linux-7-beta/
+- https://r00t-services.net/knowledgebase/14/Homemade-DDoS-Protection-Using-IPTables-SYNPROXY.html
+
+
 ---
 
 ## How it works
@@ -316,4 +322,25 @@ FIREHOL_SYNPROXY_LOG=1
 ```
 
 The  default is disabled (0). If you enable it, every step of the 3-way setup between the client and SYNPROXY and the SYN packet of SYNPROXY towards the real server will be logged by iptables.
+
+---
+
+Using the variable `FIREHOL_CONNTRACK_LOOSE_MATCHING` you can set `net.netfilter.nf_conntrack_tcp_loose`. FireHOL will automatically set this to 0 when a synproxy a set up.
+
+---
+
+Using the variable `FIREHOL_TCP_TIMESTAMPS` you can set `net.ipv4.tcp_timestamps`.  FireHOL will automatically set this to 1 when a synproxy a set up.
+
+---
+
+Using the variable `FIREHOL_TCP_SYN_COOKIES` you can set `net.ipv4.tcp_syncookies`.  FireHOL will automatically set this to 1 when a synproxy a set up.
+
+---
+
+On a busy server, you are adviced to increase the maximum connection tracker entries and its hash table size.
+
+- Using the variable `FIREHOL_CONNTRACK_HASHSIZE` you can set `/sys/module/nf_conntrack/parameters/hashsize`.
+- Using the variable `FIREHOL_CONNTRACK_MAX` you can set `net.netfilter.nf_conntrack_max`.
+
+FireHOL will not alter these variables by itself.
 
