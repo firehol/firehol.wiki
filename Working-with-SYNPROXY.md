@@ -179,11 +179,13 @@ Protect an array of 10 web servers running on 10 other machines in a DMZ (public
 
 ```bash
 ipv4 synproxy input inface eth0 outface eth1 \
-    dst 1.2.3.4 dport 80 dnat to 10.1.1.1-10.1.1.10
+    dst 1.2.3.4 dport 80 dnat to 10.1.1.1-10.1.1.10 persistent
 
 router wan2lan inface eth0 outface eth1
     server http accept dst 10.1.1.1-10.1.1.10
 ```
+
+The above configuration is a load balancer. Requests towards 1.2.3.4 port 80 will be distributed to the 10 web servers with persistance (each client will always see one of them).
 
 ---
 
