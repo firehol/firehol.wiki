@@ -164,7 +164,7 @@ router wan2lan inface eth0 outface eth1
 Protect a web server running on another machine in a DMZ (public IP is 1.2.3.4 on eth0, web server IP is 10.1.1.1 on eth1):
 
 ```bash
-ipv4 synproxy input inface eth0 outface eth1 \
+ipv4 synproxy input inface eth0 \
     dst 1.2.3.4 dport 80 dnat to 10.1.1.1
 
 router wan2lan inface eth0 outface eth1
@@ -178,7 +178,7 @@ Note that we used `input` not `forward`, because the firewall has the IP 1.2.3.4
 Protect an array of 10 web servers running on 10 other machines in a DMZ (public IP is 1.2.3.4 on eth0, web servers IPs are 10.1.1.1 to 10.1.1.10 on eth1):
 
 ```bash
-ipv4 synproxy input inface eth0 outface eth1 \
+ipv4 synproxy input inface eth0 \
     dst 1.2.3.4 dport 80 dnat to 10.1.1.1-10.1.1.10 persistent
 
 router wan2lan inface eth0 outface eth1
