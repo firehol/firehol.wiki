@@ -11,6 +11,7 @@ For more information on why you should use a SYNPROXY, check these articles:
 - http://rhelblog.redhat.com/2014/04/11/mitigate-tcp-syn-flood-attacks-with-red-hat-enterprise-linux-7-beta/
 - https://r00t-services.net/knowledgebase/14/Homemade-DDoS-Protection-Using-IPTables-SYNPROXY.html
 
+SYNPROXY is included in the Linux kernels since version 3.12.
 
 ---
 
@@ -343,4 +344,3 @@ On a busy server, you are adviced to increase the maximum connection tracker ent
 - Using the variable `FIREHOL_CONNTRACK_MAX` you can set `net.netfilter.nf_conntrack_max`.
 
 FireHOL will not alter these variables by itself.
-
