@@ -228,7 +228,8 @@ FireHOL [:] > ipv4 synproxy input inface eth0 dst 1.2.3.4 dport 80 accept
 /usr/bin/iptables -t raw -A PREROUTING -i eth0 -p tcp -d 1.2.3.4 --dport 80 \
     -m tcp --syn -j CT --notrack
 
-# CLIENT->SERVER untracked SYN (or ACK) packet intercepted by SYNPROXY at filter.INPUT
+# CLIENT->SERVER untracked SYN (or ACK) packet intercepted by SYNPROXY at
+# filter.INPUT
 /usr/bin/iptables -t filter -A INPUT -i eth0 -p tcp -d 1.2.3.4 --dport 80 \
     -m conntrack --ctstate INVALID\,UNTRACKED -j SYNPROXY --sack-perm \
     --timestamp --wscale 7 --mss 1460
@@ -243,15 +244,18 @@ FireHOL [:] > ipv4 synproxy input inface eth0 dst 1.2.3.4 dport 80 accept
     -m conntrack --ctstate NEW -m tcp --syn -j MARK \
     --set-mark 0x00002000/0x00002000
 
-# SYNPROXY->SERVER executing action ACCEPT at filter.OUTPUT (the packet will come back - re-routed via lo)
-/usr/bin/iptables -t filter -A SYNPROXY2SERVER_OUT -o lo -p tcp -d 1.2.3.4 --dport 80 -j ACCEPT
+# SYNPROXY->SERVER executing action ACCEPT at filter.OUTPUT
+# (the packet will come back - re-routed via lo)
+/usr/bin/iptables -t filter -A SYNPROXY2SERVER_OUT -o lo -p tcp -d 1.2.3.4 \
+    --dport 80 -j ACCEPT
 
 # SYNPROXY->SERVER executing action ACCEPT after re-route at filter.INPUT
-/usr/bin/iptables -t filter -A SYNPROXY2SERVER_IN -i lo -p tcp -d 1.2.3.4 --dport 80 -j ACCEPT
+/usr/bin/iptables -t filter -A SYNPROXY2SERVER_IN -i lo -p tcp -d 1.2.3.4 \
+    --dport 80 -j ACCEPT
 
 # SERVER->CLIENT droping INVALID ACK
-/usr/bin/iptables -t filter -A OUTPUT -o eth0 -p tcp -s 1.2.3.4 --sport 80 -m conntrack \
-    --ctstate INVALID -m tcp --tcp-flags RST\,ACK ACK -j DROP
+/usr/bin/iptables -t filter -A OUTPUT -o eth0 -p tcp -s 1.2.3.4 --sport 80 \
+    -m conntrack --ctstate INVALID -m tcp --tcp-flags RST\,ACK ACK -j DROP
 
 # SYNPROXY->SERVER enabling routing eth0 <-> lo
 /usr/bin/sysctl -w net.ipv4.conf.lo.rp_filter=0
@@ -266,30 +270,37 @@ FireHOL [:] > ipv4 synproxy input inface eth0 dst 1.2.3.4 dport 80 accept
 FireHOL [:] > ipv4 synproxy input inface eth1 dst 1.2.3.4 dport 80 action TRAP_AND_DROP
 
 # CLIENT->SERVER SYN packet untracking at table 'raw'
-/usr/bin/iptables -t raw -A PREROUTING -i eth1 -p tcp -d 1.2.3.4 --dport 80 -m tcp \
-    --syn -j CT --notrack
+/usr/bin/iptables -t raw -A PREROUTING -i eth1 -p tcp -d 1.2.3.4 --dport 80 \
+    -m tcp --syn -j CT --notrack
 
-# CLIENT->SERVER untracked SYN (or ACK) packet intercepted by SYNPROXY at filter.INPUT
-/usr/bin/iptables -t filter -A INPUT -i eth1 -p tcp -d 1.2.3.4 --dport 80 -m conntrack \
-    --ctstate INVALID\,UNTRACKED -j SYNPROXY --sack-perm --timestamp --wscale 7 --mss 1460
+# CLIENT->SERVER untracked SYN (or ACK) packet intercepted by SYNPROXY at
+# filter.INPUT
+/usr/bin/iptables -t filter -A INPUT -i eth1 -p tcp -d 1.2.3.4 --dport 80 \
+    -m conntrack --ctstate INVALID\,UNTRACKED -j SYNPROXY --sack-perm \
+    --timestamp --wscale 7 --mss 1460
 
 # SYNPROXY->CLIENT SYN+ACK packet at filter.OUTPUT
-/usr/bin/iptables -t filter -A OUTPUT -o eth1 -p tcp -s 1.2.3.4 --sport 80 -m conntrack \
-    --ctstate INVALID\,UNTRACKED -m tcp --tcp-flags SYN\,RST\,ACK SYN\,ACK -j ACCEPT
+/usr/bin/iptables -t filter -A OUTPUT -o eth1 -p tcp -s 1.2.3.4 --sport 80 \
+    -m conntrack --ctstate INVALID\,UNTRACKED -m tcp \
+    --tcp-flags SYN\,RST\,ACK SYN\,ACK -j ACCEPT
 
 # SYNPROXY->SERVER marking SYN packet at mangle.OUTPUT
-/usr/bin/iptables -t mangle -A OUTPUT -o lo -p tcp -d 1.2.3.4 --dport 80 -m conntrack \
-    --ctstate NEW -m tcp --syn -j MARK --set-mark 0x00002000/0x00002000
+/usr/bin/iptables -t mangle -A OUTPUT -o lo -p tcp -d 1.2.3.4 --dport 80 \
+    -m conntrack --ctstate NEW -m tcp --syn -j MARK \
+    --set-mark 0x00002000/0x00002000
 
-# SYNPROXY->SERVER executing action ACCEPT at filter.OUTPUT (the packet will come back - re-routed via lo)
-/usr/bin/iptables -t filter -A SYNPROXY2SERVER_OUT -o lo -p tcp -d 1.2.3.4 --dport 80 -j ACCEPT
+# SYNPROXY->SERVER executing action ACCEPT at filter.OUTPUT
+# (the packet will come back - re-routed via lo)
+/usr/bin/iptables -t filter -A SYNPROXY2SERVER_OUT -o lo -p tcp -d 1.2.3.4 \
+    --dport 80 -j ACCEPT
 
 # SYNPROXY->SERVER executing action TRAP_AND_DROP after re-route at filter.INPUT
-/usr/bin/iptables -t filter -A SYNPROXY2SERVER_IN -i lo -p tcp -d 1.2.3.4 --dport 80 -j TRAP_AND_DROP
+/usr/bin/iptables -t filter -A SYNPROXY2SERVER_IN -i lo -p tcp -d 1.2.3.4 \
+    --dport 80 -j TRAP_AND_DROP
 
 # SERVER->CLIENT droping INVALID ACK
-/usr/bin/iptables -t filter -A OUTPUT -o eth1 -p tcp -s 1.2.3.4 --sport 80 -m conntrack \
-    --ctstate INVALID -m tcp --tcp-flags RST\,ACK ACK -j DROP
+/usr/bin/iptables -t filter -A OUTPUT -o eth1 -p tcp -s 1.2.3.4 --sport 80 \
+    -m conntrack --ctstate INVALID -m tcp --tcp-flags RST\,ACK ACK -j DROP
 
 # SYNPROXY->SERVER enabling routing eth1 <-> lo
 /usr/bin/sysctl -w net.ipv4.conf.eth1.route_localnet=1
@@ -301,9 +312,11 @@ FireHOL [:] > ipv4 synproxy input inface eth1 dst 1.2.3.4 dport 80 action TRAP_A
 The problem is the following iptables lines:
 
 ```sh
-/sbin/iptables -t filter -A SYNPROXY2SERVER_IN -i lo -p tcp -d 1.2.3.4 --dport 80 -j ACCEPT
+/sbin/iptables -t filter -A SYNPROXY2SERVER_IN -i lo -p tcp -d 1.2.3.4 \
+    --dport 80 -j ACCEPT
 
-/sbin/iptables -t filter -A SYNPROXY2SERVER_IN -i lo -p tcp -d 1.2.3.4 --dport 80 -j TRAP_AND_DROP
+/sbin/iptables -t filter -A SYNPROXY2SERVER_IN -i lo -p tcp -d 1.2.3.4 \
+    --dport 80 -j TRAP_AND_DROP
 ```
 
 They are the same with a different action, so only the first one will match. Unfortunately `inface` is not available on the packet sent from SYNPROXY to the real web server.
@@ -313,9 +326,11 @@ They are the same with a different action, so only the first one will match. Unf
 If we just add `src A` and `src B` to each command respectively, what we get is this:
 
 ```sh
-/sbin/iptables -t filter -A SYNPROXY2SERVER_IN -i lo -p tcp -s A -d 1.2.3.4 --dport 80 -j ACCEPT
+/sbin/iptables -t filter -A SYNPROXY2SERVER_IN -i lo -p tcp -s A -d 1.2.3.4 \
+    --dport 80 -j ACCEPT
 
-/sbin/iptables -t filter -A SYNPROXY2SERVER_IN -i lo -p tcp -s B -d 1.2.3.4 --dport 80 -j TRAP_AND_DROP
+/sbin/iptables -t filter -A SYNPROXY2SERVER_IN -i lo -p tcp -s B -d 1.2.3.4 \
+    --dport 80 -j TRAP_AND_DROP
 ```
 
 Now they are different.
