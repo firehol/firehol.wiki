@@ -93,7 +93,7 @@ TRAP_ACTION="DROP"
 
 # create our whitelist
 ipset4 create whitelist hash:net
-ipset4 add whitelist "${PRIVATE_IPS}"
+ipset4 add whitelist "${UNROUTABLE_IPS}"
 ipset4 add whitelist MY_WHITELIST_NET1
 ipset4 add whitelist MY_WHITELIST_NET2
 
