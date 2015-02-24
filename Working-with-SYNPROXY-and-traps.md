@@ -128,7 +128,7 @@ synproxy4 in,pass \
 	dport "${TRAP_PORTS}" action SYN_TRAP_AND_${TRAP_ACTION}
 ```
 
-This configure a SYNPROXY on all the traffic received from the interfaces `${PUBLIC_DEVS}` towards our `${PUBLIC_IPS}`.
+This configures a SYNPROXY on all the traffic received from the interfaces `${PUBLIC_DEVS}` towards our `${PUBLIC_IPS}` to the `${TRAP_PORTS}`.
 
 SYNPROXY will get all this traffic and allow new connections to be established with it (not with the real server on these ports, if any). So, the attacker will think that he actually got connected to a server there. Of course, he/she is only connected to SYNPROXY.
 
