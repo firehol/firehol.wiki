@@ -32,6 +32,16 @@ FireHOL uses the in-kernel connection tracker so that the firewall is **stateful
 
 FireHOL logs all packets indirectly dropped (i.e. not dropped by a statement you specifically requested to drop traffic), so that if something does not work, you can check your kernel logs to find out which packet dropped and why.
 
+
+## IPv4 and IPv6
+
+By default FireHOL will attempt to setup all rules for both IPv4 and IPv6.
+
+You can disable IPv4 or IPv6 by editing `firehol-defaults.conf` and setting `ENABLE_IPV4=0` or `ENABLE_IPV6=0`.
+
+Alternatively, you can prefix any statement with `ipv4` or `ipv6` to have that statement applied only in IPv4 or IPv6 respectively, like this: `interface` should become `ipv4 interface` or `ipv6 interface`.
+
+
 ## The Flow
 
 **The place of all statements in the configuration file is important!**
@@ -369,3 +379,35 @@ redirect to 81 inface ppp+ proto tcp dport 80
 
 The above will send to local port 81 all traffic at is received via `ppp+` for port tcp/80.
 
+## Complete Example
+
+For your home router you will need something like this:
+
+```bash
+# the device that connects you to the internet
+wan="ppp+"
+
+# the device that connects you to your home PCs
+home="eth0"
+
+# have outgoing traffic use the public IP
+masquerade "${wan}"
+
+# fix tcp mss for ppp devices
+tcpmss auto "${wan}"
+
+# our LAN network
+interface "${home}" home
+   policy accept
+
+# our internet interface
+interface "${wan}" world
+   protection strong
+   client all accept
+
+# internet traffic for out LAN PCs
+router world2lan inface "${wan}" outface "${home}"
+   client all accept
+```
+
+Using the above configuration you will be able to use any service on the internet, but as far as the rest of the world is concerned, you do not exist. They will not be able to ping you or use anything on your firewall of home computers.
