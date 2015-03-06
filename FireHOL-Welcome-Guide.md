@@ -385,28 +385,28 @@ For your home router you will need something like this:
 
 ```bash
 # the device that connects you to the internet
-wan="ppp+"
+world="ppp+"
 
 # the device that connects you to your home PCs
 home="eth0"
 
 # have outgoing traffic use the public IP
-masquerade "${wan}"
+masquerade "${world}"
 
 # fix tcp mss for ppp devices
-tcpmss auto "${wan}"
+tcpmss auto "${world}"
 
 # our LAN network
 interface "${home}" home
    policy accept
 
 # our internet interface
-interface "${wan}" world
+interface "${world}" world
    protection strong
    client all accept
 
 # internet traffic for out LAN PCs
-router world2lan inface "${wan}" outface "${home}"
+router world2home inface "${world}" outface "${home}"
    client all accept
 ```
 
