@@ -457,7 +457,7 @@ done
 
 # accept it
 router myrouter ...
-	server myemule accept dst "${WIN7_JP_P2P}"
+	ipv4 server myemule accept dst "${WIN7_JP_P2P}"
 ```
 
 The idea is to keep it small and readable. To give names for everything so that you will not have in front of you list of ports, but names that mean something.
