@@ -379,7 +379,7 @@ redirect to 81 inface ppp+ proto tcp dport 80
 
 The above will send to local port 81 all traffic at is received via `ppp+` for port tcp/80.
 
-## Keep in small and readable
+## Keep it small and readable
 
 To same time and keep the configuration small, you can put many things together in one line.
 
