@@ -497,11 +497,12 @@ interface "${home}" home
 
 # our internet interface
 interface "${world}" world
-   protection strong
+   protection bad-packets
    client all accept
 
 # internet traffic for out LAN PCs
 router world2home inface "${world}" outface "${home}"
+   protection bad-packets
    client all accept
 ```
 
