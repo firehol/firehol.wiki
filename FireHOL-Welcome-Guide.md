@@ -379,6 +379,101 @@ redirect to 81 inface ppp+ proto tcp dport 80
 
 The above will send to local port 81 all traffic at is received via `ppp+` for port tcp/80.
 
+## Keep in small and readable
+
+To same time and keep the configuration small, you can put many things together in one line.
+
+For example, let's say you have this:
+
+```bash
+interface ppp+ world
+	client  all accept
+ 
+    server  dns     accept
+ 
+    server  ping    accept
+ 
+    server  http    accept
+    server  https   accept
+ 
+    server  ntp     accept
+ 
+    server  ssh     accept
+ 
+    server  smtp    accept
+    server  smtps   accept
+    server  pop3    accept
+    server  pop3s   accept
+    server  imap    accept
+    server  imaps   accept
+```
+
+You can write it like this:
+
+```bash
+public_services="dns ping http https ntp ssh smtp smtps pop3 pop3s imap imaps"
+
+interface ppp+ world
+	client all accept
+    server "${public_services}" accept
+```
+
+Similarly if you want to `dnat` multiple ports to a server on your LAN, you can group them together too. For example let's say that you have this:
+
+```bash
+wan="ppp+"
+WIN7_JP_P2P="192.168.0.50"
+
+ipv4 dnat to "${WIN7_JP_P2P}" inface "${wan}" proto tcp dport 4662
+ipv4 dnat to "${WIN7_JP_P2P}" inface "${wan}" proto udp dport 4672
+ipv4 dnat to "${WIN7_JP_P2P}" inface "${wan}" proto tcp dport 64397
+ipv4 dnat to "${WIN7_JP_P2P}" inface "${wan}" proto tcp dport 7037
+ipv4 dnat to "${WIN7_JP_P2P}" inface "${wan}" proto tcp dport 23213
+ipv4 dnat to "${WIN7_JP_P2P}" inface "${wan}" proto tcp dport 25286
+
+router myrouter ...
+	ipv4 client custom p2p_emule   "tcp/4662 udp/4672" default accept  dst "${WIN7_JP_P2P}"
+	ipv4 client custom p2p_pd       tcp/64397 default accept  dst "${WIN7_JP_P2P}"
+	ipv4 client custom p2p_shareex2 tcp/7037  default accept  dst "${WIN7_JP_P2P}"
+	ipv4 client custom p2p_winny2   tcp/23213 default accept  dst "${WIN7_JP_P2P}"
+	ipv4 client custom p2p_winny2p  tcp/25286 default accept  dst "${WIN7_JP_P2P}"
+```
+
+You can write this as:
+
+```bash
+wan="ppp+"
+WIN7_JP_P2P="192.168.0.50"
+
+# define the service
+server_myemule_ports="tcp/4662 udp/4672 tcp/64397 tcp/7037 tcp/23213 tcp/25286"
+client_myemule_ports="default"
+
+# do the nat
+for x in ${server_myemule_ports} # without quotes
+do
+	ipv4 dnat to "${WIN7_JP_P2P}" inface "${wan}" proto ${x/\/*//} dport ${x/*\//}
+done
+
+# accept it
+router myrouter ...
+	server myemule accept dst "${WIN7_JP_P2P}"
+```
+
+The idea is to keep it small and readable. To give names for everything so that you will not have in front of you list of ports, but names that mean something.
+
+## The LOG
+
+FireHOL has been designed to log packets indirectly dropped. This means you will always have some packets dropped. The internet is full of noise, random packets and some of them will eventually reach you.
+
+We suggest to install **ulogd** and set `FIREHOL_LOG_MODE="NFLOG"` at the top of `firehol.conf` or at `firehol-defaults.conf`.
+
+This will totally clear your `dmesg` and kernel logs.
+
+With ulogd, all packets are logged to a dedicated file (check your `/etc/ulogd.conf`, usually NFLOG goes to a file in `/var/log/ulogd` named something like `syslogemu.log` or `ulogd_syslogemu.log`).
+
+
+
 ## Complete Example
 
 For your home router you will need something like this:
@@ -391,7 +486,7 @@ world="ppp+"
 home="eth0"
 
 # have outgoing traffic use the public IP
-masquerade "${world}"
+ipv4 masquerade "${world}"
 
 # fix tcp mss for ppp devices
 tcpmss auto "${world}"
