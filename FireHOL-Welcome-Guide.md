@@ -231,9 +231,9 @@ The best use of a router is to first pick a combination of physical interfaces. 
 
 To pick the input and the output interfaces (`inface` and `outface` in FireHOL lingo) we just need to decide which **side we need to protect**.
 
-Let's say that we have internet on `ppp+` and local hosts on `eth0`. We will want to say `server x accept` for servers running on our local hosts and `client x accept` for clients running on local hosts.
+Let's say that we have internet on `ppp+` (the `+` is a wildcard, meaning any string, so `ppp0,ppp1,...,pppother,...`) and local hosts on `eth0`. We will want to say `server x accept` for servers running on our local hosts and `client x accept` for clients running on local hosts.
 
-To do this, we design a router that **matches the packets from which we need to be protected from**, i.e. **requests going to the hosts we want to protect**, like this:
+To do this, we design a router that **matches the packets which we need to be protected from**, i.e. **requests going to the hosts we want to protect**, like this:
 
 ```bash
 # packets coming from internet towards our LAN
@@ -246,7 +246,7 @@ It is important to do it this way, because if you say `router lan2internet infac
 
 Of course, there are cases where both sides need to be protected. For example, when we have a LAN on `eth0` with client PCs and a LAN on `eth1` with servers. Both should be protected.
 
-The rule however remains: design a router that matches the packets from which you need to be protected from, i.e. **the requests going to the hosts you want to protect**. In this case the key hosts to be protected are your servers, since you don't trust the clients entirely.
+The rule however remains: design a router that matches the packets which you need to be protected from, i.e. **the requests going to the hosts you want to protect**. In this case the key hosts to be protected are your servers, since you don't trust the clients entirely.
 
 Let's see it:
 
@@ -338,7 +338,7 @@ The main use of source NAT is when we route packets for our LANs to the internet
 There are two helpers that support this in FireHOL:
 
 - `masquerade` which dynamically checks the IP the interface is using to find the IP that should be used
-- `snat` which statically assigns an IP we already know
+- `snat` which statically assigns an IP we already know (which is more efficient)
 
 To use `masquerade` just add this at the top of `firehol.conf`:
 
@@ -354,9 +354,11 @@ To use `snat` add something like this:
 snat to 1.2.3.4 outface ppp+
 ```
 
+Both `masquerade` and `snat` support the **optional rule parameters** for fine control.
+
 ### destination NAT
 
-The main use of destination NAT is to divert packets coming to the firewall host, to another server.
+The main use of destination NAT is to divert packets coming to or through the firewall host, to somewhere else.
 
 There are two helpers for destination NAT:
 
@@ -378,6 +380,8 @@ redirect to 81 inface ppp+ proto tcp dport 80
 ```
 
 The above will send to local port 81 all traffic at is received via `ppp+` for port tcp/80.
+
+These commands use the **optional rule parameters**, so it is possible to modify traffic based on criteria of your choosing (i.e. original destination IP address, if you have multiple public IPs).
 
 ## Keep it small and readable
 
