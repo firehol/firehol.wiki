@@ -605,4 +605,39 @@ router world2home inface "${world}" outface "${home}"
    client all accept
 ```
 
-Using the above configuration you will be able to use any service on the internet, but as far as the rest of the world is concerned, you do not exist. They will not be able to ping you or use anything on your firewall of home computers.
+Using the above configuration you will be able to use any service on the internet, but as far as the rest of the world is concerned, you do not exist. They will not be able to ping you or use anything on your firewall or home computers.
+
+## Applying the firewall
+
+To apply a new firewall, run:
+
+```bash
+firehol try
+```
+
+`try` is a special feature that will help you recover if you accidentaly mess the firewall and you get locked out. It will apply the firewall and wait 30 seconds for you to type `commit`. If you don't type `commit` in 30 seconds, it will automatically rollback the firewall, to the state it was before applying it.
+
+In version 3 of FireHOL, firewall activation is atomic. This means the new firewall is applied at once. The whole of it. We call this feature **fast activation**.
+
+## Seeing what FireHOL does
+
+FireHOL has another unique feature. It can show you what it does for each statement. Try it:
+
+```bash
+firehol explain
+```
+
+Then enter these commands:
+
+```bash
+interface eth0 world
+```
+
+then:
+
+```bash
+server smtp accept
+```
+
+FireHOL will generate iptables rules fully commented, for you to understand and audit what it does.
+ 
