@@ -615,7 +615,7 @@ To apply a new firewall, run:
 firehol try
 ```
 
-`try` is a special feature that will help you recover if you accidentaly mess the firewall and you get locked out. It will apply the firewall and wait 30 seconds for you to type `commit`. If you don't type `commit` in 30 seconds, it will automatically rollback the firewall, to the state it was before applying it.
+`try` is a special feature that will help you recover if you accidentally mess the firewall and you get locked out. It will apply the firewall and wait 30 seconds for you to type `commit`. If you don't type `commit` in 30 seconds, it will automatically rollback the firewall, to the state it was before applying it.
 
 In version 3 of FireHOL, firewall activation is atomic. This means the new firewall is applied at once. The whole of it. We call this feature **fast activation**.
 
