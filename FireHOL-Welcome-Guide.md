@@ -621,13 +621,13 @@ In version 3 of FireHOL, firewall activation is atomic. This means the new firew
 
 ## Seeing what FireHOL does
 
-FireHOL has another unique feature. It can show you what it does for each statement. Try it:
+FireHOL has another unique feature. It can show you what it does for each statement. Try it. Run on a terminal:
 
 ```bash
 firehol explain
 ```
 
-Then enter these commands:
+Then, at the FireHOL prompt, enter these commands:
 
 ```bash
 interface eth0 world
@@ -639,5 +639,5 @@ then:
 server smtp accept
 ```
 
-FireHOL will generate iptables rules fully commented, for you to understand and audit what it does.
+FireHOL will generate iptables rules fully commented, for you to review and audit what it does.
  
