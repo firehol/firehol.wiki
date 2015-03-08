@@ -543,7 +543,7 @@ wan="ppp+"
 WIN7_JP_P2P="192.168.0.50"
 
 # define the service
-server_myemule_ports="tcp/4662 udp/4672 tcp/64397 tcp/7037 tcp/23213 tcp/25286"
+server_myemule_ports="tcp/4662,64397,7037,23213,25286 udp/4672"
 client_myemule_ports="default"
 
 # do the nat
