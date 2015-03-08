@@ -4,9 +4,9 @@ Welcome to FireHOL!
 
 We hope you will enjoy running firewalls with FireHOL, as much as we do.
 
-This guide will give a high level overview of how FireHOL works, it will help you understand how it works, how to use, what can be done with it and how.
+This guide will give a high level overview of FireHOL. It will help you understand how it works, how to use it, what can be done with it and how.
 
-This is not a manual. It will not give you all the possible options available. It will not explain all details. The purpose of this document is just to give quick start guide.
+This is not a manual. It will not give you all the possible options available. It will not explain all details. The purpose of this document is just to give a quick start guide.
 
 ## Where is the configuration?
 
@@ -14,11 +14,13 @@ Everything related to FireHOL is placed at `/etc/firehol/`
 
 The main configuration file is `firehol.conf`. Everything about the firewall is there.
 
-There are several defaults about a FireHOL firewall. We have chosen them so that the firewall will be best suited for general use. However, if you need the change these defaults, edit `firehol-defaults.conf`. There are many comments there for every option available.
+There are several defaults about a FireHOL firewall. We have chosen them so that the firewall will be best suited for general use. If you need the change these defaults, edit `firehol-defaults.conf`. There are many comments in this file, for every option available.
 
 All of the settings available in `firehol-defaults.conf` may also be placed at the top of `firehol.conf` (which has higher precedence over `firehol-defaults.conf`). 
 
-`firehol.conf` is a shell script. You can write in it anything you normally you write on a terminal. You can also use variables, conditional statements, loops, etc.
+`firehol.conf` is a shell script. As such, you can write in it anything you normally you write on a terminal. You can also use variables, conditional statements, loops, etc.
+
+We encouage you to make heavy use of **variables**. Try to use variables for assigning names to everything, so that the configuration will be meaningful. After all, what FireHOL is all about, it to have a very meaningful, easy to read place for maintaining your  firewall.
 
 ## Types of firewalls supported
 
@@ -28,18 +30,18 @@ Of course, you may also configure "ALLOW ALL, DENY SOME" firewalls, but we stron
 
 FireHOL generates firewalls that match **both requests and replies, in both directions** of the firewall (in/out and passing in/out).  This is a unique feature of FireHOL, among all other firewall tools available.
 
-FireHOL uses the in-kernel connection tracker so that the firewall is **stateful**. This means the kernel keeps track of all active connections and knows which packets are expected and which are not part of a connection. FireHOL, by default, drops all packets considered as INVALID by the connection tracker.
+FireHOL uses the in-kernel connection tracker so that the firewall is **stateful**. This means the kernel keeps track of all active connections and knows which packets are expected and which are not part of any connection. FireHOL, by default, drops all packets considered as INVALID by the connection tracker.
 
-FireHOL logs all packets indirectly dropped (i.e. not dropped by a statement you specifically requested to drop traffic), so that if something does not work, you can check your kernel logs to find out which packet dropped and why.
+FireHOL logs all packets indirectly dropped (i.e. not dropped by a statement you specifically requested to drop traffic), so that if something does not work, you can check your kernel logs to find out which packet dropped and why (yes, FireHOL also logs **why**, or better, **where** in the config).
 
 
 ## IPv4 and IPv6
 
 By default FireHOL will attempt to setup all rules for both IPv4 and IPv6.
 
-You can disable IPv4 or IPv6 by editing `firehol-defaults.conf` and setting `ENABLE_IPV4=0` or `ENABLE_IPV6=0`.
+You can disable IPv4 or IPv6 by editing `firehol-defaults.conf` and setting `ENABLE_IPV4=0` or `ENABLE_IPV6=0`. Of course either of the two will be automatically disabled if not available on your machine.
 
-Alternatively, you can prefix any statement with `ipv4` or `ipv6` to have that statement applied only in IPv4 or IPv6 respectively, like this: `interface` should become `ipv4 interface` or `ipv6 interface`.
+Alternatively, you can prefix any statement with `ipv4` or `ipv6` to have that statement applied only in IPv4 or IPv6 respectively, like this: `interface` should become `ipv4 interface` or `ipv6 interface`. For interfaces and routers, `server` and `client` statements inherit the IP version of the `interface` or `router` they appear in.
 
 
 ## The Flow
@@ -50,18 +52,52 @@ You should assume there is **a flow** that packets traverse, from the top of the
 
 iptables runs in layers (it has tables like mangle, nat, filter, and within each table it has chains, like PREROUTING, INPUT, FORWARD, OUTPUT, POSTROUTING). For the **same kind of statements** though, FireHOL adds them at the proper place, **in the same order they appear in `firehol.conf`**. So, even if different statements may never interact with each other, statements of the same kind do interact and their order is important.
 
-The flow is also important, because once a statement matches the packet, the next statement of the same kind will most probably not (there are exceptions to this, but this is the general rule).
+The flow is also important, since once a statement matches the packet, the next statement of the same kind will most probably not (there are exceptions to this, but this is the general rule).
 
-For example if you `dnat` traffic from 10.0.0.0/8 and then `dnat` traffic from 10.0.0.1, only the first statement will match a packet from 10.0.0.1. The second will be useless. Similarly, if you define first a catch-all interface and then an interface for each of the interfaces your have, only the first catch-all interface will get all traffic.
+For example if you `dnat` traffic from 10.0.0.0/8 and then `dnat` traffic from 10.0.0.1, only the first statement will match a packet from 10.0.0.1. The second will be useless. Similarly, if you define first a catch-all interface and then an interface for each of the interfaces your have, only the first, the catch-all interface, will get all traffic.
 
 So, **pay attention to the flow, the order of statements**.
 
 
 ## Requests and Replies
 
-In FireHOL, every time you give a statement to match some traffic, you only need to focus on the **requests**, i.e. the initial packet sent from a client to a server.
+In FireHOL, every time you give a statement to match some traffic, you only need to focus on the **requests**, i.e. the initial packet sent from a client to a server. FireHOL will automatically match the replies.
 
-FireHOL will automatically match the replies.
+For `interface` and `router` blocks you define the requests in one direction and FireHOL automatically matches requests in the opposite direction. This is why there is `server` and `client`. Let's see it:
+
+```bash
+interface eth0 lan
+   server smtp accept
+   client http accept
+```
+
+`lan` is just a name. It will be used for logging and provide some readability on the generated iptables rules.
+
+This `interface` matches requests coming in from `eth0` and requests going out to `eth0`. We are not talking about replies. Forget them. Only **requests**.
+ 
+- `server smtp accept` matches requests coming in from `eth0`
+- `client http accept` matches requests going out to `eth0`
+
+The same is true for routers too:
+
+```bash
+router myrouter inface eth0 outface eth1
+   server smtp accept
+   client http accept
+```
+
+`myrouter` is again a name.
+
+This `router` matches requests coming in from `eth0` and going out to `eth1`, but also requests coming in from `eth1` and going out to `eth0`.
+ 
+- `server smtp accept` matches requests coming in from `eth0` and going out to `eth1`
+- `client http accept` matches requests coming in from `eth1` and going out to `eth0`
+
+So:
+
+1. focus only on **requests** and forget everything about replies
+2. **`interface` and `router` match requests on both directions**
+
 
 ## Services
 
@@ -69,7 +105,7 @@ For filtering packets, FireHOL uses **service definitions**, so that for just fi
 
 For example, if you run an http server, you just say `server http accept`, while if you run an http client you say `client http accept`.
 
-You can define your own services too, like this:
+You should define your own services, like this:
 
 ```bash
 server_myhttp_ports="tcp/80,443"
@@ -77,6 +113,13 @@ client_myhttp_ports="default"
 ```
 
 Then, you can use `server myhttp accept` and `client myhttp accept`.
+
+You can put many ports, even with different protocols:
+
+```bash
+server_emule_ports="tcp/4662 udp/4672 tcp/64397 tcp/7037 tcp/23213 tcp/25286"
+client_emule_ports="default"
+```
 
 There are also complex services that require a lot more than just a bunch of server and client ports. To define such complex services you have to write some code, in simple bash scripting. Then you could also use them as above.
 
@@ -87,15 +130,6 @@ By default all FireHOL statements will match all the packets that reach them.
 For example, if you say `server smtp accept`, then all smtp packets in this context will be matched.
 
 You can limit the packets matched by any statement by appending **packet matching rules**. These rules are accepted everywhere, and they are exactly the same. In FireHOL lingo we call these rules **optional rule parameters**.
-
-Most of these parameters accept **multiple values**:
-
- - Enclose all values in quotes and separate them with space. Example `inface "eth0 eth1 eth2"`.
- - Use just a coma, without any space between them, like this: `inface eth0,eth1,eth2`.
-
-Parameters may also be **negated**. To negate a parameter, just put the word `not` before its values, like this: `inface not "eth0 eth1 eth2"`.
-
-Keep in mind however, that you cannot give both positive and negative values for the same parameter at the same statement. You cannot say `inface eth0 not eth1`.
 
 The key supported parameters are shown below. Remember, you only use these to match the **requests**. FireHOL will automatically take care of the replies.
 
@@ -113,6 +147,15 @@ uid|the user id of the process sending this packet (for localhost clients)
 gid|the group id of the process sending this packet (for localhost clients)
 
 Of course, there are many more parameters supported and you can even give custom options you know the underlying iptables system will accept.
+
+Most of these parameters accept **multiple values**:
+
+ - Enclose all values in quotes and separate them with space. Example `inface "eth0 eth1 eth2"`.
+ - Use just a coma, without any space between them, like this: `inface eth0,eth1,eth2`.
+
+Parameters may also be **negated**. To negate a parameter, just put the word `not` before its values, like this: `inface not "eth0 eth1 eth2"`.
+
+Keep in mind however, that you cannot give both positive and negative values for the same parameter at the same statement. You cannot say `inface eth0 not eth1`.
 
 
 ## The building blocks
@@ -138,8 +181,11 @@ We will discuss each of these in detail below.
 
 Think of the interfaces as **zones**:
 
+- you can define one FireHOL interface for every physical interface you have, or
 - you can group many physical interfaces together to one FireHOL interface, or
 - you can split one physical interface to many FireHOL interfaces
+
+So, group or split based on the services used for each. Group multiple interfaces together to manage them all together, as one. Split one interface to have different rules for different subnets in it. 
 
 For example, let's say that you have `eth0` and `eth1` as two physical interfaces that you just want to provide smtp service to both. You can say:
 
@@ -169,18 +215,17 @@ interface eth0 lan
 
 The above uses the **flow**. The `trusted` interface will only process traffic from eth0 and from 10.0.1.0/24. All the other traffic from eth0 will be served by the `lan` interface.
 
-> Remember: FireHOL will take care of the replies. You only need to describe the **requests**.
 
 ### policy
 Every interface has a **policy**.
 
 **The policy says what to do with the packets that did not match any `server` and `client` statements.**
 
-The default is **DROP**, meaning that all packets not specifically allowed will be dropped.
+The default for interfaces is **DROP**, meaning that all packets not specifically allowed will be dropped.
 
-You can also use **REJECT** to deny access but prevent timeouts. You should use **REJECT** on friendly interfaces.
+You can also use **REJECT** to deny access but prevent timeouts. You should use **REJECT** on friendly interfaces, so that your clients will not have timeout when attempting something that is not allowed.
 
-You can use **ACCEPT** to allow all traffic. You can use this on your home LAN, where you don't need a firewall on this side of the host. Keep in mind though, that the connection tracker will be used even in this case. Thus INVALID packets (i.e. packets the kernel connection tracker believes they do not participate on valid connections), will be dropped.
+You can use **ACCEPT** to allow all traffic. You can use this on your home LAN, where you don't need a firewall on this side of the host. Keep in mind though, that the connection tracker will be used even in this case. INVALID packets (i.e. packets the kernel connection tracker believes they do not participate on valid connections), will be dropped (and logged).
 
 You can also use **RETURN**. This make the packets that reach the end of an interface, to continue to the next interface. So the last example above, can be written as:
 
@@ -193,7 +238,7 @@ interface eth0 lan
    server smtp accept
 ```
 
-In this example, the `trusted` interface will get all the packets from eth0 and from 10.0.1.0/24, it will accept the http traffic, but will allow all the packets except http to flow to the next interface. If a packet is not matched at any interface, it will be dropped at the end of the firewall.
+In this example, the `trusted` interface will get all the packets from eth0 and subnet 10.0.1.0/24, it will accept the http traffic, but will allow all the packets except http to flow to the next interface, so that even the subnet 10.0.1.0/24 will get access to smtp. If a packet is not matched at any interface, it will be dropped at the end of the firewall.
 
 You can also define your own actions using the `action` helper. Using your own actions you can setup traps or take different actions for different traffic.
 
@@ -215,6 +260,8 @@ interface any internet
 
 **Routers are used to filter traffic passing through the firewall host.**
 
+Routers do not interfere with interfaces. They are two different things. You can group and split routers in a completely different fashion than interfaces.
+
 Routers can be very confusing at first. Let's see why:
 
 The most basic router block is this:
@@ -223,17 +270,17 @@ The most basic router block is this:
 router alltraffic
 ```
 
-`alltraffic` is just a name. This will match all the routed traffic, from any interface to any other. How can we add `server` and `client` statements to it?
+`alltraffic` is just a name. This will match all the routed traffic, from any interface to any other. Can we add `server` and `client` statements to it?
 
-Well, we can, but we shouldn't!
+**Well, we can, but we shouldn't!**
 
-The best use of a router is to first pick a combination of physical interfaces. The interface the traffic will come in and the interface it will go out. Of course, we only care about the requests (FireHOL will handle the replies).
+The best use of a router is to first pick a combination of physical interfaces. The interface the traffic will come in and the interface it will go out. Of course, we only care about the requests (FireHOL will handle the replies) in both directions.
 
-To pick the input and the output interfaces (`inface` and `outface` in FireHOL lingo) we just need to decide which **side we need to protect**.
+To pick the input and the output interfaces (`inface` and `outface` in FireHOL lingo) we just need to decide **which side we need to protect**.
 
 Let's say that we have internet on `ppp+` (the `+` is a wildcard, meaning any string, so `ppp0,ppp1,...,pppother,...`) and local hosts on `eth0`. We will want to say `server x accept` for servers running on our local hosts and `client x accept` for clients running on local hosts.
 
-To do this, we design a router that **matches the packets which we need to be protected from**, i.e. **requests going to the hosts we want to protect**, like this:
+To do this, we design a router that **matches the packets from which we need to be protected**, i.e. **requests going to the hosts we want to protect**, like this:
 
 ```bash
 # packets coming from internet towards our LAN
@@ -242,11 +289,11 @@ router internet2lan inface ppp+ outface eth0
    server smtp accept dst 10.0.0.2
 ```
 
-It is important to do it this way, because if you say `router lan2internet inface eth0 outface ppp+`, things will be very confusing. It will be very hard for us to describe our smtp server running on 10.0.0.2.
+It is important to do it this way, because if you say `router lan2internet inface eth0 outface ppp+`, things will be very confusing. It will be very hard for you to describe your smtp server running on 10.0.0.2.
 
 Of course, there are cases where both sides need to be protected. For example, when we have a LAN on `eth0` with client PCs and a LAN on `eth1` with servers. Both should be protected.
 
-The rule however remains: design a router that matches the packets which you need to be protected from, i.e. **the requests going to the hosts you want to protect**. In this case the key hosts to be protected are your servers, since you don't trust the clients entirely.
+The rule remains: design a router that matches the packets from which you need to be protected, i.e. **the requests going to the hosts you want to protect**. In this case the key hosts to be protected are your servers, since you don't trust the clients entirely.
 
 Let's see it:
 
@@ -259,7 +306,7 @@ With just the above, only smtp traffic between clients on eth0 and the smtp serv
 
 What if we also run an http server on the clients LAN at IP 10.1.0.32 that we need to access it from the servers LAN?
 
-Of course you can add a client statement like this:
+You can add a client statement like this:
 
 ```bash
 router clients2servers inface eth0 outface eth1
@@ -267,7 +314,7 @@ router clients2servers inface eth0 outface eth1
    client http accept dst 10.1.0.32
 ```
 
-This may be again confusing though in our case. A better solution would be to just add another router in the opposite direction. The default policy on all routers is **RETURN**, so that packets are not dropped by default; they continue to be matched against the other routers available. Let's see it:
+But in this case, this seems to be confusing again. A better solution would be to just add another router in the opposite direction. The default policy on all routers is **RETURN**, so that packets are not dropped by default; they continue to be matched against the other routers available. Let's see it:
 
 ```bash
 router clients2servers inface eth0 outface eth1
@@ -278,6 +325,8 @@ router servers2clients inface eth1 outface eth0
 ```
 
 This seems more appropriate.
+
+Try to pay some attention on how you express your routers. If you do it right, things will be very easy. If the way you have expressed a router makes it difficult for you to add server and client statements, you are doing it wrong.
 
 You may find examples using `route smtp accept`. `route` is a synonym for `server` and can only be used in routers.
 
@@ -301,7 +350,7 @@ router router2 inface eth0 src 10.0.2.0/24 outface eth1
 
 ### policy
 
-The default policy for routers is **RETURN**. This will makes the routed packets checked against all routers defined, and dropped at the end of the firewall if none matches them.
+The default policy for routers is **RETURN**. This makes routed packets be checked against all routers defined, and dropped at the end of the firewall if none matches them.
 
 There is a reason for this default policy. Check this example:
 
@@ -319,7 +368,7 @@ In this example, if the default policy was not RETURN, packets from eth1 to eth0
 
 ## helpers
 
-FireHOL supports many helpers for almost anything that can be done at the firewall level (NAT, MARKs, SYNPROXY, etc).
+FireHOL supports many helpers for almost anything that can be done at the firewall level (NAT, MARKs, transparent proxies, traps, knocks, load balancers, SYNPROXY, etc).
 
 However, the key feature helpers provide is NAT. 
 
@@ -376,16 +425,53 @@ The above, will send all requests that are received via `ppp+` for tcp/80 to ser
 To use `redirect`, add at the top of `firehol.conf` something like this:
 
 ```bash
-redirect to 81 inface ppp+ proto tcp dport 80
+redirect to 80 inface ppp+ proto tcp dport 81
 ```
 
-The above will send to local port 81 all traffic at is received via `ppp+` for port tcp/80.
+The above will send to local port 80 all traffic at is received via `ppp+` for port tcp/81. For this you will need `server http accept` at an interface.
 
 These commands use the **optional rule parameters**, so it is possible to modify traffic based on criteria of your choosing (i.e. original destination IP address, if you have multiple public IPs).
 
+## NAT and filtering
+
+When you NAT, you actually overwrite something on the packet. You change its source or destination IP, its source or destination port, or all of them.
+
+You should remember that for packet filtering to work, you should match with `interface`, `router`, `server` and `client` what **really the traffic is**.
+
+**really** means how the firewall host sees the traffic.
+
+For example, for destination NAT (`dnat` or `redirect`), the actual filtering flow is after the NAT.  For example:
+
+```bash
+dnat to 10.0.0.2 dst 1.2.3.4
+```
+
+Where does the packet **really** go? It was sent to 1.2.3.4, but we diverted it to 10.0.0.2, so it will actually go to 10.0.0.2. This is how to match it in packet filtering.
+
+Things can be a little more complicated when changing ports. For example:
+
+```bash
+redirect to 81 dst 1.2.3.4 inface ppp+ proto tcp dport 80
+```
+
+This sends to port 81 what we receive via ppp+ on tcp/80 for host 1.2.3.4.
+Where does the packet **really** go? To port tcp/81 on localhost. How do we match tcp/81? There is no such service already defined. So we need to add it:
+
+```bash
+server_http81_ports="tcp/81"
+client_http81_ports="default"
+
+redirect to 81 dst 1.2.3.4 inface ppp+ proto tcp dport 80
+
+interface ppp+ world
+	server http81 accept
+```
+
+On the other hand, source NAT can be ignored. It happens after packet filtering and it cannot change the actual flow of the packet.
+
 ## Keep it small and readable
 
-To same time and keep the configuration small, you can put many things together in one line.
+To save time and keep the configuration small, you can put many things together in one line.
 
 For example, let's say you have this:
 
@@ -464,11 +550,13 @@ router myrouter ...
 	ipv4 server myemule accept dst "${WIN7_JP_P2P}"
 ```
 
-The idea is to keep it small and readable. To give names for everything so that you will not have in front of you list of ports, but names that mean something.
+The idea is to keep it small and readable. To give names for everything so that you will not have in front of you lists of ports, but names that mean something.
 
 ## The LOG
 
-FireHOL has been designed to log packets indirectly dropped. This means you will always have some packets dropped. The internet is full of noise, random packets and some of them will eventually reach you.
+FireHOL has been designed to log packets indirectly dropped.
+
+The internet is full of noise, random packets and some of them will eventually reach you. This means you will always have some packets logged.
 
 We suggest to install **ulogd** and set `FIREHOL_LOG_MODE="NFLOG"` at the top of `firehol.conf` or at `firehol-defaults.conf`.
 
