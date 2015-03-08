@@ -20,7 +20,7 @@ All of the settings available in `firehol-defaults.conf` may also be placed at t
 
 `firehol.conf` is a shell script. As such, you can write in it anything you normally you write on a terminal. You can also use variables, conditional statements, loops, etc.
 
-We encouage you to make heavy use of **variables**. Try to use variables for assigning names to everything, so that the configuration will be meaningful. After all, what FireHOL is all about, it to have a very meaningful, easy to read place for maintaining your  firewall.
+We encourage you to make heavy use of **variables**. Try to use variables for assigning names to everything, so that the configuration will be meaningful. After all, what FireHOL is all about, is to have a readable, easy to understand place for maintaining your  firewall.
 
 ## Types of firewalls supported
 
@@ -95,7 +95,7 @@ This `router` matches requests coming in from `eth0` and going out to `eth1`, bu
 
 So:
 
-1. focus only on **requests** and forget everything about replies
+1. focus only on **requests**, forget everything about replies
 2. **`interface` and `router` match requests on both directions**
 
 
@@ -117,8 +117,15 @@ Then, you can use `server myhttp accept` and `client myhttp accept`.
 You can put many ports, even with different protocols:
 
 ```bash
-server_emule_ports="tcp/4662 udp/4672 tcp/64397 tcp/7037 tcp/23213 tcp/25286"
+server_emule_ports="tcp/4662,64397,7037,23213,25286 udp/4672"
 client_emule_ports="default"
+```
+
+or multiple protocols for all ports:
+
+```bash
+server_sip_ports="tcp,udp/5060"
+client_sip_ports="default"
 ```
 
 There are also complex services that require a lot more than just a bunch of server and client ports. To define such complex services you have to write some code, in simple bash scripting. Then you could also use them as above.
@@ -185,7 +192,7 @@ Think of the interfaces as **zones**:
 - you can group many physical interfaces together to one FireHOL interface, or
 - you can split one physical interface to many FireHOL interfaces
 
-So, group or split based on the services used for each. Group multiple interfaces together to manage them all together, as one. Split one interface to have different rules for different subnets in it. 
+Group or split based on the services you will add to its interface. Group multiple interfaces together to manage them all together, as one. Split one interface to have different rules for different subnets in it. 
 
 For example, let's say that you have `eth0` and `eth1` as two physical interfaces that you just want to provide smtp service to both. You can say:
 
