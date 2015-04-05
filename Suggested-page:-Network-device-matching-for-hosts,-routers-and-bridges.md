@@ -349,13 +349,14 @@ There are several reason traffic cannot be matched with `isbridge`:
 
 In all these cases only `physin` may be used normally within iptables. This
 happens because the decision about which actual device to use to send a packet
-happens at a lower layer and later than the `iptables` firewall, so there it
+happens at a lower layer and later than the `iptables` firewall. In `iptables` it
 does not have the necessary knowlege. If a packet is OUTPUT from the `Host`
 there is no `physin` either, much as there is no `inface`.
 
 So how do I control the exact output devices?
-:   If the devices both belong to the same bridge and you can use
-    `isbridge`, do so: everything is fine and will work with
+:   If the devices both belong to the same bridge you are fine.
+
+    If you can use `isbridge`, do so: everything will work with
     `physin` and `physout`.
 
     If you can organise your rules to avoid the need for `physin`
@@ -403,7 +404,8 @@ the mark with the `physdev` to apply the control asked for.
 
 This will reduce the marks available for other purposes, is less efficient
 and adds complexity. If you must have explicit `physout` matching on
-non-bridged traffic, this is the only way to guarantee it.
+non-bridged traffic, this is the only way to guarantee it and FireHOL
+means you need to do almost no configuration to make it happen.
 
 
 Rules Table
