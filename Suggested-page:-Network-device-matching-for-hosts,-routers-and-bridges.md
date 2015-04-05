@@ -26,6 +26,8 @@ and a rules table which shows which parameters can be used to match when:
 * [Hosts](#hosts)
 * [Routers](#routers)
 * [Bridges](#bridges)
+* [Bridge device with routed traffic](#bridge-device-with-routed-traffic)
+* [Matching non-bridged physout](#matching-non-bridged-physout)
 * [Rules table](#rules-table)
 
 If you are new to the concepts you can should each in turn, otherwise
@@ -284,7 +286,7 @@ that apply to you.
            veth0
 vbr0eth2     |       vbr1eth4
    + vbr0 - Host - vbr1 +
-vbr0eth3     |       vbr1eth4
+vbr0eth3     |       vbr1eth5
            veth1
 ~~~~
 
@@ -294,10 +296,10 @@ between `vbr1eth4` and `vbr1eth5`.
 If your traffic is going between a bridged device (e.g. `vbr0eth2`) and the host,
 a regular interface (e.g. `veth0`) or a device on a different bridge (e.g. vbr1eth4)
 it is **not** bridged. If you need to match this sort of traffic, read
-[bridge device with routed traffic][bridge device with routed traffic].
+[bridge device with routed traffic](#bridge-device-with-routed-traffic).
 
 With bridged traffic, `inface` and `outface` will be just one value, say `vbr0`
-if the traffic is between `vbr0eth2` and `vbr0eth3` and it is OK to match
+(if the traffic is between `vbr0eth2` and `vbr0eth3`) and it is OK to match
 on these `inface` and `outface` values. For this reason there are additional
 rule parameters `physin` and `physout` which can match to the devices in a bridge.
 
@@ -322,16 +324,16 @@ You may of course use other optional rule parameters as usual.
 
 Traffic will not match routers or any rules using `isbridge` unless the
 packets genuinely travel over a bridge, even if all the other parameters
-appear to match.
+appear to match. Only use `isbridge` in a router, never in an interface.
 
 FireHOL requires you to explicitly state the matching traffic will be over
 a bridge, since this can change independently of any device names or
 firewall rules. This also means no warning can be provided if you
 specify a bridge incorrectly.
 
-You can freely use `physin` and `physout` on traffic when it is also
-matched with `isbridge`. If you do not want to use `isbridge` you must
-read [bridge device with routed traffic][bridge device with routed traffic]
+Once traffic is matched with `isbridge`, you can freely use `physin` and
+`physout`. If you do not want to use `isbridge` you must read
+[bridge device with routed traffic](#bridge-device-with-routed-traffic)
 to understand what will happen.
 
 
@@ -356,56 +358,52 @@ So how do I control the exact output devices?
     `isbridge`, do so: everything is fine and will work with
     `physin` and `physout`.
 
-    Otherwise, if you want to control traffic from host to a specific
-    bridged device, from a normal device to a specific bridged device
-    or between specific devices belonging to different bridges
-    the traffic is not bridged, it is routed, so there is no `physout`.
+    If you can organise your rules to avoid the need for `physin`
+    and `physout` (perhaps by IP addresses) this is next best.
 
-    It may be simpler to organise your firewall rules to avoid the
-    need for `physout`: use some other criteria, such as IP addresses.
+    Can you just use `physin`? The FireHOL firewall is stateful,
+    all other parameters will need to match and for normal setups
+    it is likely packets will leave on the same interface as they
+    arrived, making this fairly safe. By default FireHOL will
+    not automatically turn `physin` rules into `physout` rules.
 
-    If you must filter on `physout` it is necessary to set marks on
-    the packets, then install `ebtables` (an ethernet-level equivalent
-    to `iptables`) and add rules to match the marks and drop or accept
-    packets as required. FireHOL will help you with this process;
-    see the use of `FIREHOL_USE_EBTABLES` below.
+    Otherwise, FireHOL can help create the behaviour you want by
+    combining iptables functionality with ebtables funtionality
+    automatically. You must ask it to do this for you.
 
-FireHOL cannot know if the devices you specify are part of a bridge
-because the bridge may be set up after the firewall rules, therefore
-you will get no indication if you create a rule which specifies bridge
-matching for devices which are not in the same (or any) bridge.
+To filter on `physout` on non-bridged traffic, FireHOL needs an
+additional tool, [ebtables][ebtables]. This must be installed and
+you should tell FireHOL to use it by setting `FIREHOL_USE_EBTABLES=1`.
+All the work is done [automatically](#matching-non-bridged-physout) but
+the result is less efficient than if you can match in some other way.
 
-When routers (and rules) do not use `isbridge`, FireHOL assumes
-that `physout` will not be available and behaves as follows:
+If you do not set `FIREHOL_USE_EBTABLES` then FireHOL will generate
+an error if you write `physout` on a line without `isbridge`. FireHOL
+will not generate `physout` rules automatically but will warn if it
+thinks it could.
 
--   If `FIREHOL_USE_EBTABLES` is not set, disallows the use of `physout`
-    in non-bridge rules and routers and trying to do so will cause
-    an error.
+If you set `FIREHOL_USE_EBTABLES=0` then FireHOL will generate
+an error if you write `physout` on a line without `isbridge`. FireHOL
+will not generate `physout` rules automatically. No warning is
+generated because you have explicitly chosen this behaviour.
 
-    Automatic `physout` matches from reversing `physin` will not be
-    generated. Instead a warning will be issued:
+Matching non-bridged physout
+----------------------------
 
-        cannot check reverse path of physin - set FIREHOL_USE_EBTABLES
+When `FIREHOL_USE_EBTABLES` is set to `1`, FireHOL looks for `physout`
+rules (explicit or automatically generated) which do not also have
+`isbridge` applied.
 
--   If `FIREHOL_USE_EBTABLES` is set to `0`, the warning is stopped.
-    Use of `physout` is disallowed (and will cause an error)
-    in non-bridge rules and `physout` matches will not be generated
-    automatically when reversing `physin`.
+For each such `physout` value, a mark is allocated and rather than
+trying to filter the traffic in iptables (which is not possible) a
+mark is applied to each matching packet.
 
-    The FireHOL firewall is stateful, all other parameters will need
-    to match and for normal setups it is likely packets will leave
-    on the same interface as they arrived, making this fairly safe.
+For each mark, FireHOL then creates a rule in `ebtables` which associates
+the mark with the `physdev` to apply the control asked for.
 
--   If `FIREHOL_USE_EBTABLES` is set to `1`, create and maintain a set of
-    marks and set up filters in `ebtables`. This will reduce the marks
-    available for other purposes and adds complexity but does guarantee
-    traffic can only leave on the nominated device.
-
-When
-routers and rules are have `isbridge` applied, FireHOL use apply all
-the normal processes to match traffic in the reverse direction,
-e.g. `physin` will be swapped with `physout`.
-
+This will reduce the marks available for other purposes, is less efficient
+and adds complexity. If you must have explicit `physout` matching on
+non-bridged traffic, this is the only way to guarantee it.
 
 
 Rules Table
@@ -472,6 +470,7 @@ Key:
 * bridgd: `isbridged` in FireHOL (`--physdev-is-bridged` in `iptables`)
 * chain - the `iptables` chain in use
 
+
 TODO
 ====
 
@@ -504,3 +503,5 @@ enabled.
 [keyword-firehol-interface]: http://firehol.org/firehol-manual/firehol-interface/
 [keyword-firehol-router]: http://firehol.org/firehol-manual/firehol-router/
 [keyword-firehol-policy]: http://firehol.org/firehol-manual/firehol-policy/
+[keyword-firehol-isbridge]: #
+[ebtables]: http://ebtables.netfilter.org/
