@@ -221,14 +221,14 @@ There is a [flow diagram][nf-flow] showing the order of netfilter processing.
 
 [nf-flow]: http://upload.wikimedia.org/wikipedia/commons/3/37/Netfilter-packet-flow.svg
 
-Routers are checked in order. Processing stops as soon as rule with
-an accept/drop/reject action is found. If a packet does not match any
-rules within a router it proceeds to be checked against subsequent
-routers (unless you change the policy).
+By default, routers are checked in order. When a packet reaches the
+end of a router, processing returns and the next matching router
+is also checked. If a packet does not match any router it will be logged
+and dropped at the end of the firewall.
 
-This allows building more specific rules followed by more general rules.
-If a packet does not match any router it will be logged and dropped at
-the end of the firewall.
+Routers should normally be organised so more specific definitions are
+followed by more general ones to ensure they will all be checked, for
+instance:
 
 ~~~~
 router net2lan inface ppp+ outface veth0
@@ -257,6 +257,14 @@ parameters earlier in the firewall, provided you remember that the
 first rule to match will stop the processing. In general you want
 more specific rules first.
 
+Policy
+------
+You can change the [policy][keyword-firehol-policy] of a router but
+you should take special care since they are designed to work with
+the `return` policy. See the
+[welcome guide](http://firehol.org/guides/firehol-welcome/#policy-1)
+for some more information.
+
 
 Bridges
 =======
@@ -267,28 +275,6 @@ to change.**
 
 A bridge is a network device that forwards all traffic transparently
 between one or more network devices that have been added to it.
-
-Letting {ip,ip6,arp}tables see bridged traffic can be disabled or
-enabled using the appropriate proc entries:
-
-* `/proc/sys/net/bridge/bridge-nf-call-arptables`
-* `/proc/sys/net/bridge/bridge-nf-call-iptables`
-* `/proc/sys/net/bridge/bridge-nf-call-ip6tables`
-
-Also, letting the aforementioned firewall tools see bridged 802.1Q
-VLAN and PPPoE encapsulated packets can be disabled or enabled with
-a proc entry in the same directory:
-
-* `/proc/sys/net/bridge/bridge-nf-filter-vlan-tagged`
-* `/proc/sys/net/bridge/bridge-nf-filter-pppoe-tagged`
-
-These proc entries are just regular files. Writing '1' to the file
-(`echo 1 > file`) enables the specific functionality, while writing
-a '0' to the file disables it. 
-
-To allow FireHOL to see bridged packets, you should ensure
-`bridge-nf-call-iptables` and `bridge-nf-call-ip6tables` are
-enabled.
 
 The complex diagram below shows all possible connections between devices
 in bridging and firewalling setups. You can concentrate on just the parts
@@ -305,27 +291,70 @@ vbr0eth3     |       vbr1eth4
 Bridged traffic is where packets travel between `vbr0eth2` and `vbr0eth3` or
 between `vbr1eth4` and `vbr1eth5`.
 
-In these instances `inface` and `outface` will be just one value, say `vbr0`
-if the traffic is between `vbr0eth2` and `vbr0eth3`. For this reason there
-are additional rule parameters `physin` and `physout` which match
-to the devices in the bridge.
+If your traffic is going between a bridged device (e.g. `vbr0eth2`) and the host,
+a regular interface (e.g. `veth0`) or a device on a different bridge (e.g. vbr1eth4)
+it is **not** bridged. If you need to match this sort of traffic, read
+[bridge device with routed traffic][bridge device with routed traffic].
 
-There is also the possibility of traffic originating from a bridged
-device e.g. `vbr0eth2` (on `vbr0`) as INPUT to the `Host` or FORWARDed
-to a device on a different bridge e.g. `vbr1eth4` or `vbr1eth5` on `vbr1`.
-Or the traffic may come from a normal device e.g. `veth0` to any
-bridge device (`vbr0eth2`, `vbr0eth3`, `vbr1eth4`, `vbr1eth5`). In all
-these cases only `physin` may be used normally.
+With bridged traffic, `inface` and `outface` will be just one value, say `vbr0`
+if the traffic is between `vbr0eth2` and `vbr0eth3` and it is OK to match
+on these `inface` and `outface` values. For this reason there are additional
+rule parameters `physin` and `physout` which can match to the devices in a bridge.
 
-This happens because the decision about which actual device to use
-to send a packet happens at a lower layer and later than the `iptables`
-firewall, so there is no `physout`. If the packet is OUTPUT from
-the `Host` then neither `physin` nor `physout` is defined, since
-additionally there is no input device.
+To match traffic in a bridge use the [isbridge][keyword-firehol-isbridge]
+keyword:
+
+~~~~
+router mybridge1 physin vbr0eth2 physout vbr0eth3 isbridge
+  rules...
+
+router partmatch1 physout vbr0eth2 isbridge
+  rules...
+
+router partmatch2 physin vbr0eth2 isbridge
+  rules...
+
+router alltraffic
+  route snmp accept isbridge
+~~~~
+
+You may of course use other optional rule parameters as usual.
+
+Traffic will not match routers or any rules using `isbridge` unless the
+packets genuinely travel over a bridge, even if all the other parameters
+appear to match.
+
+FireHOL requires you to explicitly state the matching traffic will be over
+a bridge, since this can change independently of any device names or
+firewall rules. This also means no warning can be provided if you
+specify a bridge incorrectly.
+
+You can freely use `physin` and `physout` on traffic when it is also
+matched with `isbridge`. If you do not want to use `isbridge` you must
+read [bridge device with routed traffic][bridge device with routed traffic]
+to understand what will happen.
+
+
+Bridge device with routed traffic
+=================================
+
+There are several reason traffic cannot be matched with `isbridge`:
+
+* The traffic is to or from the Host
+* The traffic is going to or from a non-bridged device
+* The traffic is going to or from a bridge on a different device
+* You want to apply a rule more generally so the above may sometimes be true
+
+In all these cases only `physin` may be used normally within iptables. This
+happens because the decision about which actual device to use to send a packet
+happens at a lower layer and later than the `iptables` firewall, so there it
+does not have the necessary knowlege. If a packet is OUTPUT from the `Host`
+there is no `physin` either, much as there is no `inface`.
 
 So how do I control the exact output devices?
-:   If the devices both belong to the same bridge, everything is
-    fine and will work with `physin` and `physout`.
+:   If the devices both belong to the same bridge and you can use
+    `isbridge`, do so: everything is fine and will work with
+    `physin` and `physout`.
 
     Otherwise, if you want to control traffic from host to a specific
     bridged device, from a normal device to a specific bridged device
@@ -340,31 +369,6 @@ So how do I control the exact output devices?
     to `iptables`) and add rules to match the marks and drop or accept
     packets as required. FireHOL will help you with this process;
     see the use of `FIREHOL_USE_EBTABLES` below.
-
-In order to know that `physout` matching is available, FireHOL
-requires you to explicitly state the matching traffic will be
-over a bridge, since this can change independently of any device
-names or firewall rules:
-
-~~~~
-router mybridge1 physin vbr0eth2 physout vbr0eth3 isbridge
-  rules...
-
-router partmatch1 physout vbr0eth2 isbridge
-  rules...
-
-router partmatch2 physin vbr0eth2 isbridge
-  rules...
-~~~~
-
-You may of course use other optional rule parameters as usual. When
-routers and rules are have `isbridge` applied, FireHOL use apply all
-the normal processes to match traffic in the reverse direction,
-e.g. `physin` will be swapped with `physout`.
-
-Note that traffic will not match routers or any rules using `isbridge`
-unless the packets genuinely travel over a bridge, even if all the
-other parameters appear to match.
 
 FireHOL cannot know if the devices you specify are part of a bridge
 because the bridge may be set up after the firewall rules, therefore
@@ -396,6 +400,12 @@ that `physout` will not be available and behaves as follows:
     marks and set up filters in `ebtables`. This will reduce the marks
     available for other purposes and adds complexity but does guarantee
     traffic can only leave on the nominated device.
+
+When
+routers and rules are have `isbridge` applied, FireHOL use apply all
+the normal processes to match traffic in the reverse direction,
+e.g. `physin` will be swapped with `physout`.
+
 
 
 Rules Table
@@ -461,6 +471,33 @@ Key:
 * p-out: `--physdev-is-out` in `iptables` (not exposed in FireHOL)
 * bridgd: `isbridged` in FireHOL (`--physdev-is-bridged` in `iptables`)
 * chain - the `iptables` chain in use
+
+TODO
+====
+
+*Need to sort out these notes - FireHOL should handle on behalf of the user*
+
+Letting {ip,ip6,arp}tables see bridged traffic can be disabled or
+enabled using the appropriate proc entries:
+
+* `/proc/sys/net/bridge/bridge-nf-call-arptables`
+* `/proc/sys/net/bridge/bridge-nf-call-iptables`
+* `/proc/sys/net/bridge/bridge-nf-call-ip6tables`
+
+Also, letting the aforementioned firewall tools see bridged 802.1Q
+VLAN and PPPoE encapsulated packets can be disabled or enabled with
+a proc entry in the same directory:
+
+* `/proc/sys/net/bridge/bridge-nf-filter-vlan-tagged`
+* `/proc/sys/net/bridge/bridge-nf-filter-pppoe-tagged`
+
+These proc entries are just regular files. Writing '1' to the file
+(`echo 1 > file`) enables the specific functionality, while writing
+a '0' to the file disables it. 
+
+To allow FireHOL to see bridged packets, you should ensure
+`bridge-nf-call-iptables` and `bridge-nf-call-ip6tables` are
+enabled.
 
 
 [firehol-params(5)]: http://firehol.org/firehol-manual/firehol-params/
