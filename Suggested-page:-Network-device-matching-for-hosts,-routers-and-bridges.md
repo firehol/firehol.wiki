@@ -121,9 +121,25 @@ interface wlan0 myotherdev [options...]
 
 You are not restricted to using just one type of matching in a configuration.
 
-Interfaces are checked in order and once a packet has entered a
+Policy
+------
+By default, interfaces are checked in order and once a packet has entered a
 matching FireHOL interface it must be accepted within that set of
-rules or it will be logged and dropped (unless you change the policy).
+rules or it will be logged and dropped.
+
+You can change the [policy][keyword-firehol-policy] of an interface to
+`reject`, `return` or `accept` to change the behaviour.
+
+*   `reject` on the LAN side to inform hosts when a packet is
+    not allowed. This avoids timeouts.
+*   `return` will continue processing with the next matching
+    interface which is one way you can group more specific
+    rules followed by more general ones.
+*   `accept` will create an allowed by default interface. You
+    must `deny` or `reject` any packets you want to block.
+
+See the [welcome guide](http://firehol.org/guides/firehol-welcome/#policy)
+for more information.
 
 
 Routers
@@ -450,3 +466,4 @@ Key:
 [firehol-params(5)]: http://firehol.org/firehol-manual/firehol-params/
 [keyword-firehol-interface]: http://firehol.org/firehol-manual/firehol-interface/
 [keyword-firehol-router]: http://firehol.org/firehol-manual/firehol-router/
+[keyword-firehol-policy]: http://firehol.org/firehol-manual/firehol-policy/
