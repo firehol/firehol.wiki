@@ -27,7 +27,6 @@ and a rules table which shows which parameters can be used to match when:
 * [Routers](#routers)
 * [Bridges](#bridges)
 * [Bridge device with routed traffic](#bridge-device-with-routed-traffic)
-* [Matching non-bridged physout](#matching-non-bridged-physout)
 * [Rules table](#rules-table)
 
 If you are new to the concepts you can should each in turn, otherwise
@@ -340,18 +339,18 @@ to understand what will happen.
 Bridge device with routed traffic
 =================================
 
-There are several reason traffic cannot be matched with `isbridge`:
+There are several reasons why you might not be able to match traffic with `isbridge`:
 
 * The traffic is to or from the Host
 * The traffic is going to or from a non-bridged device
 * The traffic is going to or from a bridge on a different device
 * You want to apply a rule more generally so the above may sometimes be true
 
-In all these cases only `physin` may be used normally within iptables. This
-happens because the decision about which actual device to use to send a packet
-happens at a lower layer and later than the `iptables` firewall. In `iptables` it
-does not have the necessary knowlege. If a packet is OUTPUT from the `Host`
-there is no `physin` either, much as there is no `inface`.
+In all these cases only `physin` may be used to match. This happens because the
+decision about which actual device to use to send a packet happens at a lower
+layer and later than the `iptables` firewall. In `iptables` it does not have
+the necessary knowledge. If a packet is OUTPUT from the `Host` there is
+no `physin` either, much as there is no `inface`.
 
 So how do I control the exact output devices?
 :   If the devices both belong to the same bridge you are fine.
@@ -374,11 +373,11 @@ The best you can do is apply an extra filter with [ebtables][ebtables]
 after the traffic has been permitted in FireHOL.
 
 A broad explanation of how to do this is on [stack overflow][physout-routed].
-Note that ebtables can only accept traffic or drop it silently. The matching
+Note that `ebtables` can only accept traffic or drop it silently. The matching
 cannot be seamless because the decision to accept the traffic must first be
-made in iptables and then unmade.
+made in `iptables` and then unmade.
 
-For these reasons, although the hope is to make it easy to integrate ebtables
+For these reasons, although the hope is to make it easy to integrate `ebtables`
 filtering in FireHOL, it can never be automatically applied within a normal rule.
 
 Rules Table
