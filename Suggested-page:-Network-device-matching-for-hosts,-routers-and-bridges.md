@@ -365,48 +365,21 @@ So how do I control the exact output devices?
     Can you just use `physin`? The FireHOL firewall is stateful,
     all other parameters will need to match and for normal setups
     it is likely packets will leave on the same interface as they
-    arrived, making this fairly safe. By default FireHOL will
-    not automatically turn `physin` rules into `physout` rules.
+    arrived, making this fairly safe. Unlike most parameters with
+    input and output pairs, FireHOL will not automatically turn
+    `physin` rules into `physout` rules.
 
-    Otherwise, FireHOL can help create the behaviour you want by
-    combining iptables functionality with ebtables funtionality
-    automatically. You must ask it to do this for you.
+If you cannot do any of the above you cannot match rules on `physout`.
+The best you can do is apply an extra filter with [ebtables][ebtables]
+after the traffic has been permitted in FireHOL.
 
-To filter on `physout` on non-bridged traffic, FireHOL needs an
-additional tool, [ebtables][ebtables]. This must be installed and
-you should tell FireHOL to use it by setting `FIREHOL_USE_EBTABLES=1`.
-All the work is done [automatically](#matching-non-bridged-physout) but
-the result is less efficient than if you can match in some other way.
+A broad explanation of how to do this is on [stack overflow][physout-routed].
+Note that ebtables can only accept traffic or drop it silently. The matching
+cannot be seamless because the decision to accept the traffic must first be
+made in iptables and then unmade.
 
-If you do not set `FIREHOL_USE_EBTABLES` then FireHOL will generate
-an error if you write `physout` on a line without `isbridge`. FireHOL
-will not generate `physout` rules automatically but will warn if it
-thinks it could.
-
-If you set `FIREHOL_USE_EBTABLES=0` then FireHOL will generate
-an error if you write `physout` on a line without `isbridge`. FireHOL
-will not generate `physout` rules automatically. No warning is
-generated because you have explicitly chosen this behaviour.
-
-Matching non-bridged physout
-----------------------------
-
-When `FIREHOL_USE_EBTABLES` is set to `1`, FireHOL looks for `physout`
-rules (explicit or automatically generated) which do not also have
-`isbridge` applied.
-
-For each such `physout` value, a mark is allocated and rather than
-trying to filter the traffic in iptables (which is not possible) a
-mark is applied to each matching packet.
-
-For each mark, FireHOL then creates a rule in `ebtables` which associates
-the mark with the `physdev` to apply the control asked for.
-
-This will reduce the marks available for other purposes, is less efficient
-and adds complexity. If you must have explicit `physout` matching on
-non-bridged traffic, this is the only way to guarantee it and FireHOL
-means you need to do almost no configuration to make it happen.
-
+For these reasons, although the hope is to make it easy to integrate ebtables
+filtering in FireHOL, it can never be automatically applied within a normal rule.
 
 Rules Table
 ===========
@@ -472,38 +445,10 @@ Key:
 * bridgd: `isbridged` in FireHOL (`--physdev-is-bridged` in `iptables`)
 * chain - the `iptables` chain in use
 
-
-TODO
-====
-
-*Need to sort out these notes - FireHOL should handle on behalf of the user*
-
-Letting {ip,ip6,arp}tables see bridged traffic can be disabled or
-enabled using the appropriate proc entries:
-
-* `/proc/sys/net/bridge/bridge-nf-call-arptables`
-* `/proc/sys/net/bridge/bridge-nf-call-iptables`
-* `/proc/sys/net/bridge/bridge-nf-call-ip6tables`
-
-Also, letting the aforementioned firewall tools see bridged 802.1Q
-VLAN and PPPoE encapsulated packets can be disabled or enabled with
-a proc entry in the same directory:
-
-* `/proc/sys/net/bridge/bridge-nf-filter-vlan-tagged`
-* `/proc/sys/net/bridge/bridge-nf-filter-pppoe-tagged`
-
-These proc entries are just regular files. Writing '1' to the file
-(`echo 1 > file`) enables the specific functionality, while writing
-a '0' to the file disables it. 
-
-To allow FireHOL to see bridged packets, you should ensure
-`bridge-nf-call-iptables` and `bridge-nf-call-ip6tables` are
-enabled.
-
-
 [firehol-params(5)]: http://firehol.org/firehol-manual/firehol-params/
 [keyword-firehol-interface]: http://firehol.org/firehol-manual/firehol-interface/
 [keyword-firehol-router]: http://firehol.org/firehol-manual/firehol-router/
 [keyword-firehol-policy]: http://firehol.org/firehol-manual/firehol-policy/
 [keyword-firehol-isbridge]: #
 [ebtables]: http://ebtables.netfilter.org/
+[physout-routed]: http://serverfault.com/questions/607224/iptables-matching-packets-for-bridged-interface
