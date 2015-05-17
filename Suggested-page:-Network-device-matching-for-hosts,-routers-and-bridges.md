@@ -302,36 +302,46 @@ With bridged traffic, `inface` and `outface` will be just one value, say `vbr0`
 on these `inface` and `outface` values. For this reason there are additional
 rule parameters `physin` and `physout` which can match to the devices in a bridge.
 
-To match traffic in a bridge use the [isbridge][keyword-firehol-isbridge]
+To match traffic in a bridge use the [bridged][keyword-firehol-bridged]
 keyword:
 
 ~~~~
-router mybridge1 physin vbr0eth2 physout vbr0eth3 isbridge
+router mybridge1 bridged physin vbr0eth2 physout vbr0eth3
   rules...
 
-router partmatch1 physout vbr0eth2 isbridge
+router partmatch1 bridged physout vbr0eth2
   rules...
 
-router partmatch2 physin vbr0eth2 isbridge
+router partmatch2 bridged physin vbr0eth2
   rules...
 
 router alltraffic
-  route snmp accept isbridge
+  route snmp accept bridged
 ~~~~
 
 You may of course use other optional rule parameters as usual.
 
-Traffic will not match routers or any rules using `isbridge` unless the
-packets genuinely travel over a bridge, even if all the other parameters
-appear to match. Only use `isbridge` in a router, never in an interface.
+Traffic will not match the optional parameter `bridged` unless the
+packets genuinely travel over a bridge The `bridged` parameter applies
+only to routers, it cannot be used with an interface.
+
+There is also a primary command `bridge` which is a synonym for
+`router ... bridged` e.g.:
+
+~~~~
+bridge mybridge1 physin vbr0eth2 physout vbr0eth3
+  rules...
+~~~~~
+
+Is the same as the preceding definition of `mybridge1`.
 
 FireHOL requires you to explicitly state the matching traffic will be over
 a bridge, since this can change independently of any device names or
 firewall rules. This also means no warning can be provided if you
 specify a bridge incorrectly.
 
-Once traffic is matched with `isbridge`, you can freely use `physin` and
-`physout`. If you do not want to use `isbridge` you must read
+When traffic is matched with `bridged`, you can freely use `physin` and
+`physout`. If you do not want to use `bridged` you must read
 [bridge device with routed traffic](#bridge-device-with-routed-traffic)
 to understand what will happen.
 
@@ -339,9 +349,9 @@ to understand what will happen.
 Bridge device with routed traffic
 =================================
 
-There are several reasons why you might not be able to match traffic with `isbridge`:
+There are several reasons why you might not be able to match traffic with `bridged`:
 
-* The traffic is to or from the Host
+* The traffic is to or from the Host i.e. via an interface
 * The traffic is going to or from a non-bridged device
 * The traffic is going to or from a bridge on a different device
 * You want to apply a rule more generally so the above may sometimes be true
@@ -353,20 +363,18 @@ the necessary knowledge. If a packet is OUTPUT from the `Host` there is
 no `physin` either, much as there is no `inface`.
 
 So how do I control the exact output devices?
-:   If the devices both belong to the same bridge you are fine.
-
-    If you can use `isbridge`, do so: everything will work with
+:   If the devices both belong to the same bridge,
+    use `bridged` and everything will work with
     `physin` and `physout`.
 
     If you can organise your rules to avoid the need for `physin`
     and `physout` (perhaps by IP addresses) this is next best.
 
-    Can you just use `physin`? The FireHOL firewall is stateful,
+    Can you live with just `physin`? The FireHOL firewall is stateful,
     all other parameters will need to match and for normal setups
     it is likely packets will leave on the same interface as they
-    arrived, making this fairly safe. Unlike most parameters with
-    input and output pairs, FireHOL will not automatically turn
-    `physin` rules into `physout` rules.
+    arrived. If you set `FIREHOL_IGNORE_PHYSOUT=1` then FireHOL will
+    simply not emit physout matches.
 
 If you cannot do any of the above you cannot match rules on `physout`.
 The best you can do is apply an extra filter with [ebtables][ebtables]
@@ -399,7 +407,7 @@ Not all combinations are shown and only a single direction of traffic
 is shown for each pair, the remainder are thought to be easy to derive.
 
 ~~~~
---------------------------------------------------------------------------
+--------------------------------------------------------------------------------
 from     to       inface outface physin     physout  bridgd p-in  p-out  chain
 -------- -------- ------ ------- ---------  -------- ------ ----- ------ -------
 veth0    Host     veth0  undef   undef      undef    false  false false  INPUT
@@ -426,7 +434,7 @@ vbr0eth2 vbr0eth3 vbr0   vbr0    vbr0eth2   vbr0eth3 true   true  true   FORWARD
 
 vbr0eth2 vbr1eth4 vbr0   vbr1    vbr0eth2   undef    false  true  false  FORWARD
 
---------------------------------------------------------------------------
+--------------------------------------------------------------------------------
 ~~~~
 
 `undef` means a value cannot be matched normally in `iptables`.
@@ -439,15 +447,15 @@ Key:
 * outface: `outface` value in FireHOL (`--out-interface` in `iptables`)
 * physin: `physin` value in FireHOL (`--physdev-in` in `iptables`)
 * physout: `physout` value in FireHOL (`--physdev-out` in `iptables`)
+* bridgd: `bridged` in FireHOL (`--physdev-is-bridged` in `iptables`)
 * p-in: `--physdev-is-in` in `iptables` (not exposed in FireHOL)
 * p-out: `--physdev-is-out` in `iptables` (not exposed in FireHOL)
-* bridgd: `isbridged` in FireHOL (`--physdev-is-bridged` in `iptables`)
 * chain - the `iptables` chain in use
 
 [firehol-params(5)]: http://firehol.org/firehol-manual/firehol-params/
 [keyword-firehol-interface]: http://firehol.org/firehol-manual/firehol-interface/
 [keyword-firehol-router]: http://firehol.org/firehol-manual/firehol-router/
 [keyword-firehol-policy]: http://firehol.org/firehol-manual/firehol-policy/
-[keyword-firehol-isbridge]: #
+[keyword-firehol-bridged]: #
 [ebtables]: http://ebtables.netfilter.org/
 [physout-routed]: http://serverfault.com/questions/607224/iptables-matching-packets-for-bridged-interface
