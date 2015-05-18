@@ -383,7 +383,7 @@ which is part of a bridge but whose traffic is not actually bridged:
 
 * The traffic is to or from the Host i.e. via an interface
 * The traffic is going to or from a non-bridged device
-* The traffic is going to or from a bridge on a different device
+* The traffic is going to or from a device on a different bridge
 
 In all these cases `bridged` is always false and `physout` is not set. This
 happens because the decision about which actual device to use to send a packet
@@ -487,6 +487,7 @@ Key:
 [keyword-firehol-interface]: http://firehol.org/firehol-manual/firehol-interface/
 [keyword-firehol-router]: http://firehol.org/firehol-manual/firehol-router/
 [keyword-firehol-policy]: http://firehol.org/firehol-manual/firehol-policy/
+[keyword-firehol-bridge]: #
 [keyword-firehol-bridged]: #
 [ebtables]: http://ebtables.netfilter.org/
 [physout-routed]: http://serverfault.com/questions/607224/iptables-matching-packets-for-bridged-interface
