@@ -26,7 +26,7 @@ and a rules table which shows which parameters can be used to match when:
 * [Hosts](#hosts)
 * [Routers](#routers)
 * [Bridges](#bridges)
-* [Bridge device with routed traffic](#bridge-device-with-routed-traffic)
+* [Device in bridge with non-bridged traffic](#device-in-bridge-with-non-bridged-traffic)
 * [Rules table](#rules-table)
 
 If you are new to the concepts you can should each in turn, otherwise
@@ -295,7 +295,7 @@ between `vbr1eth4` and `vbr1eth5`.
 If your traffic is going between a bridged device (e.g. `vbr0eth2`) and the host,
 a regular interface (e.g. `veth0`) or a device on a different bridge (e.g. vbr1eth4)
 it is **not** bridged. If you need to match this sort of traffic, read
-[bridge device with routed traffic](#bridge-device-with-routed-traffic).
+[device in bridge with non-bridged traffic](#device-in-bridge-with-non-bridged-traffic).
 
 With bridged traffic, `inface` and `outface` will be just one value, say `vbr0`
 (if the traffic is between `vbr0eth2` and `vbr0eth3`) and it is OK to match
@@ -342,25 +342,27 @@ specify a bridge incorrectly.
 
 When traffic is matched with `bridged`, you can freely use `physin` and
 `physout`. If you do not want to use `bridged` you must read
-[bridge device with routed traffic](#bridge-device-with-routed-traffic)
+[device in bridge with non-bridged traffic](#device-in-bridge-with-non-bridged-traffic)
 to understand what will happen.
 
 
-Bridge device with routed traffic
-=================================
+Device in bridge with non-bridged traffic
+=========================================
 
-There are several reasons why you might not be able to match traffic with `bridged`:
+There are several reasons why you might want to match traffic from a device
+which is part of a bridge but whose traffic is not actually bridged:
 
 * The traffic is to or from the Host i.e. via an interface
 * The traffic is going to or from a non-bridged device
 * The traffic is going to or from a bridge on a different device
-* You want to apply a rule more generally so the above may sometimes be true
 
-In all these cases only `physin` may be used to match. This happens because the
-decision about which actual device to use to send a packet happens at a lower
-layer and later than the `iptables` firewall. In `iptables` it does not have
-the necessary knowledge. If a packet is OUTPUT from the `Host` there is
-no `physin` either, much as there is no `inface`.
+In all these cases `bridged` is always false and `physout` is not set. This
+happens because the decision about which actual device to use to send a packet
+happens at a lower layer and later than the `iptables` firewall. In `iptables`
+only the bridge (in `inface` and `outface`) is known.
+
+If a packet is OUTPUT from the `Host` there is no `physin` either, much as
+there is no `inface`.
 
 So how do I control the exact output devices?
 :   If the devices both belong to the same bridge,
