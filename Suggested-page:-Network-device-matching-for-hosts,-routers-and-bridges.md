@@ -302,48 +302,77 @@ With bridged traffic, `inface` and `outface` will be just one value, say `vbr0`
 on these `inface` and `outface` values. For this reason there are additional
 rule parameters `physin` and `physout` which can match to the devices in a bridge.
 
-To match traffic in a bridge use the [bridged][keyword-firehol-bridged]
-keyword:
+To match traffic in a bridge, define a [bridge][keyword-firehol-bridge]:
 
 ~~~~
-router mybridge1 bridged physin vbr0eth2 physout vbr0eth3
+bridge mybridge physin vbr0eth2 physout vbr0eth3
   rules...
 
-router partmatch1 bridged physout vbr0eth2
+bridge mypartial physin vbr0eth2
   rules...
 
-router partmatch2 bridged physin vbr0eth2
-  rules...
-
-router alltraffic
-  route snmp accept bridged
-~~~~
-
-You may of course use other optional rule parameters as usual.
-
-Traffic will not match the optional parameter `bridged` unless the
-packets genuinely travel over a bridge The `bridged` parameter applies
-only to routers, it cannot be used with an interface.
-
-There is also a primary command `bridge` which is a synonym for
-`router ... bridged` e.g.:
-
-~~~~
-bridge mybridge1 physin vbr0eth2 physout vbr0eth3
+bridge allbridged
   rules...
 ~~~~~
 
-Is the same as the preceding definition of `mybridge1`.
+Like a router there are no required parameters. You may omit `physin` and/or
+`physout` to just see more of the bridged traffic in one set of rules. You
+may also use other optional rule parameters as usual to restrict what is seen.
 
-FireHOL requires you to explicitly state the matching traffic will be over
-a bridge, since this can change independently of any device names or
+`bridge` is actually a synonym for `router ... bridged` so these uses of the
+[bridged][keyword-firehol-bridged] keyword work the same as the previous
+definitions:
+
+~~~~
+router mybridge bridged physin vbr0eth2 physout vbr0eth3
+  rules...
+
+router mypartial bridged physin vbr0eth2
+  rules...
+
+router allbridged bridged
+  rules...
+~~~~~
+
+Routers see bridged traffic as well as routed traffic, so
+you can also apply [bridged][keyword-firehol-bridged] to
+individual rules:
+
+~~~~
+router somerouter
+  route snmp accept bridged physin vbr0eth2
+  route ntp accept bridged
+~~~~
+
+The `bridged` parameter applies only to routers, it cannot be used
+with an interface.
+
+If you want to prevent normal routers from considering bridged traffic (rather
+than relying on say, `inface` and `outface` values), create your bridge
+definitions first and then set a policy other than return:
+
+~~~~
+bridge ....
+
+bridge ....
+
+bridge final
+  policy drop
+
+router ....
+~~~~
+
+FireHOL requires you to explicitly state if traffic will be over
+a bridge, since this can change independently of device names and
 firewall rules. This also means no warning can be provided if you
 specify a bridge incorrectly.
 
-When traffic is matched with `bridged`, you can freely use `physin` and
-`physout`. If you do not want to use `bridged` you must read
+When traffic is matched as `bridged`, you can freely use `physin` and
+`physout`. If you do not or can not rely on `bridged` (i.e. you
+are using an interface or routing bewteen two different bridges)
+you must read
 [device in bridge with non-bridged traffic](#device-in-bridge-with-non-bridged-traffic)
-to understand what will happen.
+to understand what options are available.
 
 
 Device in bridge with non-bridged traffic
