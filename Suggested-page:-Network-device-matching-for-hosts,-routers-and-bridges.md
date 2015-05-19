@@ -294,19 +294,13 @@ between `vbr1eth4` and `vbr1eth5`.
 
 Normally, FireHOL does not distinguish between bridged and routed traffic,
 other than the `inface` and `outface` will always be the same as each other
-when matching bridged traffic, and will be the bridge e.g. `vbr0` or `vbr1`
-above.
+when matching bridged traffic, and will be the bridge devic e.g. `vbr0`
+or `vbr1` above.
 
 If `inface` and `outface` are different, e.g. if your traffic is going from
-`vbr0eth2` (`inface=vbr0`) to `vbr1eth4` (`inface=vbr1`) it is not bridged.
+`vbr0eth2` (`inface=vbr0`) to `vbr1eth4` (`outface=vbr1`) it is not bridged.
 Likewise, traffic travelling to or from any device not in a bridge (e.g. `veth0`)
 is not bridged.
-
-between a bridged device (e.g. ) and the host,
-a regular interface (e.g. `veth0`) or a device on a different bridge (e.g. `vbr1eth4` in `vbr1`)
-it is **not** bridged. If you need to match this sort of traffic, read
-[device in bridge with non-bridged traffic](#device-in-bridge-with-non-bridged-traffic).
-
 
 If you want to explicitly match bridged or non-bridged traffic, use the
 [bridged][keyword-firehol-bridged] and [notbridged][keyword-firehol-notbridged]
@@ -471,7 +465,7 @@ Key:
 [keyword-firehol-interface]: http://firehol.org/firehol-manual/firehol-interface/
 [keyword-firehol-router]: http://firehol.org/firehol-manual/firehol-router/
 [keyword-firehol-policy]: http://firehol.org/firehol-manual/firehol-policy/
-[keyword-firehol-bridge]: #
+[keyword-firehol-notbridged]: #
 [keyword-firehol-bridged]: #
 [ebtables]: http://ebtables.netfilter.org/
 [physout-routed]: http://serverfault.com/questions/607224/iptables-matching-packets-for-bridged-interface
