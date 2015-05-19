@@ -314,7 +314,7 @@ router mybridged ... bridged
   ...
 
 router all traffic
-  server ntp accept notbriged
+  server ntp accept notbridged
   server snmp accept bridged
 ~~~~
 
@@ -326,7 +326,7 @@ Since with bridged traffic, `inface` and `outface` will be just one value, say `
 (if the traffic is between `vbr0eth2` and `vbr0eth3`) there are additional
 rule parameters `physin` and `physout` which can match to the devices in a bridge.
 These become available once you have marked a router or rule with the
-[bridge][keyword-firehol-bridge] keyword:
+[bridged][keyword-firehol-bridged] keyword:
 
 ~~~~
 router mybridge bridged physin vbr0eth2 physout vbr0eth3
