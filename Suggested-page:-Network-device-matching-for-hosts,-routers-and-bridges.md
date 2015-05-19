@@ -374,29 +374,35 @@ only the bridge (in `inface` and `outface`) is known.
 If a packet is OUTPUT from the `Host` there is no `physin` either, much as
 there is no `inface`.
 
-So how do I control the exact output devices?
-:   Unless your traffic is bridged and marked as such, you cannot
+How do I control the exact output devices?
+
+    Unless your traffic is bridged and marked as such, you cannot
     do this using normal methods.
 
     If you can organise your rules to avoid the need for `physin`
-    and `physout` (perhaps by IP addresses) this is your best option.
+    and `physout` (perhaps by `inface` and `outface` with `src` and
+    `dst` IP addresses) this is your best option.
 
     Can you live with just `physin`? The FireHOL firewall is stateful,
     all other parameters will need to match and for normal setups
     it is likely packets will leave on the same interface as they
-    arrived. Use the optional rule parameter `ignore_physout_match`
-    to tell FireHOL to not emit physout match rules.
+    arrived.
 
-    This works in both `router`s and `interface`s. The normal rule
-    reversals are done, so for a `server` incoming packets will
-    be matched according to `physin` and no checks will be done
-    on `physout`. For a `client` rule, the outgoing packets are
-    not checked whereas the specified `physout` is used as the 
-    value for `physin` to check returned packets.
+    Use the optional rule parameter `ignore_physout_match`
+    to tell FireHOL to not emit physout match rules. It can be
+    applied to individual rules in any `interface` or `router`
+    not marked as bridged.
 
     Note that when `ignore_physout_match` is used, some packets will be
     allowed out with only the return path verified. Please be careful
     to check the generated rules are sufficient for your needs.
+
+    Normal rule reversals are done before `ignore_physout_match` takes
+    effect. For a `server` rule, incoming packets will be matched to `physin`
+    as written and no checks will be done on `physout`, even if
+    it is given. For a `client` rule the value of `physout` is used to
+    check incoming packets returned from the server and any specified
+    `physin` gets ignored.
 
 If you really need to match on `physout`, the best you can do is apply
 an extra filter with [ebtables][ebtables] to drop traffic before it leaves,
