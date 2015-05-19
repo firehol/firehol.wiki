@@ -294,7 +294,7 @@ between `vbr1eth4` and `vbr1eth5`.
 
 Normally, FireHOL does not distinguish between bridged and routed traffic,
 other than the `inface` and `outface` will always be the same as each other
-when matching bridged traffic, and will be the bridge devic e.g. `vbr0`
+when matching bridged traffic, and will be the bridge device e.g. `vbr0`
 or `vbr1` above.
 
 If `inface` and `outface` are different, e.g. if your traffic is going from
