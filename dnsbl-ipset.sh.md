@@ -109,7 +109,7 @@ Please wait some time... pipes are filling up... (this is not a joke)
 
 As you can see it started detecting in just seconds. The IP `183.252.52.160` is marked as `BLACKLIST` with a score of 365, which comes from 15 DNSBLs:
 
-score|result|DNSBL
+score|response|DNSBL
 ----:|:----:|:----
 25|127.0.0.2|dnsbl.justspam.org
 35|127.0.0.2|all.s5h.net
@@ -126,3 +126,19 @@ score|result|DNSBL
 45|127.0.0.2|b.barracudacentral.org
 100|127.0.0.2|hostkarma.junkemailfilter.com
 0|127.0.1.1|hostkarma.junkemailfilter.com
+
+In the configuration file you will set the scores you would like every response to have and information regarding the meaning of each response.
+
+The default scoring that comes with the tool favours dynamic IP users. This means that with the default configuration the tool is trying not to block legit customers even if a few attackers are left running.
+
+The tool has many features:
+
+1. Customizable scoring system. You can set the score for each response of a DNSBL.
+2. You can add or remove DNSBLs.
+2. It will try to be nice with the DNSBLs by rate-limiting the requests it does.
+3. It will throttle (stall) if the DNS is taking too long to respond, to avoid occupying too much resources.
+4. The IPs in the ipset will have a comment stating the score and the DNSBLs that matched it.
+5. The time each IP will be re-checked is configurable (by default a day)
+6. The time each IP will be blacklisted is also configurable (by default a week)
+7. It generates logs for all IPs checked, all the matches found, all the clean and all the bad IPs.
+
