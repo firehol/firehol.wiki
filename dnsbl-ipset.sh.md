@@ -131,6 +131,11 @@ In the configuration file you will set the scores you would like every response 
 
 The default scoring that comes with the tool favours dynamic IP users. This means that with the default configuration the tool is trying not to block legit customers even if a few attackers are left running.
 
+Now it is up to you to decide what are you going to do with the bad IPs. You can `blacklist` them using the FireHOL's `blacklist` helper, or you are `dnat` them to a different web server, or you can just exclude them from the `server` statement.
+
+
+## Features
+
 The tool has many features:
 
 1. Customizable scoring system. You can set the score for each response of a DNSBL.
@@ -142,3 +147,8 @@ The tool has many features:
 6. The time each IP will be blacklisted is also configurable (by default a week)
 7. It generates logs for all IPs checked, all the matches found, all the clean and all the bad IPs.
 
+There is more detailed documentation about its operation, at the top of script.
+
+## Important
+
+Please make sure you don't do more than 100.000 DNSBL queries per day. If you do, most DNSBL's will block you.
