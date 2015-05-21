@@ -35,3 +35,11 @@ This is where `dnsbl-ipset.sh` comes into the picture.
 
 Instead of shutting down your service to find how to defend yourself, you can use this tool to generate a blocklist that most probably will detect all the bad guys. Unfortunately it will include a few (or a lot) legit users in it, depending on how aggressive you want to be.
 
+## How it works
+
+This program will tail the iptables kernel log, extract SRC/DST IP addresses from it, do DNSBL lookups for them, score them and according to this score add them to an ipset. This ipset may be used by a firewall rule to block further access or just redirect the users to a different page instructing them how to contact you for unblocking them.
+
+So, initially an attacker will get access, but after **a few seconds** (after 5-10 seconds according to my tests), his IP might be blocked.
+
+`dnsbl-ipset.sh` itself just manipulates ipsets. **It does not alter your firewall - it does not generate or execute iptables statements**.
+
