@@ -107,4 +107,22 @@ Please wait some time... pipes are filling up... (this is not a joke)
 
 ```
 
+As you can see it started detecting in just seconds. The IP `183.252.52.160` is marked as `BLACKLIST` with a score of 365, which comes from 15 DNSBLs:
 
+score|result|DNSBL
+----:|:----:|:----
+25|127.0.0.2|dnsbl.justspam.org
+35|127.0.0.2|all.s5h.net
+25|127.0.0.2|rbl.megarbl.net
+45|127.0.0.2|z.mailspike.net
+100|127.0.0.3|zen.spamhaus.org
+45|127.0.0.4|zen.spamhaus.org
+-200|127.0.0.11|zen.spamhaus.org
+45|127.0.0.37|all.spamrats.com
+25|127.0.0.2|bl.spamcop.net
+25|127.0.0.2|db.wpbl.info
+25|127.0.0.6|spam.dnsbl.sorbs.net
+25|127.0.0.6|dnsbl.sorbs.net
+45|127.0.0.2|b.barracudacentral.org
+100|127.0.0.2|hostkarma.junkemailfilter.com
+0|127.0.1.1|hostkarma.junkemailfilter.com
