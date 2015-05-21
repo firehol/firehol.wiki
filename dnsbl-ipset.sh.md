@@ -41,5 +41,70 @@ This program will tail the iptables kernel log, extract SRC/DST IP addresses fro
 
 So, initially an attacker will get access, but after **a few seconds** (after 5-10 seconds according to my tests), his IP might be blocked.
 
-`dnsbl-ipset.sh` itself just manipulates ipsets. **It does not alter your firewall - it does not generate or execute iptables statements**.
+`dnsbl-ipset.sh` itself just manipulates ipsets. **It does not alter your firewall - it does not generate or execute iptables statements**. It is up to you to decide how to use the ipset it fills with IPs.
+
+## How to use it
+
+First, install `adnshost` which is part of the `adns` or `adns-tools` package.
+
+Next, `dnsbl-ipset.sh` needs a log to search for IPs and an ipset to list the bad guys.
+
+This what I add in `firehol.conf`:
+
+```bash
+
+   # create the dnsbl ipset
+   ipset4 create dnsbl hash:ip timeout $[86400 * 7] maxelem 500000 prevent_reset_on_restart comment
+
+   # create a new action called AUDIT_ACCEPT
+   # that will log and accept packets
+   action4 AUDIT_ACCEPT \
+        action ACCEPT state NEW log "AUDIT ACCEPT" \
+        next action ACCEPT
+
+   # ... then, later in firehol.conf ...
+   server http AUDIT_ACCEPT
+```
+
+The above will not block anything. We just created an ipset which **we did not** used anywhere and an action that logs a line for each socket it accepts (it does not log every packet - only the first packet of every connection is logged).
+
+Then run `dnsbl-ipset.sh`. It will respond with this:
+
+```txt
+Generated default config file '/etc/firehol/dnsbl-ipset.conf'.
+Please run me again to execute..."
+```
+
+Ok. Now edit `/etc/firehol/dnsbl-ipset.conf` and set the options according to your preference. The important one is the location of the iptables log in your system.
+
+Now run it again. It will not harm. It will generate a number of DNS requests and depending on their replies it will add a few IPs to the `dnsbl` ipset which we didn't use to block or accept anything.
+
+Let's see it:
+
+```bash
+Using ulogd iptables log: /var/log/ulogd/ulogd_syslogemu.log
+Searching for: AUDIT
+
+Please wait some time... pipes are filling up... (this is not a joke)
+ >  IP         182.70.68.149
+ >  IP         124.168.43.200
+ >  IP         112.203.172.174
+ >  IP         109.246.110.247
+ >  IP         59.115.52.206
+ -  CLEAN      182.70.68.149    # score -200 from 1 list: -200/127.0.0.11/zen.spamhaus.org
+ >  IP         107.15.148.16
+ -  CLEAN      124.168.43.200   # score -400 from 2 lists: -200/127.0.0.11/zen.spamhaus.org -200/127.0.0.10/dnsbl.sorbs.net
+ -  CLEAN      112.203.172.174  # score -200 from 1 list: -200/127.0.0.10/zen.spamhaus.org
+ -  CLEAN      109.246.110.247  # not matched by any list
+ >  IP         41.56.225.78
+ -  CLEAN      201.226.156.67   # not matched by any list
+ -  CLEAN      1.34.184.78      # not matched by any list
+ >  IP         83.27.172.27
+ -  CLEAN      59.115.52.206    # score -555 from 4 lists: -200/127.0.0.10/dnsbl.sorbs.net -200/127.0.0.11/zen.spamhaus.org -200/127.0.0.36/all.spamrats.com 45/127.0.0.2/b.barracudacentral.org
+ +  BLACKLIST  183.252.52.160   # score 365 from 15 lists: 25/127.0.0.2/dnsbl.justspam.org 35/127.0.0.2/all.s5h.net 25/127.0.0.2/rbl.megarbl.net 45/127.0.0.2/z.mailspike.net 100/127.0.0.3/zen.spamhaus.org 45/127.0.0.4/zen.spamhaus.org -200/127.0.0.11/zen.spamhaus.org 45/127.0.0.37/all.spamrats.com 25/127.0.0.2/bl.spamcop.net 25/127.0.0.2/db.wpbl.info 25/127.0.0.6/spam.dnsbl.sorbs.net 25/127.0.0.6/dnsbl.sorbs.net 45/127.0.0.2/b.barracudacentral.org 100/127.0.0.2/hostkarma.junkemailfilter.com 0/127.0.1.1/hostkarma.junkemailfilter.com
+ >  IP         46.190.16.176
+ -  CLEAN      92.241.52.245    # score -200 from 1 list: -200/127.0.0.11/zen.spamhaus.org
+
+```
+
 
