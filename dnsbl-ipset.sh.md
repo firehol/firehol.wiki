@@ -66,7 +66,7 @@ This what I add in `firehol.conf`:
    server http AUDIT_ACCEPT
 ```
 
-The above will not block anything. We just created an ipset which **we did not** used anywhere and an action that logs a line for each socket it accepts (it does not log every packet - only the first packet of every connection is logged).
+The above will not block anything. We just created an ipset which **we did not** use anywhere and an action that logs a line for each socket it accepts (it does not log every packet - only the first packet of every connection is logged).
 
 Before running `dnsbl-ipset.sh` we need to add one or more whitelist ipsets. By default the scripts looks for whitelist ipsets named `bogons`, `fullbogons` and `whitelist`. The first 2 can be created by `update-ipsets.sh`, so please use it. In `whitelist` you can put your own IP address range. If you don't want to exclude this or you already have another, please edit `dnsbl-ipset.conf` and set it properly.
 
@@ -129,7 +129,21 @@ score|response|DNSBL
 100|127.0.0.2|hostkarma.junkemailfilter.com
 0|127.0.1.1|hostkarma.junkemailfilter.com
 
-In the configuration file you will set the scores you would like every response to have and information regarding the meaning of each response.
+Let's see the ipset in memory:
+
+```bash
+# ipset list dnsbl
+Name: dnsbl
+Type: hash:ip
+Revision: 2
+Header: family inet hashsize 4096 maxelem 500000 timeout 604800 comment
+Size in memory: 249528
+References: 4
+Members:
+183.252.52.160 timeout 602095 comment "score 365 from 15 lists: 25/127.0.0.2/dnsbl.justspam.org 35/127.0.0.2/all.s5h.net 25/127.0.0.2/rbl.megarbl.net 45/127.0.0.2/z.mailspike.net 100/127.0.0.3/zen.spamhaus.org 45/127.0.0.4/zen.spamhaus.org -200/127.0.0.11/zen.spamhaus.org 45/127.0.0.37/all.spa"
+```
+
+In the configuration file you can set the scores you would like every response to have and information regarding the meaning of each response.
 
 The default scoring that comes with the tool favours dynamic IP users. This means that with the default configuration the tool is trying not to block legit customers even if a few attackers are left running.
 
