@@ -172,9 +172,9 @@ Once you have good results, it is up to you to decide what are you going to do w
 6. The time each IP will be blacklisted is also configurable (by default a week)
 7. It generates logs for all IPs checked, all the matches found, all the clean and all the bad IPs.
 
-You may be afraid that his will generate tons of DNS queries. It will when it starts. But the tool is smart enough to cache what it has already checked, so the rate of DNS queries will drop in just a few minutes.
+You may be afraid that this tool will generate tons of DNS queries. It will when it starts. But the tool is smart enough to cache what it has already checked, so the rate of DNS queries will drop in just a few minutes.
 
-There is more detailed documentation about its operation, at the top of script.
+There is more detailed documentation about its operation, at the top of the script.
 
 ## Important
 
