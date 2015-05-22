@@ -154,7 +154,7 @@ The right procedure of using it, is this:
 1. Run it to just monitor what would have been blacklisted with the current scores on your traffic.
 2. Pick the blacklisted IPs and `whois` them - this will give you an idea of what is blacklisted.
 3. Adapt the scores, possibly whitelist IP ranges you know are good
-4. Flush the `dnsbl` and `dnsbl_cache` ipsets (so that it will start fresh) and
+4. Run it with the `flush` parameter to flush the `dnsbl` and `dnsbl_cache` ipsets (so that it will start fresh) and
 5. Run it again.
 6. Repeat this process until you get satisfactory results.
 
@@ -165,12 +165,13 @@ Once you have good results, it is up to you to decide what are you going to do w
 
 1. Customizable scoring system. You can set the score for each response of a DNSBL.
 2. You can add or remove DNSBLs.
-2. It will try to be nice with the DNSBLs by rate-limiting the requests it does.
-3. It will throttle (stall) if the DNS is taking too long to respond, to avoid occupying too much resources.
-4. The IPs in the `dnsbl` ipset will have a comment stating the score and the DNSBLs that matched it.
-5. The time each IP will be re-checked is configurable (by default a day)
-6. The time each IP will be blacklisted is also configurable (by default a week)
-7. It generates logs for all IPs checked, all the matches found, all the clean and all the bad IPs.
+3. It will try to be nice with the DNSBLs by rate-limiting the requests it does.
+4. It will throttle (stall) if the DNS is taking too long to respond, to avoid occupying too much resources.
+5. The IPs in the `dnsbl` ipset will have a comment stating the score and the DNSBLs that matched it.
+6. The time each IP will be re-checked is configurable (by default a day)
+7. The time each IP will be blacklisted is also configurable (by default a week)
+8. It can run anything you like for each IP to be blacklisted, so that you can make additional checks and decide if you really want this IP blacklisted or not.
+9. It generates logs for all IPs checked, all the matches found, all the clean and all the bad IPs.
 
 You may be afraid that this tool will generate tons of DNS queries. It will when it starts. But the tool is smart enough to cache what it has already checked, so the rate of DNS queries will drop in just a few minutes.
 
