@@ -143,28 +143,39 @@ Members:
 183.252.52.160 timeout 602095 comment "score 365 from 15 lists: 25/127.0.0.2/dnsbl.justspam.org 35/127.0.0.2/all.s5h.net 25/127.0.0.2/rbl.megarbl.net 45/127.0.0.2/z.mailspike.net 100/127.0.0.3/zen.spamhaus.org 45/127.0.0.4/zen.spamhaus.org -200/127.0.0.11/zen.spamhaus.org 45/127.0.0.37/all.spa"
 ```
 
-In the configuration file you can set the scores you would like every response to have and information regarding the meaning of each response.
+In the configuration file you can set the scores you would like each DNSBL response to have and information for the meaning of each response.
 
 The default scoring that comes with the tool favours dynamic IP users. This means that with the default configuration the tool is trying not to block legit customers even if a few attackers are left running.
 
-Now it is up to you to decide what are you going to do with the bad IPs. You can `blacklist` them using the FireHOL's `blacklist` helper, or you are `dnat` them to a different web server, or you can just exclude them from the `server` statement.
+The biggest problem with the false positives is dynamic IP users. The big DNSBLs include hints about this, but their lists are not complete. They know a few ISPs, they don't know others.
+
+The right procedure of using it, is this:
+
+1. Run it to just monitor what would have been blacklisted with the current scores on your traffic.
+2. Pick the blacklisted IPs and `whois` them - this will give an idea of what is blacklisted.
+3. Adapt the scores, possibly whitelist IP ranges you know are good
+4. Flush the `dnsbl` and `dnsbl_cache` ipsets (so that it will start fresh) and
+5. Run it again.
+6. Repeat this process until you get satisfactory results.
+
+Once you have good results, it is up to you to decide what are you going to do with the bad IPs in the `dnsbl` ipset. You can `blacklist` them using the FireHOL's `blacklist` helper, or you can `dnat` them to a different web server, or you can just exclude them from the `server` statement.
 
 
 ## Features
-
-The tool has many features:
 
 1. Customizable scoring system. You can set the score for each response of a DNSBL.
 2. You can add or remove DNSBLs.
 2. It will try to be nice with the DNSBLs by rate-limiting the requests it does.
 3. It will throttle (stall) if the DNS is taking too long to respond, to avoid occupying too much resources.
-4. The IPs in the ipset will have a comment stating the score and the DNSBLs that matched it.
+4. The IPs in the `dnsbl` ipset will have a comment stating the score and the DNSBLs that matched it.
 5. The time each IP will be re-checked is configurable (by default a day)
 6. The time each IP will be blacklisted is also configurable (by default a week)
 7. It generates logs for all IPs checked, all the matches found, all the clean and all the bad IPs.
+
+You may be afraid that his will generate tons of DNS queries. It will when it starts. But the tool is smart enough to cache what it has already checked, so the rate of DNS queries will drop in a matter of minutes.
 
 There is more detailed documentation about its operation, at the top of script.
 
 ## Important
 
-Please make sure you don't do more than 100.000 DNSBL queries per day. If you do, most DNSBL's will block you.
+Please make sure you don't do more than 100.000 DNSBL queries per day. If you do, most DNSBL's will block you. The tools counts them and reports them to you.
