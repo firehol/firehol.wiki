@@ -152,7 +152,7 @@ The biggest problem with the false positives is dynamic IP users. The big DNSBLs
 The right procedure of using it, is this:
 
 1. Run it to just monitor what would have been blacklisted with the current scores on your traffic.
-2. Pick the blacklisted IPs and `whois` them - this will give an idea of what is blacklisted.
+2. Pick the blacklisted IPs and `whois` them - this will give you an idea of what is blacklisted.
 3. Adapt the scores, possibly whitelist IP ranges you know are good
 4. Flush the `dnsbl` and `dnsbl_cache` ipsets (so that it will start fresh) and
 5. Run it again.
@@ -172,7 +172,7 @@ Once you have good results, it is up to you to decide what are you going to do w
 6. The time each IP will be blacklisted is also configurable (by default a week)
 7. It generates logs for all IPs checked, all the matches found, all the clean and all the bad IPs.
 
-You may be afraid that his will generate tons of DNS queries. It will when it starts. But the tool is smart enough to cache what it has already checked, so the rate of DNS queries will drop in a matter of minutes.
+You may be afraid that his will generate tons of DNS queries. It will when it starts. But the tool is smart enough to cache what it has already checked, so the rate of DNS queries will drop in just a few minutes.
 
 There is more detailed documentation about its operation, at the top of script.
 
