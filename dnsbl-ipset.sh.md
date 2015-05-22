@@ -68,6 +68,8 @@ This what I add in `firehol.conf`:
 
 The above will not block anything. We just created an ipset which **we did not** used anywhere and an action that logs a line for each socket it accepts (it does not log every packet - only the first packet of every connection is logged).
 
+Before running `dnsbl-ipset.sh` we need to add one or more whitelist ipsets. By default the scripts looks for whitelist ipsets named `bogons`, `fullbogons` and `whitelist`. The first 2 can be created by `update-ipsets.sh`, so please use it. In `whitelist` you can put your own IP address range. If you don't want to exclude this or you already have another, please edit `dnsbl-ipset.conf` and set it properly.
+
 Then run `dnsbl-ipset.sh`. It will respond with this:
 
 ```txt
