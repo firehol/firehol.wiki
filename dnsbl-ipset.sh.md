@@ -160,6 +160,20 @@ So, even the ipset in memory has all the info to find out why an IP was blacklis
 
 In the configuration file you can set the scores you would like each DNSBL response to have and information for the meaning of each response.
 
+These are the defaults for the current version (they have different values compared to the example above, because they come from a more recent version of the tool):
+
+```bash
+IGNORE="0"              # do not take into account this result
+PROXY="1000"            # a verified open proxy
+EXPLOIT="100"           # a verified exploit
+SPAM="15"               # the host is known to send spam
+SPAMPRO="100"           # a professional spammer
+SPAMWAVE="200"          # participated in a recent spam wave
+DYNAMICIP="-500"        # a dynamic IP
+BADKARMA="300"          # the host is known to have bad karma
+GOODKARMA="-500"        # the host is known to have good karma
+```
+
 > The default scoring that comes with the tool favours dynamic IP users. This means that with the default configuration the tool is trying not to block end users, even if a few attackers are left running.
 
 The biggest problem with the false positives is **dynamic IP users**, where a user with an exploit disconnected and a legit user got the IP he had. The big DNSBLs include hints about this, but their lists are not complete. They know a few ISPs, they don't know others.
