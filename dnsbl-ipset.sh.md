@@ -178,7 +178,9 @@ GOODKARMA="-500"        # the host is known to have good karma
 
 The biggest problem with the false positives is **dynamic IP users**, where a user with an exploit disconnected and a legit user got the IP he had. The big DNSBLs include hints about this, but their lists are not complete. They know a few ISPs, they don't know others.
 
-The right procedure of using it, is this:
+---
+
+The right procedure of using `dnsbl-ipset.sh`, is this:
 
 1. Run it to just monitor what would have been blacklisted with the current scores on your traffic
 2. Pick the blacklisted IPs and `whois` them - this will give you an idea of what is blacklisted. The config has such a whois line commented. Just uncomment it and `dnsbl-ipset.sh` will also `whois` all the IPs it blacklists
