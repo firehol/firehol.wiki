@@ -68,11 +68,10 @@ This what I add in `firehol.conf`:
 
 The above will not block anything. We just created an ipset which **we did not** use anywhere and an action that logs a line for each socket it accepts (it does not log every packet - only the first packet of every connection is logged).
 
-Before running `dnsbl-ipset.sh` we need to add one or more whitelist ipsets. By default the scripts looks for whitelist ipsets named `bogons`, `fullbogons` and `whitelist`. The first 2 can be created by `update-ipsets.sh`, so please use it. In `whitelist` you can put your own IP address range. If you don't want to exclude this or you already have another, please edit `dnsbl-ipset.conf` and set it properly.
+Before running `dnsbl-ipset.sh` we need to add one or more whitelist ipsets. By default the scripts looks for whitelist ipsets named `bogons`, `fullbogons` and `whitelist`. The first 2 can be created by `update-ipsets.sh`, so please use it. In `whitelist` you can put your own IP address range. If you don't want to exclude this or you already have another, please edit `dnsbl-ipset.conf` and set it properly. `dnsbl-ipset.conf` will be created automatically if it does not exist:
 
-Then run `dnsbl-ipset.sh`. It will respond with this:
-
-```txt
+```bash
+# ./dnsbl-ipset.sh
 Generated default config file '/etc/firehol/dnsbl-ipset.conf'.
 Please run me again to execute..."
 ```
@@ -129,6 +128,8 @@ score|response|DNSBL
 100|127.0.0.2|hostkarma.junkemailfilter.com
 0|127.0.1.1|hostkarma.junkemailfilter.com
 
+As you can see, `dnsbl-ipset.sh` gave a different score to each DNSBL response. All the scores for every match are configured in its config file. For example, `127.0.0.11` from `zen.spamhaus.org` is an indication of dynamic IP user, so it got -200. `127.0.0.2` from `hostkarma.junkemailfilter.com` is an indication for very bad IP reputation, so it got 100. The tool will blacklist an IP when the total of all DNSBL that matched an IP, is above 100 (this is also configured in the config file).
+
 Let's see the ipset in memory:
 
 ```bash
@@ -143,16 +144,18 @@ Members:
 183.252.52.160 timeout 602095 comment "score 365 from 15 lists: 25/127.0.0.2/dnsbl.justspam.org 35/127.0.0.2/all.s5h.net 25/127.0.0.2/rbl.megarbl.net 45/127.0.0.2/z.mailspike.net 100/127.0.0.3/zen.spamhaus.org 45/127.0.0.4/zen.spamhaus.org -200/127.0.0.11/zen.spamhaus.org 45/127.0.0.37/all.spa"
 ```
 
+So, even the ipset in memory has all the info to find out why an IP was blacklisted.
+
 In the configuration file you can set the scores you would like each DNSBL response to have and information for the meaning of each response.
 
-The default scoring that comes with the tool favours dynamic IP users. This means that with the default configuration the tool is trying not to block legit customers even if a few attackers are left running.
+> The default scoring that comes with the tool favours dynamic IP users. This means that with the default configuration the tool is trying not to block end users, even if a few attackers are left running.
 
-The biggest problem with the false positives is dynamic IP users. The big DNSBLs include hints about this, but their lists are not complete. They know a few ISPs, they don't know others.
+The biggest problem with the false positives is **dynamic IP users**, where a user with an exploit disconnected and a legit user got the IP he had. The big DNSBLs include hints about this, but their lists are not complete. They know a few ISPs, they don't know others.
 
 The right procedure of using it, is this:
 
-1. Run it to just monitor what would have been blacklisted with the current scores on your traffic.
-2. Pick the blacklisted IPs and `whois` them - this will give you an idea of what is blacklisted.
+1. Run it to just monitor what would have been blacklisted with the current scores on your traffic
+2. Pick the blacklisted IPs and `whois` them - this will give you an idea of what is blacklisted. The config has such a whois line commented. Just uncomment it and `dnsbl-ipset.sh` will also `whois` all the IPs it blacklists
 3. Adapt the scores, possibly whitelist IP ranges you know are good
 4. Run it with the `flush` parameter to flush the `dnsbl` and `dnsbl_cache` ipsets (so that it will start fresh) and
 5. Run it again.
@@ -179,4 +182,4 @@ There is more detailed documentation about its operation, at the top of the scri
 
 ## Important
 
-Please make sure you don't do more than 100.000 DNSBL queries per day. If you do, most DNSBL's will block you. The tools counts them and reports them to you.
+Please make sure you don't do more than 100.000 DNSBL queries per day. If you do, most DNSBL's will block you. The tool counts them and reports them to you.
