@@ -31,6 +31,8 @@ A better application? Probably. If you analyze the data the attackers submit and
 
 This attack is sustained. It will destroy your service if it continues for a long time.
 
+Normally, an attacker will stop when he has not way to execute the attack. If you could somehow find the IPs he is using and block them, after a few days he will stop, since his gets no results from it.
+
 This is where `dnsbl-ipset.sh` comes into the picture.
 
 Instead of shutting down your service to find how to defend yourself, you can use this tool to generate a blocklist that most probably will detect all the bad guys. Unfortunately it will include a few (or a lot) legit users in it, depending on how aggressive you want to be.
