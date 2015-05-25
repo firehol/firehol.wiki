@@ -31,7 +31,7 @@ A better application? Probably. If you analyze the data the attackers submit and
 
 This attack is sustained. It will destroy your service if it continues for a long time.
 
-Normally, an attacker will stop when he has not way to execute the attack. If you could somehow find the IPs he is using and block them, after a few days he will stop, since his gets no results from it.
+Normally, the attacker will stop when he has no way to execute the attack. If you could somehow find the IPs he is using and block them, after a few days he will stop.
 
 This is where `dnsbl-ipset.sh` comes into the picture.
 
