@@ -128,7 +128,7 @@ score|response|DNSBL
 100|127.0.0.2|hostkarma.junkemailfilter.com
 0|127.0.1.1|hostkarma.junkemailfilter.com
 
-As you can see, `dnsbl-ipset.sh` gave a different score to each DNSBL response. All the scores for every match are configured in its config file. For example, `127.0.0.11` from `zen.spamhaus.org` is an indication of dynamic IP user, so it got -200. `127.0.0.2` from `hostkarma.junkemailfilter.com` is an indication for very bad IP reputation, so it got 100. The tool will blacklist an IP when the total of all DNSBL that matched an IP, is above 100 (this is also configured in the config file).
+`dnsbl-ipset.sh` gave a different score to each DNSBL response. All the scores for every match are configured in its config file. For example, `127.0.0.11` from `zen.spamhaus.org` is an indication of dynamic IP user, so it got -200. `127.0.0.2` from `hostkarma.junkemailfilter.com` is an indication for very bad IP reputation, so it got 100. The tool will blacklist an IP when the total of all DNSBL that matched an IP, is above 100 (this is also configured in the config file).
 
 Let's see the ipset in memory:
 
