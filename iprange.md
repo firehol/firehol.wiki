@@ -1,0 +1,197 @@
+# iprange
+
+In the FireHOL source tree, in the `contrib` directory, there is a tool called `iprange`. This tool is capable of managing sets of IPs.
+
+Features:
+
+- can read any kind of IP address (one per line):
+  - a.b.c.d (like 1.2.3.4)
+  - a.b.c.d/prefix (like 1.2.3.0/24)
+  - a.b.c.d/netmask (like 1.2.3.0/255.255.255.0)
+
+- it also supports abbreviations like:
+ - a.b (like 10.1 which is 10.0.0.1)
+ - a.b.c (like 10.1.1 which is 10.1.0.1)
+ - the above can also include /prefix or /netmask
+
+- can read any kind of IP ranges (one per line):
+  - a.b.c.d - e.f.g.h (like 1.2.3.0 - 1.2.3.255)
+  - a.b.c.d/prefix - e.f.g.h/prefix (like 1.2.3.0/24 - 1.2.4.0/24)
+  - a.b.c.d/netmask - e.f.g.h/netmask (like 1.2.3.0/255.255.255.0 - 1.2.4.0/255.255.255.0)
+
+- IP address conversion is done with `inet_aton()` (check the man page), which also accepts octal (be careful: IPs with components starting with zero, are considered octal) or hex (starting with `0x`).
+
+- abbreviations, prefixes and masks may also appear on the same line (like 1.2.2.0/24 - 1.2.3.0/255.255.255.0)
+
+- all of the above formats can co-exist on the same file
+
+- it can read from stdin and / or any number of files given on the command line
+
+- it is super fast, for 1 million lines, it will need less than a second
+
+- it considers as comments anything after a ` # ` or a ` ; `
+
+- it supports these modes of operation
+
+  - **merge** or **optimize**, all the files are merged and the result is printed
+  - **reduce**, all files are merged, but the result is processed in order to reduce the number of unique subnets generated. This is very useful of netfilter/iptables ipsets where the number of different subnets in an ipset affect the kernel performance.
+  - **compare**, where all files are compared with one another and the result is printed in csv
+  - **compare first**, where the first file is compared with all the other files given, and the result is printed in csv
+  - **count**, where all the files are merged, and just a few statistics are printed
+  - **count all**, like **count** but the files are not merged, one line of statistics is printed per file
+
+You can find all the options it supports by running it with `-h`:
+
+```bash
+# iprange -h
+
+iprange
+manage IP ranges
+
+Original,   Copyright (C) 2003 Gabriel L. Somlo
+Adapted,    Copyright (C) 2004 Paul Townsend
+Refactored, Copyright (C) 2015 Costa Tsaousis for FireHOL
+License: GPL
+
+Usage: iprange [options] file1 file2 file3 ...
+
+options:
+        --optimize or --combine or --merge or -J
+                > enables IPSET_COMBINE mode
+                merge all files and print the merged set
+                this is the default
+
+        --ipset-reduce PERCENT
+                > enables IPSET_REDUCE mode
+                merge all files and print the merged set
+                but try to reduce the number of prefixes (subnets)
+                found, while allowing some increase in entries
+                the PERCENT is how much percent to allow
+                increase of the entries in order to reduce the
+                prefixes (subnets)
+                (the internal default PERCENT is 20)
+                (use -v to see exactly what it does)
+
+        --ipset-reduce-min-accepted ENTRIES
+                > enables IPSET_REDUCE mode
+                allow increasing the entries above PERCENT, if
+                they are below ENTRIES
+                (the internal default ENTRIES is 16384)
+
+        --compare
+                > enables IPSET_COMPARE mode
+                compare all files with all other files
+                the output is CSV formatted
+                add --header to get the CSV header too
+
+        --compare-first
+                > enables IPSET_COMPRARE_FIRST mode
+                comprare the first file with all other files
+                the output is CSV formatted
+                add --header to get the CSV header too
+
+        --count-unique or -C
+                > enables IPSET_COUNT_UNIQUE mode
+                merge all files and print its counts
+                the output is CSV formatted
+                add --header to get the CSV header too
+
+        --count-unique-all
+                > enables IPSET_COUNT_UNIQUE_ALL mode
+                print counts for each file
+                the output is CSV formatted
+                add --header to get the CSV header too
+
+        --print-ranges or -j
+                print IP ranges (A.A.A.A-B.B.B.B)
+                the default is to print CIDRs (A.A.A.A/B)
+                it only applies when the output is not CSV
+
+        --print-single-ips or -1
+                print single IPs
+                this can produce large output
+                the default is to print CIDRs (A.A.A.A/B)
+                it only applies when the output is not CSV
+
+        --header
+                when the output is CSV, print the header line
+                the default is to not print the header line
+
+        --dont-fix-network
+                by default, the network address of all CIDRs
+                is used (i.e. 1.1.1.17/24 is read as 1.1.1.0/24)
+                this option disables this feature
+                (i.e. 1.1.1.17/24 is read as 1.1.1.17-1.1.1.255)
+
+        --min-prefix N
+                do not generate prefixes larger than N
+                i.e. if N is 24 then /24 to /32 entries will be
+                     generated (a /16 network will be generated
+                     using multiple /24 networks)
+                this is useful to optimize netfilter/iptables
+                ipsets, where each different prefix increases the
+                lookup time for each packet, but the number of
+                entries in the ipset do not affect its performance
+                with this setting more entries will be produced
+                to accomplish the same match
+
+        --has-compare
+                exits with 0
+                older versions of iprange will exit with 1
+                use this option in scripts to find if this
+                version of iprange is present in a system
+
+        -v
+                be verbose on stderr
+
+        --help or -h
+                print this message
+
+        fileN
+                a filename or - for stdin
+                each filename can be followed by [as NAME]
+                to change its name on the CSV output
+
+                if no filename is given, stdin is assumed
+
+                the files may contain:
+                 - comments starting with # or ;
+                 - one IP per line (without mask)
+                 - a CIDR per line (A.A.A.A/B)
+                 - an IP range per line (A.A.A.A - B.B.B.B)
+                 - a CIDR range per line (A.A.A.A/B - C.C.C.C/D)
+                   the range is calculated as the network address
+                   of A.A.A.A/B to the broadcast address of C.C.C.C/D
+                   (this is affected by --dont-fix-network)
+                 - CIDRs can be given in either prefix or netmask
+                   format in all cases (including ranges)
+                 - spaces and empty lines are ignored
+
+                any number of files can be given
+
+```
+
+## why to use it over any other aggregate
+
+- simpler
+- supports many input formats, all together in the same file
+- faster, actually a lot faster (thanks to the original design by Gabriel Somlo)
+- can reduce the subnets/prefixes to produce high-performing netfilter/iptables ipsets
+- can compare files with IPs to find if they overlap and to what degree
+
+## Reducing ipsets
+
+This is the more interesting, so a small demonstration is needed.
+
+netfilter/iptables ipsets are a very effective way of managing lists of IPs for firewall use. ipsets are super fast. Actually the number of entries in an ipset do not affect its performance.
+
+You can create ipsets than can contain IP subnets (`hash:net`). These ipsets have a little overhead over the plain `hash:ip`. For each different subnet mask in the set, another lookup is made. So if you have an ipset that has all the possible IPv4 subnets, up to 30 lookups have to be made for a single IP check.
+
+`iprange` solves this problem by reducing the subnets in any given subnet. For example, instead for one entry with /23, it can produce two entries with /24. The result is the same. The final unique number the ipset matches is the same. But the subnets are reduced, of course by adding more entries to it, thus improving the performance of the firewall.
+
+Let's see it.
+
+I'll use the netset with all the IPs in Greece, as updated by 
+
+
+
