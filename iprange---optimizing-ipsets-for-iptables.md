@@ -311,6 +311,7 @@ Let's try this on the Greece netset we used before:
 
 ```bash
 # iprange -v --ipset-reduce 20 --ipset-reduce-entries 50000 /etc/firehol/ipsets/geolite2_country/country_gr.netset >/dev/null
+
 # lots of output due to -v (verbose)
 
 Eliminated 16 out of 18 prefixes (2 remain in the final set).
@@ -323,3 +324,64 @@ Total 25522 entries generated
 
 Now that we increased the maximum entries to 50.000, `iprange` eliminated another subnet.
 
+Let's now check a big netset:
+
+```bash
+# iprange -v /etc/firehol/ipsets/ib_bluetack_level1.netset >/dev/null
+iprange: Loading from /etc/firehol/ipsets/ib_bluetack_level1.netset
+iprange: Optimizing combined ipset
+iprange: Printing combined ipset
+
+Break down by prefix:
+        - prefix /7 counts 5 entries
+        - prefix /8 counts 15 entries
+        - prefix /9 counts 1 entries
+        - prefix /10 counts 4 entries
+        - prefix /11 counts 10 entries
+        - prefix /12 counts 24 entries
+        - prefix /13 counts 52 entries
+        - prefix /14 counts 143 entries
+        - prefix /15 counts 484 entries
+        - prefix /16 counts 1674 entries
+        - prefix /17 counts 191 entries
+        - prefix /18 counts 311 entries
+        - prefix /19 counts 674 entries
+        - prefix /20 counts 1094 entries
+        - prefix /21 counts 1309 entries
+        - prefix /22 counts 2328 entries
+        - prefix /23 counts 4771 entries
+        - prefix /24 counts 17419 entries
+        - prefix /25 counts 4854 entries
+        - prefix /26 counts 8162 entries
+        - prefix /27 counts 18085 entries
+        - prefix /28 counts 32604 entries
+        - prefix /29 counts 94454 entries
+        - prefix /30 counts 395 entries
+        - prefix /31 counts 4377 entries
+        - prefix /32 counts 24869 entries
+Total 218309 entries generated
+```
+
+It is big. 218.309 entries, using 26 subnets.
+Optimization:
+
+```bash
+# iprange -v --ipset-reduce 20 --ipset-reduce-entries 50000 /etc/firehol/ipsets/ib_bluetack_level1.netset >/dev/null
+
+# lots of output due to -v (verbose)
+
+Eliminated 18 out of 26 prefixes (8 remain in the final set).
+
+Break down by prefix:
+        - prefix /16 counts 11118 entries
+        - prefix /20 counts 5214 entries
+        - prefix /24 counts 46745 entries
+        - prefix /26 counts 17870 entries
+        - prefix /27 counts 18085 entries
+        - prefix /28 counts 32604 entries
+        - prefix /29 counts 94454 entries
+        - prefix /32 counts 35203 entries
+Total 261293 entries generated
+```
+
+It eliminated 18 of the 26 subnets, by increasing the entries from 218.309 to 261.293.
