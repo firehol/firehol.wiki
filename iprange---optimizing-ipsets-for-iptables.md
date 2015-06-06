@@ -228,7 +228,7 @@ It has 406 subnets in it and as you can see it uses 18 prefixes. Adding this to 
 Let's optimize it:
 
 ```bash
-# iprange -v /etc/firehol/ipsets/geolite2_country/country_gr.netset >/dev/null --ipset-reduce 20
+# iprange -v --ipset-reduce 20 /etc/firehol/ipsets/geolite2_country/country_gr.netset >/dev/null
 iprange: Loading from /etc/firehol/ipsets/geolite2_country/country_gr.netset
 iprange: Optimizing combined ipset
 iprange: Printing combined ipset
