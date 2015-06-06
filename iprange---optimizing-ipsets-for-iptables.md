@@ -187,7 +187,7 @@ netfilter/iptables ipsets are a very effective way of managing lists of IPs for 
 
 You can also create ipsets than can contain IP subnets (`hash:net` - I call them netsets). These ipsets have a little overhead over the plain `hash:ip`. For each different subnet mask in the set, another lookup is made. So if you have an ipset that has all the possible IPv4 subnets, up to 31 lookups have to be made for a single IP check.
 
-`iprange` solves this problem by reducing the subnets in any given subnet. For example, instead for one entry with /23, it can produce two entries with /24. The result is the same. The final unique number the ipset matches is the same. But the subnets are reduced, of course by adding more entries to it, thus improving the performance of the firewall.
+`iprange` solves this problem by reducing the subnets in any given netset. For example, instead for one entry with /23, it can produce two entries with /24. The result is the same. The final unique number of IPs the ipset matches is the same. But the subnets are reduced, of course by adding more entries to it, thus improving the performance of the firewall.
 
 Let's see it.
 
