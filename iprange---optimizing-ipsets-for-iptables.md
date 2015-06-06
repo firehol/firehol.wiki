@@ -196,6 +196,16 @@ I'll use the netset with all the IPs in Greece, as updated by FireHOL program `u
 This are the metadata for this netset:
 
 ```bash
+# iprange /etc/firehol/ipsets/geolite2_country/country_gr.netset -C --header
+entries,unique_ips
+406,6304132
+```
+
+So, it has 406 entries and 6.3 million unique IPs.
+
+Let's see a break down per subnet. The following command requests an **optimize** but we added `-v` to get some more info:
+
+```bash
 # iprange -v /etc/firehol/ipsets/geolite2_country/country_gr.netset >/dev/null
 iprange: Loading from /etc/firehol/ipsets/geolite2_country/country_gr.netset
 iprange: Optimizing combined ipset
@@ -223,7 +233,7 @@ Break down by prefix:
 Total 406 entries generated
 ```
 
-It has 406 subnets in it and as you can see it uses 18 prefixes. Adding this to your firewall and your will have your kernel do 18 lookups for every packet it checks against it.
+As you can see it uses 18 prefixes. Adding this to your firewall and your will have your kernel do 18 lookups for every packet it checks against it.
 
 Let's optimize it:
 
@@ -267,4 +277,49 @@ Break down by prefix:
 Total 4326 entries generated
 ```
 
-Wow! now it has only 3 different subnets. Of course now it has 4.326 entries, but this is not a problem for the kernel.
+Now it has only 3 different subnets so the kernel will do only 3 lookups. Of course now it has 4.326 entries, but this is not a problem for the kernel.
+
+There are 2 options for you to tweak:
+
+- `--ipset-reduce PERCENT`
+- `--ipset-reduce-entries ENTRIES`
+
+You enable **ipset reduce** mode if you give any of the two options. The default `PERCENT` is 20, the default `ENTRIES` is 16384.
+
+This is what these options do:
+
+`iprange` before it attempts to reduce a netset, tried to find the **maximum acceptable entries** the resulting set should have. This is necessary, because otherwise, the optimal would be to generate 6.3 million entries with /32, which is too big (the kernel will probably handle it, but every operation on it will be very slow).
+
+To figure out the **maximum acceptable entries**, `ipset` takes the **maximum** of these two:
+
+1. The current size of the ipset increased by PERCENT %
+2. The number of ENTRIES given
+
+The **maximum** of the two is the **maximum acceptable entries** of the netset.
+
+You can give both options at the same time. If you don't give one of the two the internal defaults will be used (PERCENT = 20%, ENTRIES = 16384).
+
+These options have been designed in such a way that you will get acceptable results in all sizes of netsets. For example, you can always call `iprange` like this:
+
+```bash
+# iprange --ipset-reduce 20 --ipset-reduce-entries 50000 FILENAME
+```
+
+A small netset, like the country IPs we saw before, will be scaled up to 50.000 entries, while a huge netset with let's say 200.000 entries will be scaled up to 240.000 entries.
+
+Let's try this on the Greece netset we used before:
+
+```bash
+# iprange -v --ipset-reduce 20 --ipset-reduce-entries 50000 /etc/firehol/ipsets/geolite2_country/country_gr.netset >/dev/null
+# lots of output due to -v (verbose)
+
+Eliminated 16 out of 18 prefixes (2 remain in the final set).
+
+Break down by prefix:
+        - prefix /24 counts 24622 entries
+        - prefix /32 counts 900 entries
+Total 25522 entries generated
+```
+
+Now that we increased the maximum entries to 50.000, `iprange` eliminated another subnet.
+
