@@ -379,6 +379,8 @@ iprange --ipset-reduce 100 --ipset-reduce-entries 50000 \
    /etc/firehol/ipsets/ib_bluetack_level1.netset |\
    iprange -v >/dev/null
 
+# this is the output of the second iprange:
+
 Break down by prefix:
         - prefix /7 counts 5 entries
         - prefix /8 counts 15 entries
