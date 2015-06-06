@@ -185,15 +185,15 @@ This is the more interesting, so a small demonstration is needed.
 
 netfilter/iptables ipsets are a very effective way of managing lists of IPs for firewall use. ipsets are super fast. Actually the number of entries in an ipset do not affect its performance.
 
-You can also create ipsets than can contain IP subnets (`hash:net` - I call them netsets). These ipsets have a little overhead over the plain `hash:ip`. For each different subnet mask in the set, another lookup is made. So if you have an ipset that has all the possible IPv4 subnets, up to 31 lookups have to be made for a single IP check.
+You can also create ipsets than can contain IP subnets (`hash:net` - I call them netsets). These netsets have a little overhead over the plain `hash:ip`: For each different subnet mask in the netset, another lookup is made. So if you have a netset that has entries in all possible IPv4 subnets, up to 31 lookups have to be made for a single IP check.
 
-`iprange` solves this problem by reducing the subnets in any given netset. For example, instead for one entry with /23, it can produce two entries with /24. The result is the same. The final unique number of IPs the ipset matches is the same. But the subnets are reduced, of course by adding more entries to it, thus improving the performance of the firewall.
+`iprange` solves this problem by reducing the subnets in any given netset. For example, instead for one entry with /23, it can produce two entries with /24. The result is the same. The final unique number of IPs the netset matches is exactly the same. But the subnets are reduced, thus improving the performance of the firewall.
 
 Let's see it.
 
 I'll use the netset with all the IPs in Greece, as updated by FireHOL program `update-ipsets.sh` (in the contrib directory).
 
-This are the metadata for this netset:
+These are the metadata for this netset:
 
 ```bash
 # iprange /etc/firehol/ipsets/geolite2_country/country_gr.netset -C --header
@@ -233,37 +233,15 @@ Break down by prefix:
 Total 406 entries generated
 ```
 
-As you can see it uses 18 prefixes. Adding this to your firewall and your will have your kernel do 18 lookups for every packet it checks against it.
+It uses 18 prefixes. Adding this to your firewall and you will have your kernel do 18 lookups for every packet it checks against it.
 
 Let's optimize it:
 
 ```bash
 # iprange -v --ipset-reduce 20 /etc/firehol/ipsets/geolite2_country/country_gr.netset >/dev/null
-iprange: Loading from /etc/firehol/ipsets/geolite2_country/country_gr.netset
-iprange: Optimizing combined ipset
-iprange: Printing combined ipset
 
-Counting prefixes in combined ipset
-Break down by prefix:
-        - prefix /13 counts 1 entries
-        - prefix /14 counts 3 entries
-        - prefix /15 counts 7 entries
-        - prefix /16 counts 42 entries
-        - prefix /17 counts 19 entries
-        - prefix /18 counts 17 entries
-        - prefix /19 counts 21 entries
-        - prefix /20 counts 21 entries
-        - prefix /21 counts 30 entries
-        - prefix /22 counts 50 entries
-        - prefix /23 counts 50 entries
-        - prefix /24 counts 98 entries
-        - prefix /25 counts 4 entries
-        - prefix /27 counts 2 entries
-        - prefix /28 counts 7 entries
-        - prefix /29 counts 25 entries
-        - prefix /31 counts 3 entries
-        - prefix /32 counts 6 entries
-Total 406 entries generated
+# lots of verbose output due to -v
+
 Acceptable is to reach 16384 entries by reducing prefixes
 
 # lots of verbose output due to -v
@@ -277,29 +255,31 @@ Break down by prefix:
 Total 4326 entries generated
 ```
 
-Now it has only 3 different subnets so the kernel will do only 3 lookups. Of course now it has 4.326 entries, but this is not a problem for the kernel.
+Now it has only 3 different subnets, so the kernel will only do 3 lookups for each check. `iprange` generated 4.326 entries to match all 6.3 million IPs, but this is not a problem for the kernel.
 
 There are 2 options for you to tweak:
 
 - `--ipset-reduce PERCENT`
 - `--ipset-reduce-entries ENTRIES`
 
-You enable **ipset reduce** mode if you give any of the two options. The default `PERCENT` is 20, the default `ENTRIES` is 16384.
+You enable **ipset reduce** mode if you give any of these options. The default `PERCENT` is 20, the default `ENTRIES` is 16384.
 
 This is what these options do:
 
-`iprange` before it attempts to reduce a netset, tried to find the **maximum acceptable entries** the resulting set should have. This is necessary, because otherwise, the optimal would be to generate 6.3 million entries with /32, which is too big (the kernel will probably handle it, but every operation on it will be very slow).
+`iprange` before it attempts to reduce a netset, tries to find the **maximum acceptable entries** the resulting netset should have. This is necessary, because otherwise, the optimal would be to generate 6.3 million entries with /32, which is too big (the kernel will probably handle it, but every operation on it will be very slow).
 
-To figure out the **maximum acceptable entries**, `ipset` takes the **maximum** of these two:
+To figure out the **maximum acceptable entries**, `iprange` takes the **maximum value** of these two:
 
-1. The current size of the ipset increased by PERCENT %
-2. The number of ENTRIES given
+1. The current size of the ipset, increased by PERCENT %
+2. The absolute number of ENTRIES given
 
 The **maximum** of the two is the **maximum acceptable entries** of the netset.
 
-You can give both options at the same time. If you don't give one of the two the internal defaults will be used (PERCENT = 20%, ENTRIES = 16384).
+You can give both options at the same time. If you don't give one of the two the internal default will be used (PERCENT = 20%, ENTRIES = 16384).
 
-These options have been designed in such a way that you will get acceptable results in all sizes of netsets. For example, you can always call `iprange` like this:
+These options have been designed in such a way that you will get acceptable results for all sizes of netsets.
+
+For example, you can always call `iprange` like this:
 
 ```bash
 # iprange --ipset-reduce 20 --ipset-reduce-entries 50000 FILENAME
@@ -363,7 +343,8 @@ Total 218309 entries generated
 ```
 
 It is big. 218.309 entries, using 26 subnets.
-Optimization:
+
+**reduce** it:
 
 ```bash
 # iprange -v --ipset-reduce 20 --ipset-reduce-entries 50000 /etc/firehol/ipsets/ib_bluetack_level1.netset >/dev/null
@@ -384,7 +365,6 @@ Break down by prefix:
 Total 261293 entries generated
 ```
 
-It eliminated 18 of the 26 subnets, by increasing the entries from 218.309 to 261.293.
+It eliminated 18 of the 26 subnets, by increasing the entries from 218.309 to 261.293. Quite acceptable I think.
 
-If you read the verbose output I cut above, you will find out how it works. It is optimal. It tries to find the subnet with the smallest effect on the number of entries, and it continues until the **maximum acceptable entries** is reached. So the result is the maximum effectiveness on the number of subnets with the fewest number of entries added.
-
+If you read the verbose output I cut, you will find out how it works. It is optimal. It tries to find the subnet with the smallest effect on the number of entries, it merges it to the next available and it continues until the **maximum acceptable entries** is reached. So the result is maximum effectiveness on the number of subnets, with the fewest number of entries added.
