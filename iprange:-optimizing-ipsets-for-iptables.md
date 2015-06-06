@@ -370,3 +370,44 @@ It eliminated 18 of the 26 subnets, by increasing the entries from 218.309 to 26
 If you increase `PERCENT` to 50%, it will leave only 6 subnets for 311.767 entries. At 100% it will leave 5 subnets for 389.977 entries, etc. 
 
 If you read the verbose output I cut, you will find out how it works. It is optimal. It tries to find the subnet with the smallest effect on the number of entries, it merges it to the next available and it continues until the **maximum acceptable entries** is reached. So the result is maximum effectiveness on the number of subnets, with the fewest number of entries added.
+
+Keep in mind you can always get the original netset with `iprange`.
+Example:
+
+```bash
+iprange --ipset-reduce 100 --ipset-reduce-entries 50000 \
+   /etc/firehol/ipsets/ib_bluetack_level1.netset |\
+   iprange -v >/dev/null
+
+Break down by prefix:
+        - prefix /7 counts 5 entries
+        - prefix /8 counts 15 entries
+        - prefix /9 counts 1 entries
+        - prefix /10 counts 4 entries
+        - prefix /11 counts 10 entries
+        - prefix /12 counts 24 entries
+        - prefix /13 counts 52 entries
+        - prefix /14 counts 143 entries
+        - prefix /15 counts 484 entries
+        - prefix /16 counts 1674 entries
+        - prefix /17 counts 191 entries
+        - prefix /18 counts 311 entries
+        - prefix /19 counts 674 entries
+        - prefix /20 counts 1094 entries
+        - prefix /21 counts 1309 entries
+        - prefix /22 counts 2328 entries
+        - prefix /23 counts 4771 entries
+        - prefix /24 counts 17419 entries
+        - prefix /25 counts 4854 entries
+        - prefix /26 counts 8162 entries
+        - prefix /27 counts 18085 entries
+        - prefix /28 counts 32604 entries
+        - prefix /29 counts 94454 entries
+        - prefix /30 counts 395 entries
+        - prefix /31 counts 4377 entries
+        - prefix /32 counts 24869 entries
+Total 218309 entries generated
+
+```
+
+The output of the above, is exactly the same with the source file.
