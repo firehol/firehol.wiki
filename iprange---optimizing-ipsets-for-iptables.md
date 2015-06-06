@@ -191,7 +191,80 @@ You can create ipsets than can contain IP subnets (`hash:net`). These ipsets hav
 
 Let's see it.
 
-I'll use the netset with all the IPs in Greece, as updated by 
+I'll use the netset with all the IPs in Greece, as updated by FireHOL program `update-ipsets.sh` (in the contrib directory).
 
+This are the metadata for this netset:
 
+```bash
+# iprange -v /etc/firehol/ipsets/geolite2_country/country_gr.netset >/dev/null
+iprange: Loading from /etc/firehol/ipsets/geolite2_country/country_gr.netset
+iprange: Optimizing combined ipset
+iprange: Printing combined ipset
 
+Break down by prefix:
+        - prefix /13 counts 1 entries
+        - prefix /14 counts 3 entries
+        - prefix /15 counts 7 entries
+        - prefix /16 counts 42 entries
+        - prefix /17 counts 19 entries
+        - prefix /18 counts 17 entries
+        - prefix /19 counts 21 entries
+        - prefix /20 counts 21 entries
+        - prefix /21 counts 30 entries
+        - prefix /22 counts 50 entries
+        - prefix /23 counts 50 entries
+        - prefix /24 counts 98 entries
+        - prefix /25 counts 4 entries
+        - prefix /27 counts 2 entries
+        - prefix /28 counts 7 entries
+        - prefix /29 counts 25 entries
+        - prefix /31 counts 3 entries
+        - prefix /32 counts 6 entries
+Total 406 entries generated
+```
+
+It has 406 subnets in it and as you can see it uses 18 prefixes. Adding this to your firewall and your will have your kernel do 18 lookups for every packet it checks against it.
+
+Let's optimize it:
+
+```bash
+# iprange -v /etc/firehol/ipsets/geolite2_country/country_gr.netset >/dev/null --ipset-reduce 20
+iprange: Loading from /etc/firehol/ipsets/geolite2_country/country_gr.netset
+iprange: Optimizing combined ipset
+iprange: Printing combined ipset
+
+Counting prefixes in combined ipset
+Break down by prefix:
+        - prefix /13 counts 1 entries
+        - prefix /14 counts 3 entries
+        - prefix /15 counts 7 entries
+        - prefix /16 counts 42 entries
+        - prefix /17 counts 19 entries
+        - prefix /18 counts 17 entries
+        - prefix /19 counts 21 entries
+        - prefix /20 counts 21 entries
+        - prefix /21 counts 30 entries
+        - prefix /22 counts 50 entries
+        - prefix /23 counts 50 entries
+        - prefix /24 counts 98 entries
+        - prefix /25 counts 4 entries
+        - prefix /27 counts 2 entries
+        - prefix /28 counts 7 entries
+        - prefix /29 counts 25 entries
+        - prefix /31 counts 3 entries
+        - prefix /32 counts 6 entries
+Total 406 entries generated
+Acceptable is to reach 16384 entries by reducing prefixes
+
+# lots of verbose output due to -v
+
+Eliminated 15 out of 18 prefixes (3 remain in the final set).
+
+Break down by prefix:
+        - prefix /21 counts 3028 entries
+        - prefix /24 counts 398 entries
+        - prefix /32 counts 900 entries
+Total 4326 entries generated
+```
+
+Wow! now it has only 3 different subnets. Of course now it has 4.326 entries, but this is not a problem for the kernel.
