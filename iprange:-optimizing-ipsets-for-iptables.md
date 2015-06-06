@@ -367,4 +367,6 @@ Total 261293 entries generated
 
 It eliminated 18 of the 26 subnets, by increasing the entries from 218.309 to 261.293. Quite acceptable I think.
 
+If you increase `PERCENT` to 50%, it will leave only 6 subnets for 311.767 entries. At 100% it will leave 5 subnets for 389.977 entries, etc. 
+
 If you read the verbose output I cut, you will find out how it works. It is optimal. It tries to find the subnet with the smallest effect on the number of entries, it merges it to the next available and it continues until the **maximum acceptable entries** is reached. So the result is maximum effectiveness on the number of subnets, with the fewest number of entries added.
