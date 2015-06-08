@@ -72,7 +72,7 @@ options:
                 (the internal default PERCENT is 20)
                 (use -v to see exactly what it does)
 
-        --ipset-reduce-min-accepted ENTRIES
+        --ipset-reduce-entries ENTRIES
                 > enables IPSET_REDUCE mode
                 allow increasing the entries above PERCENT, if
                 they are below ENTRIES
@@ -85,8 +85,16 @@ options:
                 add --header to get the CSV header too
 
         --compare-first
-                > enables IPSET_COMPRARE_FIRST mode
-                comprare the first file with all other files
+                > enables IPSET_COMPARE_FIRST mode
+                compare the first file with all other files
+                the output is CSV formatted
+                add --header to get the CSV header too
+
+        --compare-next
+                > enables IPSET_COMPARE_NEXT mode
+                compare all the files that appear before this
+                parameter, to all files that appear after this
+                parameter
                 the output is CSV formatted
                 add --header to get the CSV header too
 
@@ -113,6 +121,36 @@ options:
                 the default is to print CIDRs (A.A.A.A/B)
                 it only applies when the output is not CSV
 
+        --print-prefix STRING
+                print STRING before each IP, range or CIDR
+                this sets both --print-prefix-ips and
+                --print-prefix-nets
+
+        --print-prefix-ips STRING
+                print STRING before each single IP
+                useful for entering single IPs to a different
+                ipset than the networks
+
+        --print-prefix-nets STRING
+                print STRING before each range or CIDR
+                useful for entering sunbets to a different
+                ipset than single IPs
+
+        --print-suffix STRING
+                print STRING after each IP, range or CIDR
+                this sets both --print-suffix-ips and
+                --print-suffix-nets
+
+        --print-suffix-ips STRING
+                print STRING after each single IP
+                useful for giving single IPs different
+                ipset options
+
+        --print-suffix-nets STRING
+                print STRING after each range or CIDR
+                useful for giving subnets different
+                ipset options
+
         --header
                 when the output is CSV, print the header line
                 the default is to not print the header line
@@ -122,6 +160,10 @@ options:
                 is used (i.e. 1.1.1.17/24 is read as 1.1.1.0/24)
                 this option disables this feature
                 (i.e. 1.1.1.17/24 is read as 1.1.1.17-1.1.1.255)
+
+        --default-prefix PREFIX or -p PREFIX
+                Set the default prefix for all IPs without mask
+                the default is 32
 
         --min-prefix N
                 do not generate prefixes larger than N
@@ -135,7 +177,7 @@ options:
                 with this setting more entries will be produced
                 to accomplish the same match
 
-        --has-compare
+        --has-compare or --has-reduce
                 exits with 0
                 older versions of iprange will exit with 1
                 use this option in scripts to find if this
@@ -203,7 +245,7 @@ entries,unique_ips
 
 So, it has 406 entries and 6.3 million unique IPs.
 
-Let's see a break down per subnet. The following command requests an **optimize** but we added `-v` to get some more info:
+Let's see a break down per subnet. The following command requests a **merge** but we added `-v` to get some more info:
 
 ```bash
 # iprange -v /etc/firehol/ipsets/geolite2_country/country_gr.netset >/dev/null
@@ -230,7 +272,9 @@ Break down by prefix:
         - prefix /29 counts 25 entries
         - prefix /31 counts 3 entries
         - prefix /32 counts 6 entries
-Total 406 entries generated
+
+totals: 406 lines loaded, 362 distinct IP ranges, 18 CIDR prefixes, 406 CIDRs printed, 6304132 unique IPs
+completed in 0.00234 seconds (load 0.00059 + think 0.00026 + print 0.00150)
 ```
 
 It uses 18 prefixes. Adding this to your firewall and you will have your kernel do 18 lookups for every packet it checks against it.
@@ -240,19 +284,17 @@ Let's optimize it:
 ```bash
 # iprange -v --ipset-reduce 20 /etc/firehol/ipsets/geolite2_country/country_gr.netset >/dev/null
 
-# lots of verbose output due to -v
-
-Acceptable is to reach 16384 entries by reducing prefixes
-
-# lots of verbose output due to -v
-
 Eliminated 15 out of 18 prefixes (3 remain in the final set).
+
+iprange: Printing combined ipset
 
 Break down by prefix:
         - prefix /21 counts 3028 entries
         - prefix /24 counts 398 entries
         - prefix /32 counts 900 entries
-Total 4326 entries generated
+
+totals: 406 lines loaded, 362 distinct IP ranges, 3 CIDR prefixes, 4326 CIDRs printed, 6304132 unique IPs
+completed in 0.01468 seconds (load 0.00060 + think 0.00416 + print 0.00991)
 ```
 
 Now it has only 3 different subnets, so the kernel will only do 3 lookups for each check. `iprange` generated 4.326 entries to match all 6.3 million IPs, but this is not a problem for the kernel.
@@ -296,13 +338,17 @@ Let's try this on the Greece netset we used before:
 
 Eliminated 16 out of 18 prefixes (2 remain in the final set).
 
+iprange: Printing combined ipset
+
 Break down by prefix:
         - prefix /24 counts 24622 entries
         - prefix /32 counts 900 entries
-Total 25522 entries generated
+
+totals: 406 lines loaded, 362 distinct IP ranges, 2 CIDR prefixes, 25522 CIDRs printed, 6304132 unique IPs
+completed in 0.03334 seconds (load 0.00035 + think 0.00113 + print 0.03186)
 ```
 
-Now that we increased the maximum entries to 50.000, `iprange` eliminated another subnet.
+Now that we increased the maximum entries to 50.000, `iprange` eliminated another subnet, by increasing the entries to 25.522
 
 Let's now check a big netset:
 
@@ -325,47 +371,52 @@ Break down by prefix:
         - prefix /16 counts 1674 entries
         - prefix /17 counts 191 entries
         - prefix /18 counts 311 entries
-        - prefix /19 counts 674 entries
-        - prefix /20 counts 1094 entries
-        - prefix /21 counts 1309 entries
-        - prefix /22 counts 2328 entries
-        - prefix /23 counts 4771 entries
-        - prefix /24 counts 17419 entries
-        - prefix /25 counts 4854 entries
-        - prefix /26 counts 8162 entries
-        - prefix /27 counts 18085 entries
-        - prefix /28 counts 32604 entries
-        - prefix /29 counts 94454 entries
-        - prefix /30 counts 395 entries
-        - prefix /31 counts 4377 entries
-        - prefix /32 counts 24869 entries
-Total 218309 entries generated
+        - prefix /19 counts 676 entries
+        - prefix /20 counts 1092 entries
+        - prefix /21 counts 1308 entries
+        - prefix /22 counts 2326 entries
+        - prefix /23 counts 4767 entries
+        - prefix /24 counts 17416 entries
+        - prefix /25 counts 4856 entries
+        - prefix /26 counts 8190 entries
+        - prefix /27 counts 18123 entries
+        - prefix /28 counts 32637 entries
+        - prefix /29 counts 94802 entries
+        - prefix /31 counts 4370 entries
+        - prefix /32 counts 24830 entries
+
+totals: 218307 lines loaded, 195416 distinct IP ranges, 25 CIDR prefixes, 218307 CIDRs printed, 764993634 unique IPs
+completed in 0.55851 seconds (load 0.16760 + think 0.06466 + print 0.32625)
 ```
 
-It is big. 218.309 entries, using 26 subnets.
+It is big. 218.307 entries, using 25 subnets.
 
-**reduce** it:
+Let's **reduce** it:
 
 ```bash
 # iprange -v --ipset-reduce 20 --ipset-reduce-entries 50000 /etc/firehol/ipsets/ib_bluetack_level1.netset >/dev/null
 
 # lots of output due to -v (verbose)
 
-Eliminated 18 out of 26 prefixes (8 remain in the final set).
+Eliminated 17 out of 25 prefixes (8 remain in the final set).
+
+iprange: Printing combined ipset
 
 Break down by prefix:
         - prefix /16 counts 11118 entries
-        - prefix /20 counts 5214 entries
-        - prefix /24 counts 46745 entries
-        - prefix /26 counts 17870 entries
-        - prefix /27 counts 18085 entries
-        - prefix /28 counts 32604 entries
-        - prefix /29 counts 94454 entries
-        - prefix /32 counts 35203 entries
-Total 261293 entries generated
+        - prefix /20 counts 5216 entries
+        - prefix /24 counts 46718 entries
+        - prefix /26 counts 17902 entries
+        - prefix /27 counts 18123 entries
+        - prefix /28 counts 32637 entries
+        - prefix /29 counts 94802 entries
+        - prefix /32 counts 33570 entries
+
+totals: 218307 lines loaded, 195416 distinct IP ranges, 8 CIDR prefixes, 260086 CIDRs printed, 764993634 unique IPs
+completed in 0.62254 seconds (load 0.12429 + think 0.12056 + print 0.37769)
 ```
 
-It eliminated 18 of the 26 subnets, by increasing the entries from 218.309 to 261.293. Quite acceptable I think.
+It eliminated 17 of the 25 subnets, by increasing the entries from 218.307 to 260.086. Quite acceptable I think.
 
 If you increase `PERCENT` to 50%, it will leave only 6 subnets for 311.767 entries. At 100% it will leave 5 subnets for 389.977 entries, etc. 
 
@@ -381,6 +432,10 @@ iprange --ipset-reduce 100 --ipset-reduce-entries 50000 \
 
 # this is the output of the second iprange:
 
+iprange: Loading from stdin
+iprange: Optimizing combined ipset
+iprange: Printing combined ipset
+
 Break down by prefix:
         - prefix /7 counts 5 entries
         - prefix /8 counts 15 entries
@@ -394,22 +449,22 @@ Break down by prefix:
         - prefix /16 counts 1674 entries
         - prefix /17 counts 191 entries
         - prefix /18 counts 311 entries
-        - prefix /19 counts 674 entries
-        - prefix /20 counts 1094 entries
-        - prefix /21 counts 1309 entries
-        - prefix /22 counts 2328 entries
-        - prefix /23 counts 4771 entries
-        - prefix /24 counts 17419 entries
-        - prefix /25 counts 4854 entries
-        - prefix /26 counts 8162 entries
-        - prefix /27 counts 18085 entries
-        - prefix /28 counts 32604 entries
-        - prefix /29 counts 94454 entries
-        - prefix /30 counts 395 entries
-        - prefix /31 counts 4377 entries
-        - prefix /32 counts 24869 entries
-Total 218309 entries generated
+        - prefix /19 counts 676 entries
+        - prefix /20 counts 1092 entries
+        - prefix /21 counts 1308 entries
+        - prefix /22 counts 2326 entries
+        - prefix /23 counts 4767 entries
+        - prefix /24 counts 17416 entries
+        - prefix /25 counts 4856 entries
+        - prefix /26 counts 8190 entries
+        - prefix /27 counts 18123 entries
+        - prefix /28 counts 32637 entries
+        - prefix /29 counts 94802 entries
+        - prefix /31 counts 4370 entries
+        - prefix /32 counts 24830 entries
 
+totals: 388865 lines loaded, 195416 distinct IP ranges, 25 CIDR prefixes, 218307 CIDRs printed, 764993634 unique IPs
+completed in 1.30543 seconds (load 0.88931 + think 0.08936 + print 0.32676)
 ```
 
 The output of the above, is exactly the same with the source file.
