@@ -273,7 +273,8 @@ Break down by prefix:
         - prefix /31 counts 3 entries
         - prefix /32 counts 6 entries
 
-totals: 406 lines loaded, 362 distinct IP ranges, 18 CIDR prefixes, 406 CIDRs printed, 6304132 unique IPs
+totals: 406 lines loaded, 362 distinct IP ranges, 18 CIDR prefixes,
+        406 CIDRs printed, 6304132 unique IPs
 completed in 0.00234 seconds (load 0.00059 + think 0.00026 + print 0.00150)
 ```
 
@@ -293,7 +294,8 @@ Break down by prefix:
         - prefix /24 counts 398 entries
         - prefix /32 counts 900 entries
 
-totals: 406 lines loaded, 362 distinct IP ranges, 3 CIDR prefixes, 4326 CIDRs printed, 6304132 unique IPs
+totals: 406 lines loaded, 362 distinct IP ranges, 3 CIDR prefixes,
+        4326 CIDRs printed, 6304132 unique IPs
 completed in 0.01468 seconds (load 0.00060 + think 0.00416 + print 0.00991)
 ```
 
@@ -344,7 +346,8 @@ Break down by prefix:
         - prefix /24 counts 24622 entries
         - prefix /32 counts 900 entries
 
-totals: 406 lines loaded, 362 distinct IP ranges, 2 CIDR prefixes, 25522 CIDRs printed, 6304132 unique IPs
+totals: 406 lines loaded, 362 distinct IP ranges, 2 CIDR prefixes,
+        25522 CIDRs printed, 6304132 unique IPs
 completed in 0.03334 seconds (load 0.00035 + think 0.00113 + print 0.03186)
 ```
 
@@ -385,7 +388,8 @@ Break down by prefix:
         - prefix /31 counts 4370 entries
         - prefix /32 counts 24830 entries
 
-totals: 218307 lines loaded, 195416 distinct IP ranges, 25 CIDR prefixes, 218307 CIDRs printed, 764993634 unique IPs
+totals: 218307 lines loaded, 195416 distinct IP ranges, 25 CIDR prefixes,
+        218307 CIDRs printed, 764993634 unique IPs
 completed in 0.55851 seconds (load 0.16760 + think 0.06466 + print 0.32625)
 ```
 
@@ -412,7 +416,8 @@ Break down by prefix:
         - prefix /29 counts 94802 entries
         - prefix /32 counts 33570 entries
 
-totals: 218307 lines loaded, 195416 distinct IP ranges, 8 CIDR prefixes, 260086 CIDRs printed, 764993634 unique IPs
+totals: 218307 lines loaded, 195416 distinct IP ranges, 8 CIDR prefixes,
+        260086 CIDRs printed, 764993634 unique IPs
 completed in 0.62254 seconds (load 0.12429 + think 0.12056 + print 0.37769)
 ```
 
@@ -463,7 +468,8 @@ Break down by prefix:
         - prefix /31 counts 4370 entries
         - prefix /32 counts 24830 entries
 
-totals: 388865 lines loaded, 195416 distinct IP ranges, 25 CIDR prefixes, 218307 CIDRs printed, 764993634 unique IPs
+totals: 388865 lines loaded, 195416 distinct IP ranges, 25 CIDR prefixes,
+        218307 CIDRs printed, 764993634 unique IPs
 completed in 1.30543 seconds (load 0.88931 + think 0.08936 + print 0.32676)
 ```
 
