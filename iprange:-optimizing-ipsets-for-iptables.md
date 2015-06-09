@@ -35,7 +35,7 @@ Features:
 
   - **merge** or **optimize**, all the files are merged and the result is printed
   - **reduce**, all files are merged, but the result is processed in order to reduce the number of unique subnets generated. This is very useful of netfilter/iptables ipsets where the number of different subnets in an ipset affect the kernel performance.
-  - **common**, finds all the IPs common to all files given - this is not a text diff - it find the common IPs that are found in the IPs, IP ranges or CIDRs in all files given
+  - **common**, finds all the IPs common to all files given - this is not a text diff - it finds all IPs matched by the IPs, the IP ranges or the CIDRs in all files given
   - **compare**, where all files are compared with one another and the result is printed as CSV
   - **compare first**, where the first file is compared with each other file given, and the result is printed as CSV
   - **compare next**, where a set of files is compared to each of another set of files, and the result is printed as CSV
