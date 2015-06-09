@@ -35,8 +35,10 @@ Features:
 
   - **merge** or **optimize**, all the files are merged and the result is printed
   - **reduce**, all files are merged, but the result is processed in order to reduce the number of unique subnets generated. This is very useful of netfilter/iptables ipsets where the number of different subnets in an ipset affect the kernel performance.
-  - **compare**, where all files are compared with one another and the result is printed in csv
-  - **compare first**, where the first file is compared with all the other files given, and the result is printed in csv
+  - **common**, finds all the IPs common to all files given - this is not a text diff - it find the common IPs that are found in the IPs, IP ranges or CIDRs in all files given
+  - **compare**, where all files are compared with one another and the result is printed as CSV
+  - **compare first**, where the first file is compared with each other file given, and the result is printed as CSV
+  - **compare next**, where a set of files is compared to each of another set of files, and the result is printed as CSV
   - **count**, where all the files are merged, and just a few statistics are printed
   - **count all**, like **count** but the files are not merged, one line of statistics is printed per file
 
@@ -47,6 +49,7 @@ You can find all the options it supports by running it with `-h`:
 
 iprange
 manage IP ranges
+version: $Id$
 
 Original,   Copyright (C) 2003 Gabriel L. Somlo
 Adapted,    Copyright (C) 2004 Paul Townsend
@@ -57,12 +60,12 @@ Usage: iprange [options] file1 file2 file3 ...
 
 options:
         --optimize or --combine or --merge or -J
-                > enables IPSET_COMBINE mode
+                > enables MERGE mode (the default)
                 merge all files and print the merged set
                 this is the default
 
         --ipset-reduce PERCENT
-                > enables IPSET_REDUCE mode
+                > enables IPSET REDUCE mode
                 merge all files and print the merged set
                 but try to reduce the number of prefixes (subnets)
                 found, while allowing some increase in entries
@@ -73,30 +76,36 @@ options:
                 (use -v to see exactly what it does)
 
         --ipset-reduce-entries ENTRIES
-                > enables IPSET_REDUCE mode
+                > enables IPSET REDUCE mode
                 allow increasing the entries above PERCENT, if
                 they are below ENTRIES
                 (the internal default ENTRIES is 16384)
 
         --compare
-                > enables IPSET_COMPARE mode
+                > enables COMPARE ALL mode
                 compare all files with all other files
                 the output is CSV formatted
                 add --header to get the CSV header too
 
         --compare-first
-                > enables IPSET_COMPARE_FIRST mode
+                > enables COMPARE FIRST mode
                 compare the first file with all other files
                 the output is CSV formatted
                 add --header to get the CSV header too
 
         --compare-next
-                > enables IPSET_COMPARE_NEXT mode
+                > enables COMPARE NEXT mode
                 compare all the files that appear before this
                 parameter, to all files that appear after this
                 parameter
                 the output is CSV formatted
                 add --header to get the CSV header too
+
+        --common
+                > enables COMMON IPs mode
+                print all IPs found on all files given
+                this is not a text diff, but a per IP
+                comparison of all files
 
         --count-unique or -C
                 > enables IPSET_COUNT_UNIQUE mode
@@ -176,6 +185,14 @@ options:
                 entries in the ipset do not affect its performance
                 with this setting more entries will be produced
                 to accomplish the same match
+                warning: misuse of this parameter can create a large
+                         number of entries in the generated set
+
+        --prefixes N,N,N, ...
+                enable only the given prefixes to express all CIDRs
+                prefix 32 is always enabled
+                warning: misuse of this parameter can create a large
+                         number of entries in the generated set
 
         --has-compare or --has-reduce
                 exits with 0
