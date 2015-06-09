@@ -237,6 +237,7 @@ options:
 - faster, actually a lot faster (thanks to the original design by Gabriel Somlo)
 - can reduce the subnets/prefixes to produce high-performing netfilter/iptables ipsets
 - can compare files with IPs to find if they overlap and to what degree
+- can find the IPs common to a set of files
 
 ## Reducing ipsets
 
