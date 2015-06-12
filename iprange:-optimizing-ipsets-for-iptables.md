@@ -33,9 +33,10 @@ Features:
 
 - it supports these modes of operation
 
-  - **merge** or **optimize**, all the files are merged and the result is printed
+  - **merge** or **optimize**, all the files are merged and the result is printed ([*union* in sets theory](https://en.wikipedia.org/wiki/Union_(set_theory)))
+  - **common**, finds all the IPs common to all files given - this is not a text diff - it finds all IPs matched by the IPs, the IP ranges or the CIDRs in all files given ([*intersection* in sets theory](https://en.wikipedia.org/wiki/Intersection_(set_theory)))
+  - **exclude**, merge a set of files and exclude all IPs that are matched by another set of files ([*complement* is sets theory](https://en.wikipedia.org/wiki/Complement_(set_theory)))
   - **reduce**, all files are merged, but the result is processed in order to reduce the number of unique subnets generated. This is very useful of netfilter/iptables ipsets where the number of different subnets in an ipset affect the kernel performance.
-  - **common**, finds all the IPs common to all files given - this is not a text diff - it finds all IPs matched by the IPs, the IP ranges or the CIDRs in all files given
   - **compare**, where all files are compared with one another and the result is printed as CSV
   - **compare first**, where the first file is compared with each other file given, and the result is printed as CSV
   - **compare next**, where a set of files is compared to each of another set of files, and the result is printed as CSV
@@ -106,6 +107,12 @@ options:
                 print all IPs found on all files given
                 this is not a text diff, but a per IP
                 comparison of all files
+
+        --exclude-next
+                > enables EXCLUDE IPs mode
+                merge all the files before this parameter
+                and the exclude from them all the IPs found
+                in the files after this parameter
 
         --count-unique or -C
                 > enables IPSET_COUNT_UNIQUE mode
@@ -238,6 +245,7 @@ options:
 - can reduce the subnets/prefixes to produce high-performing netfilter/iptables ipsets
 - can compare files with IPs to find if they overlap and to what degree
 - can find the IPs common to a set of files
+- can exclude IPs (merge a set of files while excluding all IPs matched by another set of files)
 
 ## Reducing ipsets
 
