@@ -2,6 +2,8 @@
 
 The tool `dnsbl-ipset.sh` is part of FireHOL v3. You can find it at the [contrib directory of the distribution](https://github.com/ktsaou/firehol/blob/master/contrib/dnsbl-ipset.sh).
 
+If you are looking for maintained IP blacklists/blocklists, we have a large collection of them at [FireHOL IP Lists](http://iplists.firehol.org).
+
 This tool tries to figure out a blocklist (a list of IPs that should be blocked at the firewall level) using DNSBLs.
 
 As you may know DNSBLs are used for detecting spam messages. How DNSBLs can help at a firewall level?
