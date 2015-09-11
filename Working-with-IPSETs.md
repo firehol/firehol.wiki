@@ -205,4 +205,4 @@ The first argument to blacklist is `full`. This means you will not be able to ha
 
 > #### IMPORTANT
 
-> Blacklisting IPs from a file downloaded over the net, **is bad practice**. You actually trust someone for setting up the blacklist for you. Even if by error the maintainers of the list include a large set of IPs, you may end-up completely locked out of your system.
+> If you are looking for maintained IP blacklists/blocklists, we have a large collection of them at [FireHOL IP Lists](http://iplists.firehol.org).
