@@ -205,4 +205,4 @@ The first argument to blacklist is `full`. This means you will not be able to ha
 
 > #### IMPORTANT
 
-> If you are looking for maintained IP blacklists/blocklists, we have a large collection of them at [FireHOL IP Lists](http://iplists.firehol.org).
+> If you are looking for maintained IP blacklists/blocklists, we have a large collection of IP lists tracking abuse, attacks, malware, botnets, command and control hosts, open proxies, anonymizers, etc. at [FireHOL IP Lists](http://iplists.firehol.org).
