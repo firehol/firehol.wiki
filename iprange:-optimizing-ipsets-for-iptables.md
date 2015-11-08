@@ -1,6 +1,6 @@
 # iprange
 
-In the FireHOL source tree, in the `contrib` directory, there is a tool called `iprange`. This tool is capable of managing sets of IPs.
+In the FireHOL source tree, there is a tool called `iprange`. This tool is capable of managing sets of IPs.
 
 Features:
 
@@ -19,11 +19,13 @@ Features:
   - a.b.c.d/prefix - e.f.g.h/prefix (like 1.2.3.0/24 - 1.2.4.0/24)
   - a.b.c.d/netmask - e.f.g.h/netmask (like 1.2.3.0/255.255.255.0 - 1.2.4.0/255.255.255.0)
 
+- can read hostnames (one per line)
+
 - IP address conversion is done with `inet_aton()` (check the man page), which also accepts octal (be careful: IPs with components starting with zero, are considered octal) or hex (starting with `0x`).
 
 - abbreviations, prefixes and masks may also appear on the same line (like 1.2.2.0/24 - 1.2.3.0/255.255.255.0)
 
-- all of the above formats can co-exist on the same file
+- all of the above formats can coexist in the same file
 
 - it can read from stdin and / or any number of files given on the command line
 
@@ -50,7 +52,7 @@ You can find all the options it supports by running it with `-h`:
 
 iprange
 manage IP ranges
-version: $Id$
+version: development ($Id: a2d5195567cf1ad0e461c42e16a1d4175cea22f1 $)
 
 Original,   Copyright (C) 2003 Gabriel L. Somlo
 Adapted,    Copyright (C) 2004 Paul Townsend
@@ -59,83 +61,147 @@ License: GPL
 
 Usage: iprange [options] file1 file2 file3 ...
 
-options:
-        --optimize or --combine or --merge or -J
-                > enables MERGE mode (the default)
-                merge all files and print the merged set
-                this is the default
+options (multiple options are aliases):
+
+        --------------------------------------------------------------
+        CIDR OUTPUT MODES
+
+        --optimize
+        --combine
+        --merge
+        --union
+        --union-all
+        -J
+                > UNION mode (the default)
+                returns all IPs found on all files
+                the resulting set is sorted
+
+        --common
+        --intersect
+        --intersect-all
+                > INTERSECT mode
+                intersect all files to find their common IPs
+                the resulting set is sorted
+
+        --exclude-next
+        --complement
+        --complement-next
+                > COMPLEMENT mode
+                here is how it works:
+                1. union all files before this parameter (ipset A)
+                2. remove all IPs found in the files after this
+                   parameter, from ipset A
+                the resulting set is sorted
 
         --ipset-reduce PERCENT
-                > enables IPSET REDUCE mode
-                merge all files and print the merged set
+        --reduce-factor PERCENT
+                > IPSET REDUCE mode
+                union all files and print the merged set
                 but try to reduce the number of prefixes (subnets)
                 found, while allowing some increase in entries
                 the PERCENT is how much percent to allow
-                increase of the entries in order to reduce the
-                prefixes (subnets)
+                increase on the number of entries in order to reduce
+                the prefixes (subnets)
                 (the internal default PERCENT is 20)
                 (use -v to see exactly what it does)
+                the resulting set is sorted
 
         --ipset-reduce-entries ENTRIES
-                > enables IPSET REDUCE mode
+        --reduce-entries ENTRIES
+                > IPSET REDUCE mode
                 allow increasing the entries above PERCENT, if
                 they are below ENTRIES
                 (the internal default ENTRIES is 16384)
 
+
+        --------------------------------------------------------------
+        CSV OUTPUT MODES
+
         --compare
-                > enables COMPARE ALL mode
+                > COMPARE ALL mode (CSV output)
                 compare all files with all other files
-                the output is CSV formatted
                 add --header to get the CSV header too
 
         --compare-first
-                > enables COMPARE FIRST mode
+                > COMPARE FIRST mode (CSV output)
                 compare the first file with all other files
-                the output is CSV formatted
                 add --header to get the CSV header too
 
         --compare-next
-                > enables COMPARE NEXT mode
+                > COMPARE NEXT mode (CSV output)
                 compare all the files that appear before this
                 parameter, to all files that appear after this
                 parameter
-                the output is CSV formatted
                 add --header to get the CSV header too
 
-        --common
-                > enables COMMON IPs mode
-                print all IPs found on all files given
-                this is not a text diff, but a per IP
-                comparison of all files
-
-        --exclude-next
-                > enables EXCLUDE IPs mode
-                merge all the files before this parameter
-                and the exclude from them all the IPs found
-                in the files after this parameter
-
-        --count-unique or -C
-                > enables IPSET_COUNT_UNIQUE mode
+        --count-unique
+        -C
+                > COUNT UNIQUE mode (CSV output)
                 merge all files and print its counts
-                the output is CSV formatted
                 add --header to get the CSV header too
 
         --count-unique-all
-                > enables IPSET_COUNT_UNIQUE_ALL mode
+                > COUNT UNIQUE ALL mode (CSV output)
                 print counts for each file
-                the output is CSV formatted
                 add --header to get the CSV header too
 
-        --print-ranges or -j
+
+        --------------------------------------------------------------
+        OPTIONS THAT AFFECT INPUT
+
+        --dont-fix-network
+                by default, the network address of all CIDRs
+                is used (i.e. 1.1.1.17/24 is read as 1.1.1.0/24)
+                this option disables this feature
+                (i.e. 1.1.1.17/24 is read as 1.1.1.17-1.1.1.255)
+
+        --default-prefix PREFIX
+        -p PREFIX
+                Set the default prefix for all IPs without mask
+                the default is 32
+
+
+        --------------------------------------------------------------
+        OPTIONS THAT AFFECT CIDR OUTPUT
+
+        --min-prefix N
+                do not generate prefixes larger than N
+                i.e. if N is 24 then /24 to /32 entries will be
+                     generated (a /16 network will be generated
+                     using multiple /24 networks)
+                this is useful to optimize netfilter/iptables
+                ipsets, where each different prefix increases the
+                lookup time for each packet, but the number of
+                entries in the ipset do not affect its performance
+                with this setting more entries will be produced
+                to accomplish the same match
+                warning: misuse of this parameter can create a large
+                         number of entries in the generated set
+
+        --prefixes N,N,N, ...
+                enable only the given prefixes to express all CIDRs
+                prefix 32 is always enabled
+                warning: misuse of this parameter can create a large
+                         number of entries in the generated set
+
+        --print-ranges
+        -j
                 print IP ranges (A.A.A.A-B.B.B.B)
                 the default is to print CIDRs (A.A.A.A/B)
                 it only applies when the output is not CSV
 
-        --print-single-ips or -1
+        --print-single-ips
+        -1
                 print single IPs
                 this can produce large output
                 the default is to print CIDRs (A.A.A.A/B)
                 it only applies when the output is not CSV
+
+        --print-binary
+                print binary data
+                this is the fastest way to print a large ipset
+                the result can be read by iprange on the same
+                architecture (no conversion of endianess)
 
         --print-prefix STRING
                 print STRING before each IP, range or CIDR
@@ -167,71 +233,75 @@ options:
                 useful for giving subnets different
                 ipset options
 
+
+        --------------------------------------------------------------
+        OPTIONS THAT AFFECT CSV OUTPUT
+
         --header
                 when the output is CSV, print the header line
                 the default is to not print the header line
 
-        --dont-fix-network
-                by default, the network address of all CIDRs
-                is used (i.e. 1.1.1.17/24 is read as 1.1.1.0/24)
-                this option disables this feature
-                (i.e. 1.1.1.17/24 is read as 1.1.1.17-1.1.1.255)
 
-        --default-prefix PREFIX or -p PREFIX
-                Set the default prefix for all IPs without mask
-                the default is 32
+        --------------------------------------------------------------
+        OPTIONS THAT AFFECT DNS RESOLUTION
 
-        --min-prefix N
-                do not generate prefixes larger than N
-                i.e. if N is 24 then /24 to /32 entries will be
-                     generated (a /16 network will be generated
-                     using multiple /24 networks)
-                this is useful to optimize netfilter/iptables
-                ipsets, where each different prefix increases the
-                lookup time for each packet, but the number of
-                entries in the ipset do not affect its performance
-                with this setting more entries will be produced
-                to accomplish the same match
-                warning: misuse of this parameter can create a large
-                         number of entries in the generated set
+        --dns-threads NUMBER
+                the number of parallel DNS queries to execute
+                when the input files contain hostnames
+                the default is 5
 
-        --prefixes N,N,N, ...
-                enable only the given prefixes to express all CIDRs
-                prefix 32 is always enabled
-                warning: misuse of this parameter can create a large
-                         number of entries in the generated set
+        --dns-silent
+                do not print DNS resolution errors
+                the default is to print all DNS related errors
 
-        --has-compare or --has-reduce
+        --dns-progress
+                print DNS resolution progress bar
+
+
+        --------------------------------------------------------------
+        OTHER OPTIONS
+
+        --has-compare
+        --has-reduce
                 exits with 0
-                older versions of iprange will exit with 1
+                other versions of iprange will exit with 1
                 use this option in scripts to find if this
                 version of iprange is present in a system
 
         -v
                 be verbose on stderr
 
-        --help or -h
+        --help
+        -h
                 print this message
+
+
+        --------------------------------------------------------------
+        INPUT FILES
 
         fileN
                 a filename or - for stdin
                 each filename can be followed by [as NAME]
-                to change its name on the CSV output
+                to change its name in the CSV output
 
                 if no filename is given, stdin is assumed
 
-                the files may contain:
-                 - comments starting with # or ;
-                 - one IP per line (without mask)
-                 - a CIDR per line (A.A.A.A/B)
-                 - an IP range per line (A.A.A.A - B.B.B.B)
-                 - a CIDR range per line (A.A.A.A/B - C.C.C.C/D)
-                   the range is calculated as the network address
-                   of A.A.A.A/B to the broadcast address of C.C.C.C/D
-                   (this is affected by --dont-fix-network)
-                 - CIDRs can be given in either prefix or netmask
-                   format in all cases (including ranges)
-                 - spaces and empty lines are ignored
+                files may contain any or all of the following:
+                - comments starting with # or ;
+                - one IP per line (without mask)
+                - a CIDR per line (A.A.A.A/B)
+                - an IP range per line (A.A.A.A - B.B.B.B)
+                - a CIDR range per line (A.A.A.A/B - C.C.C.C/D)
+                  the range is calculated as the network address of
+                  A.A.A.A/B to the broadcast address of C.C.C.C/D
+                  (this is affected by --dont-fix-network)
+                - CIDRs can be given in either prefix or netmask
+                  format in all cases (including ranges)
+                - one hostname per line, to be resolved with DNS
+                  (if the IP resolves to multiple IPs, all of them
+                  will be added to the ipset)
+                  hostnames cannot be given as ranges
+                - spaces and empty lines are ignored
 
                 any number of files can be given
 
