@@ -19,7 +19,7 @@ Features:
   - a.b.c.d/prefix - e.f.g.h/prefix (like 1.2.3.0/24 - 1.2.4.0/24)
   - a.b.c.d/netmask - e.f.g.h/netmask (like 1.2.3.0/255.255.255.0 - 1.2.4.0/255.255.255.0)
 
-- can read hostnames (one per line)
+- can read hostnames (one per line), and it does parallel, asynchronous queries to resolve them to IPs.
 
 - IP address conversion is done with `inet_aton()` (check the man page), which also accepts octal (be careful: IPs with components starting with zero, are considered octal) or hex (starting with `0x`).
 
