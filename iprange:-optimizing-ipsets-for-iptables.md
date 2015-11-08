@@ -329,7 +329,7 @@ You can also create ipsets that can contain IP subnets (`hash:net` - I call them
 
 Let's see it.
 
-I'll use the netset with all the IPs in Greece, as updated by FireHOL program `update-ipsets`.
+I'll use the netset with all the IPs in Greece, as updated by FireHOL program **[update-ipsets](https://github.com/firehol/blocklist-ipsets/wiki/Downloading-IP-Lists)**.
 
 These are the metadata for this netset:
 
