@@ -147,7 +147,7 @@ ipv4 ipset add badguys "11.22.33.44 55.66.77.88"  # << space separated in quotes
 
 ## Real life example
 
-A complete script to update ipsets from internet sources can be found in the contrib directory of firehol: https://github.com/firehol/firehol/blob/master/sbin/update-ipsets.sh.in
+A complete script to update ipsets from internet sources can be found in the contrib directory of firehol: https://github.com/firehol/firehol/blob/master/sbin/update-ipsets.in
 
 This script downloads and updates a number of ipsets:
 
