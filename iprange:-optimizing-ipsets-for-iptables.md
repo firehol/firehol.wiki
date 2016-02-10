@@ -1,6 +1,6 @@
 # iprange
 
-In the FireHOL source tree, there is a tool called `iprange`. This tool is capable of managing sets of IPs.
+[iprange](https://github.com/firehol/iprange) is a tool capable of managing sets of IPs.
 
 Features:
 
