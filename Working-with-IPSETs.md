@@ -145,64 +145,8 @@ ipv4 ipset add badguys "11.22.33.44 55.66.77.88"  # << space separated in quotes
 ```
 
 
-## Real life example
+## Publicly available ipsets
 
-A complete script to update ipsets from internet sources can be found in the contrib directory of firehol: https://github.com/firehol/firehol/blob/master/sbin/update-ipsets.in
+A complete solution to update ipsets is `update-ipsets`. This program can download and update all the publicly available IP lists (check **[iplists.firehol.org](http://iplists.firehol.org)**).
 
-This script downloads and updates a number of ipsets:
-
-1. Top 20 attackers according to www.dshield.org
-2. Known significantly infected and hostile, compromised hosts
-3. Open black list hosts, according to www.openbl.org
-4. TOR known hosts, according to emergingthreats.net (these are not necessarily hostile - they more like 'anonymizers')
-5. Command and Control botnets according to emergingthreats.net
-6. Spam networks, according to spamhaus.org
-
-Most of the above come from http://doc.emergingthreats.net/bin/view/Main/AllRulesets
-
-The script **just creates the ipsets**, and can be used by cron to update them (it knows when to update each - if you run it too frequently nothing will happen).
-
-It is also very easy to extend it for more downloads. Check the commands near its end, to get an idea.
-
-The ipsets downloaded are saved in /etc/firehol/ipsets/. Files ending with `.ipset` are lists of IPs (ipset of type `hash:ip`), while files ending in `.netset` are lists of network addresses (ipset of type `hash:net`). Files ending in `.source` are the files as downloaded from their source.
-
-To download the sets for the first time, just run the script by hand.
-
-To update the ipsets regularly, add this to your crontab:
-
-```
-07 6 * * *    root    /path/to/update-ipsets.sh -s
-```
-
-Instead you can link it to `/etc/cron.daily/` if your cron daemon supports this.
-
-The above runs the script every day (at 06:07) to update the sets (-s stands for silent - it will only output something when an ipset is updated, so that you will receive an email from cron only when an ipset is really updated).
-
-> Remember: **This script does not alter your firewall.** Use the `ipset` and `blacklist` helpers to do whatever you like with these ipsets.
-
-To use the ipsets on your firewall, use the following template (for your `firehol.conf`):
-
-```sh
-# your internet interface
-wan="dsl0"
-
-# first, create a whitelist
-ipset4 create whitelist
-ipset4 add whitelist "IPs THAT SHOULD BE WHITELISTED"
-
-# block openbl hosts
-ipset4 create openbl hash:ip
-ipset4 addfile openbl ipsets/openbl.ipset
-blacklist4 full inface "${wan}" log "BLACKLIST OPENBL" \
-	ipset:openbl except src ipset:whitelist
-
-# to add more ipsets adapt the last 4 lines.
-# remember: files ending in .ipset need hash:ip
-#           files ending in .netset need hash:net
-```
-
-The first argument to blacklist is `full`. This means you will not be able to have any communication with the blacklisted hosts. If you replace `full` with `input`, then you will be able to connect to them, but they will not be able to connect to you.
-
-> #### IMPORTANT
-
-> If you are looking for maintained IP blacklists/blocklists, we have a large collection of IP lists tracking abuse, attacks, malware, botnets, command and control hosts, open proxies, anonymizers, etc. at [FireHOL IP Lists](http://iplists.firehol.org).
+**[Check its wiki](https://github.com/firehol/blocklist-ipsets/wiki)**
