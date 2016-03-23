@@ -1,0 +1,55 @@
+This is the script you will need to install the latest versions of `firehol` (all tools: `firehol`, `fireqos`, `update-ipsets`, `link-balancer`, `vnetbuild`), `iprange` and `netdata`, on any Linux system.
+
+You have to have a basic build environment in place. To achieve that please use the package manager of your distribution to install the following packages (the command line is good for debian like distros, including ubuntu):
+
+```
+apt-get install zlib1g-dev gcc make git autoconf autogen automake pkg-config traceroute ipset curl nodejs
+```
+
+Once you have the above installed, use this to install the whole firehol suite:
+
+```sh
+#!/bin/bash
+
+LC_ALL=C
+
+# you need to install a basic build environment
+# this is for ubuntu, change it according to your needs for other systems
+# apt-get install zlib1g-dev gcc make git autoconf autogen automake pkg-config traceroute ipset curl nodejs || exit 1
+
+for x in iprange firehol netdata
+do
+	if [ ! -d /usr/src/${x}.git ]
+		then
+		echo "Downloading (git clone) ${x}..."
+		git clone https://github.com/firehol/${x}.git /usr/src/${x}.git || exit 1
+	else
+		echo "Downloading (git pull) ${x}..."
+		cd /usr/src/${x}.git || exit 1
+		git pull || exit 1
+	fi
+done
+
+echo
+echo "Building iprange..."
+cd /usr/src/iprange.git || exit 1
+./autogen.sh || exit 1
+./configure --prefix=/usr CFLAGS="-march=native -O3" --disable-man || exit 1
+make || exit 1
+make install || exit 1
+
+echo
+echo "Building firehol..." 
+cd /usr/src/firehol.git || exit 1
+./autogen.sh || exit 1
+./configure --prefix=/usr --sysconfdir=/etc --disable-man --disable-doc || exit 1
+make || exit 1
+make install || exit 1
+
+echo
+echo "Building netdata..." 
+cd /usr/src/netdata.git || exit 1
+export http_proxy=
+export https_proxy=
+./netdata-installer.sh
+```
