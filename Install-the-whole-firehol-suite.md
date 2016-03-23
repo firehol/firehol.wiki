@@ -53,3 +53,8 @@ export http_proxy=
 export https_proxy=
 ./netdata-installer.sh
 ```
+
+Using this script, you will have:
+
+- git clones of the sources in `/usr/src` (one directory per package)
+- the firehol packages will be installed in the system paths
