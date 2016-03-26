@@ -58,3 +58,5 @@ Using this script, you will have:
 
 - git clones of the sources in `/usr/src` (one directory per package)
 - the firehol packages will be installed in the system paths
+
+The same script can be used to update all the tools at any time.
