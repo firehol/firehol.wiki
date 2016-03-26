@@ -49,8 +49,6 @@ make install || exit 1
 echo
 echo "Building netdata..." 
 cd /usr/src/netdata.git || exit 1
-export http_proxy=
-export https_proxy=
 ./netdata-installer.sh
 ```
 
