@@ -3,7 +3,7 @@ This is the script you will need to install the latest versions of `firehol` (al
 You have to have a basic build environment in place. To achieve that please use the package manager of your distribution to install the following packages (the command line is good for debian like distros, including ubuntu):
 
 ```
-apt-get install zlib1g-dev gcc make git autoconf autogen automake pkg-config traceroute ipset curl nodejs
+apt-get install zlib1g-dev gcc make git autoconf autogen automake pkg-config traceroute ipset curl nodejs zip unzip jq
 ```
 
 Once you have the above installed, use this to install the whole firehol suite:
