@@ -8,12 +8,13 @@
 
 **FireHOL installation**
   * [[Install the whole FireHOL suite]] - An installer script to automatically install `iprange`, `firehol`, `fireqos`, `update-ipsets`, `vnetbuild`, `netdata`
+
   * FireHOL [[Dependencies]]
 
 ---
 
 **FireQOS**
-  * [[FireQOS]] manual page
+  * [[FireQOS]] reference page
 
   * **[[FireQOS Tutorial]]** - learn how to write your own `fireqos.conf`
 
