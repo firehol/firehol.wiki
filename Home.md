@@ -25,9 +25,11 @@ And I really believe **[QoS should be used on all servers too](https://github.co
 
 ## update-ipsets and http://iplists.firehol.org
 
-In 2015, we decided to focus on the artifacts that could allow a layer-3 firewall react to cybercrime. `update-ipsets`, `iprange` and  **http://iplists.firehol.org** was born.
+In 2015, we decided to focus on the artifacts that could allow a layer-3 firewall react to cybercrime. `update-ipsets`, `iprange` and  **http://iplists.firehol.org** were born.
 
-`update-ipsets` is a tools that downloads and analyses security IP Feeds. It can be used to update a running firewall (not specific to FireHOL - it will work with any iptables/ipsets based firewall), with the latest IP Lists. The IP Lists monitored can be used for blocking traffic, but can also influence the routing of traffic (redirect suspects to different servers, or change the certain limits on the firewall itself).
+`update-ipsets` is a tool that downloads and analyses security IP Feeds with a focus on cybercrime (no these are not IP Lists about spam). It already knows where to find 350+ IP Feeds related to attacks, abuse, malware, virus, command and control servers, etc.
+
+`update-ipsets` can be used to update a running firewall (not specific to FireHOL - it will work with any iptables/ipsets based firewall), with the latest IP Lists. The IP Lists monitored can be used for blocking traffic, but can also influence the routing of traffic (redirect suspects to different servers, or change the certain limits on the firewall itself).
 
 The site http://iplists.firehol.org, is just the "monitor" of `update-ipsets`. It is generated as static JSON and CSV files which once loaded present information about the IP Lists and the operation of `update-ipsets`.
 
