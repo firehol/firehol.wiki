@@ -1,27 +1,27 @@
-**General**
+**FireHOL installation**
+  * [[Install the whole FireHOL suite]] - An installer script to automatically install `iprange`, `firehol`, `fireqos`, `update-ipsets`, `vnetbuild`, `netdata`
+  * FireHOL [[Dependencies]]
 
+**FireQOS**
   * [[FireQOS]] manual page
   * **[[FireQOS Tutorial]]**
+
+**Link Balancer**
   * [[Link Balancer]] How-To
-
-  * [[dnsbl-ipset.sh]] generate an ipset out of your firewall logs
-
-  * [[Install the whole firehol suite]] - An installer script to automatically install `iprange`, `firehol`, `fireqos`, `update-ipsets`, `vnetbuild`, `netdata`
-
-  * FireHOL [[Dependencies]]
 
 **iptables marks**
   * [[Working with MARKs]]
 
-**ipsets**
+**firehol & ipsets**
   * [[Working with IPSETs]]
   * [[iprange: optimizing ipsets for iptables]]
+  * [[dnsbl-ipset.sh]] generate an ipset out of your firewall logs
 
-**SYNPROXY** DDoS protection
+**firehol & SYNPROXY** (DDoS mitigation)
   * [[Working with SYNPROXY]]
   * [[Working with SYNPROXY and traps]]
 
-**basic IDS** with iptables
+**firehol with basic IDS** (just with iptables)
   * [[Working with traps]]
   * [[Working with SYNPROXY and traps]]
 
