@@ -19,7 +19,7 @@ Now, it is a fully featured firewall manager for Linux, supporting even advanced
 
 ## FireQOS
 
-In 2009, FireHOL got a brother: **FireQOS**. I was really frustrated by QoS in Linux, so I spent quite some time digging and testing QoS features. At the end, FireQOS was born, which I believe is still the only effective solution in Linux to manage QoS. 
+In 2009, FireHOL got a brother: **FireQOS**. I was really frustrated by QoS in Linux, so I spent quite some time digging and testing QoS features. At the end, FireQOS was born, which I believe is still the only effective solution to manage QoS in Linux. 
 
 And I really believe **[QoS should be used on all servers too](https://github.com/firehol/netdata/wiki/You-should-install-QoS-on-all-your-servers)**.
 
