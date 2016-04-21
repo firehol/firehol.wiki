@@ -6,7 +6,7 @@ We use this wiki for blogging or as a stage for writing documentation. The offic
 
 ## What is FireHOL?
 
-I started the development of FireHOL in 2002, when I realized that my engineers were not able to consistently write effective iptables rules. It started as simple script that simplifies firewall configuration. My primary goals were:
+I started the development of FireHOL in 2002, when I realized that my engineers were not able to consistently write effective iptables rules. It started as a simple script that takes care of basic firewall configuration. My primary goals were:
 
  - a firewall should be installed on all servers, even inside the DMZ, to control the trust among the servers
  - firewall configuration should be very easy to read and understand, like plain English
