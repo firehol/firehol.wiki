@@ -1,3 +1,7 @@
+* [[Home]]
+
+---
+
 **FireHOL installation**
   * [[Install the whole FireHOL suite]] - An installer script to automatically install `iprange`, `firehol`, `fireqos`, `update-ipsets`, `vnetbuild`, `netdata`
   * FireHOL [[Dependencies]]
