@@ -2,6 +2,8 @@
 
 * **[[FireHOL Welcome Guide]]**
 
+* [[Suggested-page: Network device matching for hosts, routers and bridges]]
+
 ---
 
 **FireHOL installation**
