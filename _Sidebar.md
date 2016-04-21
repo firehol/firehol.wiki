@@ -1,6 +1,6 @@
 * [[Home]]
 
- * **[[FireHOL Welcome Guide]]**
+* **[[FireHOL Welcome Guide]]**
 
 ---
 
