@@ -23,7 +23,7 @@ In 2009, FireHOL got a brother: **FireQOS**. I was really frustrated by QoS in L
 
 And I really believe **[QoS should be used on all servers too](https://github.com/firehol/netdata/wiki/You-should-install-QoS-on-all-your-servers)**.
 
-## Update-ipsets
+## update-ipsets and iplists.firehol.org
 
 In 2015, we decided to focus on the artifacts that could allow a layer-3 firewall react to cybercrime. `update-ipsets`, `iprange` and  **http://iplists.firehol.org** was born.
 
