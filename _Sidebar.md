@@ -11,7 +11,7 @@
 **FireQOS**
   * [[FireQOS]] manual page
 
-  * **[[FireQOS Tutorial]]**
+  * **[[FireQOS Tutorial]]** - learn how to write your own `fireqos.conf`
 
   * [[FireQOS Tutorial (old)]]
 
