@@ -17,11 +17,15 @@ FireHOL has grown over the years. At its first years it was constantly among the
 
 Now, it is a fully featured firewall manager for Linux, supporting even advanced features like [DDoS mitigation](https://github.com/firehol/firehol/wiki/Working-with-SYNPROXY), [basic IDS functionality](https://github.com/firehol/firehol/wiki/Working-with-traps), etc.
 
+---
+
 ## FireQOS
 
 In 2009, FireHOL got a brother: **FireQOS**. I was really frustrated by QoS in Linux, so I spent quite some time digging and testing QoS features. At the end, FireQOS was born, which I believe is still the only effective solution to manage QoS in Linux. 
 
 And I really believe **[QoS should be used on all servers too](https://github.com/firehol/netdata/wiki/You-should-install-QoS-on-all-your-servers)**.
+
+---
 
 ## update-ipsets and http://iplists.firehol.org
 
@@ -33,6 +37,8 @@ In 2015, we decided to focus on the artifacts that could allow a layer-3 firewal
 
 The site http://iplists.firehol.org, is just the "monitor" of `update-ipsets`. It is generated as static JSON and CSV files which once loaded present information about the IP Lists and the operation of `update-ipsets`.
 
+---
+
 ## Other tools
 
 Of course, the FireHOL suite includes a few more programs, like:
@@ -43,3 +49,8 @@ Of course, the FireHOL suite includes a few more programs, like:
 
 - `vnetbuild`, a tool that manages network namespaces, without the complexity of containers
 
+---
+
+## netdata
+
+Our latest kid is **[netdata](http://netdata.firehol.org)**. A stunning real-time performance monitoring solution.
