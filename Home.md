@@ -33,4 +33,13 @@ In 2015, we decided to focus on the artifacts that could allow a layer-3 firewal
 
 The site http://iplists.firehol.org, is just the "monitor" of `update-ipsets`. It is generated as static JSON and CSV files which once loaded present information about the IP Lists and the operation of `update-ipsets`.
 
-`iprange` was needed to efficiently manage a large set of ipsets. It is blazingly fast in manipulating ipsets in many ways.
+## Other tools
+
+Of course, the FireHOL suite includes a few more programs, like:
+
+- `iprange` a tool to efficiently manage large sets of ipsets. It is blazingly fast in manipulating ipsets in many ways.
+
+- `link-balancer`, a tool that manages routing tables (with inheritance), balances routes and applies routing polices (`ip rule ...`)
+
+- `vnetbuild`, a tool that manages network namespaces, without the complexity of containers
+
