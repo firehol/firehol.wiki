@@ -19,7 +19,7 @@ Now, it is a fully featured firewall manager for Linux, supporting even advanced
 
 ## FireQOS
 
-In 2009, FireHOL got a brother: **FireQOS**. I was really frustrated by QoS in Linux, so I spent quite some time digging and testing. At the end, FireQOS was born, which I believe is still the only effective solution in Linux to manage QoS. 
+In 2009, FireHOL got a brother: **FireQOS**. I was really frustrated by QoS in Linux, so I spent quite some time digging and testing QoS features. At the end, FireQOS was born, which I believe is still the only effective solution in Linux to manage QoS. 
 
 And I really believe **[QoS should be used on all servers too](https://github.com/firehol/netdata/wiki/You-should-install-QoS-on-all-your-servers)**.
 
@@ -30,10 +30,4 @@ In 2015, we decided to focus on the artifacts that could allow a layer-3 firewal
 `update-ipsets` is a tools that downloads and analyses security IP Feeds. It can be used to update a running firewall (not specific to FireHOL - it will work with any iptables/ipsets based firewall), with the latest IP Lists. The IP Lists monitored can be used for blocking traffic, but can also influence the routing of traffic (redirect suspects to different servers, or change the certain limits on the firewall itself).
 
 `iprange` was needed to efficiently manage a large set of ipsets. It is blazingly fast in manipulating ipsets in many ways.
-
-## netdata
-
-
-
-## Install all FireHOL tools
 
