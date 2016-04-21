@@ -15,6 +15,8 @@
 
   * **[[FireQOS Tutorial]]** - learn how to write your own `fireqos.conf`
 
+  * [[FireQOS Use Scenarios]] - advanced QoS scenarios
+
   * [[FireQOS Tutorial (old)]]
 
 ---
