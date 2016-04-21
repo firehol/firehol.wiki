@@ -21,7 +21,7 @@
   * [[Working with SYNPROXY]]
   * [[Working with SYNPROXY and traps]]
 
-**basic IDS** with iptables**
+**basic IDS** with iptables
   * [[Working with traps]]
   * [[Working with SYNPROXY and traps]]
 
