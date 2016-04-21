@@ -1,5 +1,7 @@
 * [[Home]]
 
+ * **[[FireHOL Welcome Guide]]**
+
 ---
 
 **FireHOL installation**
