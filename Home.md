@@ -30,4 +30,3 @@ In 2015, we decided to focus on the artifacts that could allow a layer-3 firewal
 `update-ipsets` is a tools that downloads and analyses security IP Feeds. It can be used to update a running firewall (not specific to FireHOL - it will work with any iptables/ipsets based firewall), with the latest IP Lists. The IP Lists monitored can be used for blocking traffic, but can also influence the routing of traffic (redirect suspects to different servers, or change the certain limits on the firewall itself).
 
 `iprange` was needed to efficiently manage a large set of ipsets. It is blazingly fast in manipulating ipsets in many ways.
-
