@@ -392,4 +392,21 @@ There is however another way that allows the use of synproxy in environments whe
 
 2. Next you will need to exclude you lan IPs by adding `src not "${UNROUTABLE_IPS}"` (or any other network you know you use) to the synproxy statement.
 
+## SYNPROXY at boot
 
+It has been reported that SYNPROXY fails to work when the firewall is activated at boot. This happens because the conntrack kernel module does not accept configuration settings during its initialization.
+
+To overcome the issue, you can add this at your `/etc/rc.local` or equivalent:
+
+```sh
+# wait for conntract kernel module to be initialized
+ok=60
+while [ $ok -ne 0 ]
+do
+        ok=$(( ok - 1 ))
+        sysctl -w net/netfilter/nf_conntrack_tcp_loose=0 && ok=0
+        [ $ok -ne 0 ] && sleep 1
+done
+```
+
+The above attempt to set `net/netfilter/nf_conntrack_tcp_loose=0`, but it will retry for up to a minute if the command fails.
