@@ -409,4 +409,4 @@ do
 done
 ```
 
-The above attempt to set `net/netfilter/nf_conntrack_tcp_loose=0`, but it will retry for up to a minute if the command fails.
+The above attempts to set `net/netfilter/nf_conntrack_tcp_loose=0`, and it will retry for up to a minute while it fails to do so.
