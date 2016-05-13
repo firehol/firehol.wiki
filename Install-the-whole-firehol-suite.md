@@ -1,10 +1,20 @@
 This is the script you will need to install the latest versions of `firehol` (all tools: `firehol`, `fireqos`, `update-ipsets`, `link-balancer`, `vnetbuild`), `iprange` and `netdata`, on any Linux system.
 
-You have to have a basic build environment in place. To achieve that please use the package manager of your distribution to install the following packages (the command line is good for debian like distros, including ubuntu):
+You have to have a basic build environment in place. To achieve that please use the package manager of your distribution to install the following packages:
 
+### Debian / Ubuntu
+
+```sh
+apt-get install zlib1g-dev uuid-dev gcc make git autoconf autogen automake pkg-config traceroute ipset curl nodejs zip unzip jq ulogd
 ```
-apt-get install zlib1g-dev gcc make git autoconf autogen automake pkg-config traceroute ipset curl nodejs zip unzip jq ulogd
+
+### Centos / Fedora / Redhat
+
+```sh
+yum install zlib-devel uuid-devel gcc make git autoconf autogen automake pkgconfig traceroute ipset curl nodejs zip unzip jq ulogd
 ```
+
+---
 
 Once you have the above installed, use this to install the whole firehol suite:
 
