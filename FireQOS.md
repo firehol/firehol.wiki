@@ -228,7 +228,7 @@ interface eth0 lan rate 1Gbit
 interface eth0 lan output rate 1Gbit ethernet
 
    class lan
-      match dst 192.168.0.0/24 # <<< LAN traffic
+      match src 192.168.0.0/24 # <<< LAN traffic
 
    class group adsl rate 10Mbit ceil 10Mbit adsl remote pppoe-llc # <<< hardware emulation
       match all # <<< send all other traffic to this group
