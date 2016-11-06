@@ -1,21 +1,24 @@
 # Link Balancer
 
-**Link Balancer** is a program to help you manage multiple internet connections, or in-general multiple connections between any two points (for example you can use **Link Balancer** to balance a dual-path VPN between two offices).
+**Link Balancer** is a program to help you manage multiple internet connections, or in-general multiple connections between any two points (for example you can use **Link Balancer** to balance a dual-path VPN between two offices) and apply policy based routing.
 
 **Link Balancer** has 4 key functions:
 
 1. It can check all your gateways, if they are alive.
- You can even write your own checks for your gateways.
- **Link Balancer** can continuously monitor them and react to failures.
+
+  You can even write your own checks for your gateways.
+  **Link Balancer** can continuously monitor them and react to failures.
 
 2. It can set multiple default gateways that will be used in a round-robin fashion.
- **Link Balancer** can configure your routing tables to achieve optimal balancing of all your upstream providers, or balance multiple VPN links.
+
+  **Link Balancer** can configure your routing tables to achieve optimal balancing of all your upstream providers, or balance multiple VPN links.
 
 3. It can manage your routing tables.
- **Link Balancer** will copy routing tables and apply all changes incrementally, after comparing routing tables line by line.
+
+  **Link Balancer** will copy routing tables and apply all changes incrementally, after comparing routing tables line by line.
  
 4. It can apply policy based routing rules.
- **Link Balancer** can configure policy based routing rules, allowing you to configure routes based both on source and destination IPs, on marks, tos, etc.
+  **Link Balancer** can configure policy based routing rules, allowing you to configure routes based both on source and destination IPs, on marks, tos, etc.
 
 For example, the following can all be handled by **Link Balancer**:
 
