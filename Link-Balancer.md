@@ -9,7 +9,7 @@
   You can even write your own checks for your gateways.
   **Link Balancer** can continuously monitor them and react to failures.
 
-2. It can set multiple default gateways that will be used in a round-robin fashion.
+2. It can set multiple default gateways that will be used in a weighted round-robin fashion.
 
   **Link Balancer** can configure your routing tables to achieve optimal balancing of all your upstream providers, or balance multiple VPN links.
 
@@ -18,6 +18,7 @@
   **Link Balancer** will copy routing tables and apply all changes incrementally, after comparing routing tables line by line.
  
 4. It can apply policy based routing rules.
+
   **Link Balancer** can configure policy based routing rules, allowing you to configure routes based both on source and destination IPs, on marks, tos, etc.
 
 For example, the following can all be handled by **Link Balancer**:
