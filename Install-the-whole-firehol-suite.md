@@ -21,7 +21,7 @@ LC_ALL=C
 
 # you need to install a basic build environment
 # this is for ubuntu, change it according to your needs for other systems
-# apt-get install zlib1g-dev gcc make git autoconf autogen automake pkg-config traceroute ipset curl nodejs || exit 1
+# apt-get install zlib1g-dev uuid-dev libmnl-dev gcc make git autoconf autogen automake pkg-config traceroute ipset curl nodejs zip unzip jq ulogd autoconf-archive || exit 1
 
 for x in iprange firehol netdata
 do
