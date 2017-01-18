@@ -270,7 +270,7 @@ FIREHOL_SYNPROXY_EXCLUDE_OWNER=1
 # Put this ABOVE your dnats and redirects
 synproxy4 in,pass \
 	inface "${PUBLIC_DEVS}" \
-	src not "${UNROUTABLE_IPS}" dst not "${UNROUTABLE_IPS}"
+	src not "${UNROUTABLE_IPS}" dst not "${UNROUTABLE_IPS}" \
 	dport "${TRAP_PORTS}" action SYN_TRAP_AND_${TRAP_ACTION}
 ```
 
