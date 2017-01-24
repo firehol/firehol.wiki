@@ -35,31 +35,23 @@ All instructions assume that you can edit `/etc/firehol/fireqos.conf`. This is t
 
 #### PREPARATION: Download or Update FireQOS
 
-Go to the directory you want to download FireQOS and run:
+You can install the latest versions of all FireHOL tools (iprange, firehol, fireqos, update-ipsets, vnbuild, link-balancer, netdata), using [this script](https://github.com/firehol/netdata-demo-site/blob/master/install-all-firehol.sh).
+
+You can install them with this:
 
 ```sh
-git clone https://github.com/ktsaou/firehol.git firehol.git
-cd firehol.git
-git checkout origin/master
+curl 'https://raw.githubusercontent.com/firehol/netdata-demo-site/master/install-all-firehol.sh' >install-all-firehol.sh
+bash ./install-all-firehol.sh
 ```
 
-If you already have done this, you can update it any time with this:
+After this, you will have the `fireqos` command in your system path.
 
 ```sh
-cd firehol.git
-git checkout origin/master
-git pull origin master
-```
-
-Now you have fireqos.in and firehol.in the in the `sbin` directory.
-Run FireQOS with `sudo ./sbin/fireqos.in` (without any config or arguments - it will just print some info):
-
-```sh
-# sudo ./sbin/fireqos.in
+# sudo fireqos
 FireQOS v1.0 DEVELOPMENT
 (C) 2013 Costa Tsaousis, GPL
 
-./sbin/fireqos.in start|stop|status <name>
+fireqos start|stop|status <name>
 
         start   activates traffic shapping rules
                 according to rules given in /etc/firehol/fireqos.conf
@@ -167,10 +159,10 @@ If you also found the MTU, just append `mtu XXXX` to the LINKTYPE variable.
 
 ---
 
-Now we are ready for our first run. Without giving anything else, lets run it with `sudo ./sbin/fireqos.in start`:
+Now we are ready for our first run. Without giving anything else, lets run it with `sudo fireqos start`:
 
 ```sh
-# sudo ./sbin/fireqos.in start
+# sudo fireqos start
 FireQOS v1.0 DEVELOPMENT
 (C) 2013 Costa Tsaousis, GPL
 
@@ -187,10 +179,10 @@ bye...
 
 Applied! As you can see, FireQOS found the MTU. It also added by itself the `default` class. The `default` class is the one that gets all traffic we leave unclassified. We will discuss classification in detail later.
 
-Let's now see the traffic we are sending with `sudo ./sbin/fireqos.in status world-out`. We expect to see just one class, the `default`, having all the traffic we are sending out.
+Let's now see the traffic we are sending with `sudo fireqos status world-out`. We expect to see just one class, the `default`, having all the traffic we are sending out.
 
 ```sh
-# sudo ./sbin/fireqos.in status world-out
+# sudo fireqos status world-out
 Password:
 FireQOS v1.0 DEVELOPMENT
 (C) 2013 Costa Tsaousis, GPL
@@ -230,7 +222,7 @@ You may notice that a few lines exceed the 800kbit rate I specified. Don't worry
 
 The output you will get from FireQOS status mode is colorful. Yellow numbers indicate that the class has some backlog of packets (at least one packet). A red background indicates that the class dropped one or more packets. All these are recalculated for every row printed. 
 
-You can also check the incoming direction my running `sudo ./sbin/fireqos.in status world-in`.
+You can also check the incoming direction my running `sudo fireqos status world-in`.
 
 > At this point we have just the proper interfaces set up, without any shaping, without any traffic classification. This is pretty much the same with no traffic control applied. In reality though we are a little bit better - FireQOS uses `fq_codel` (if available, `sfq` otherwise) by default for all classes, including the `default`. Since all traffic ends up in the `default` class, this qdisc tries to be balance the bandwidth between the sockets, so even with this minimal configuration, our traffic is distributed with some fairness among all sockets. `fq_codel` is even smarter to favor new sockets over the older ones so that surfing for example will be snappier even when big downloads are in place.
 
@@ -287,7 +279,7 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE
 Lets apply this. Again, using this config we will not disrupt the traffic. We expect to see all classes configured, but all the traffic will again be running through the default class.
 
 ```sh
-# sudo ./sbin/fireqos.in start
+# sudo fireqos start
 FireQOS v1.0 DEVELOPMENT
 (C) 2013 Costa Tsaousis, GPL
 
@@ -319,7 +311,7 @@ FireQOS added the `default` class again.
 Let's now see what is happening to traffic:
 
 ```sh
-# sudo ./sbin/fireqos.in status world-out
+# sudo fireqos status world-out
 FireQOS v1.0 DEVELOPMENT
 (C) 2013 Costa Tsaousis, GPL
 
@@ -435,7 +427,7 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE balanced
 Apply it (it will not disrupt the traffic):
 
 ```sh
-# sudo ./sbin/fireqos.in start
+# sudo fireqos start
 FireQOS v1.0 DEVELOPMENT
 (C) 2013 Costa Tsaousis, GPL
 
@@ -468,7 +460,7 @@ Applied! FireQOS gave `prio 4` to all classes as it was asked to, by the `balanc
 Lets now see the traffic:
 
 ```sh
-# sudo ./sbin/fireqos.in status world-out
+# sudo fireqos status world-out
 FireQOS v1.0 DEVELOPMENT
 (C) 2013 Costa Tsaousis, GPL
 
@@ -736,7 +728,7 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE balanced
 Lets activate it. All traffic should now be classified in classes, but no shaping will occur for any class. We do not expect to disrupt the current traffic. Running this will just allow us to see the traffic we have assigned in every class. Traffic will still be competing with each other, much like it is done without traffic control in place.
 
 ```sh
-# sudo ./sbin/fireqos.in start
+# sudo fireqos start
 FireQOS v1.0 DEVELOPMENT
 (C) 2013 Costa Tsaousis, GPL
 
@@ -768,7 +760,7 @@ bye...
 Lets now see the traffic:
 
 ```sh
-# sudo ./sbin/fireqos.in status world-out
+# sudo fireqos status world-out
 FireQOS v1.0 DEVELOPMENT
 (C) 2013 Costa Tsaousis, GPL
 
@@ -804,7 +796,7 @@ Nice. This was the `output` interface.
 Lets check the `input` too:
 
 ```sh
-# sudo ./sbin/fireqos.in status world-in
+# sudo fireqos status world-in
 FireQOS v1.0 DEVELOPMENT
 (C) 2013 Costa Tsaousis, GPL
 
@@ -1031,7 +1023,7 @@ interface $DEVICE world-out output rate $OUTPUT_SPEED $LINKTYPE # <<< removed ba
 Apply it:
 
 ```sh
-# sudo ./sbin/fireqos.in start
+# sudo fireqos start
 FireQOS v1.0 DEVELOPMENT
 (C) 2013 Costa Tsaousis, GPL
 
@@ -1063,7 +1055,7 @@ bye...
 Lets test it with an ADSL speed tester, first the `input` interface:
 
 ```sh
-# sudo ./sbin/fireqos.in status world-in
+# sudo fireqos status world-in
 FireQOS v1.0 DEVELOPMENT
 (C) 2013 Costa Tsaousis, GPL
 
@@ -1103,7 +1095,7 @@ Remember, if you want traffic to be shaped faster in the inbound direction, use 
 Lets see the `output`:
 
 ```sh
-# sudo ./sbin/fireqos.in status world-out
+# sudo fireqos status world-out
 FireQOS v1.0 DEVELOPMENT
 (C) 2013 Costa Tsaousis, GPL
 
