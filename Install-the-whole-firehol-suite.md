@@ -12,7 +12,7 @@ yum install zlib-devel libuuid-devel libmnl-devel gcc make git autoconf autogen 
 
 ---
 
-Once you have the above installed, save this to a file (e.g. `install-all-firehol.sh`) and run it (e.g. `bash install-all-firehol.sh`) to install the whole firehol suite ([click here to download it](https://raw.githubusercontent.com/firehol/netdata-demo-site/master/install-all-firehol.sh):
+Once you have the above installed, save this to a file (e.g. `install-all-firehol.sh`) and run it (e.g. `bash install-all-firehol.sh`) to install the whole firehol suite ([click here to download it](https://raw.githubusercontent.com/firehol/netdata-demo-site/master/install-all-firehol.sh)):
 
 ```sh
 #!/bin/bash
