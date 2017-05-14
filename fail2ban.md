@@ -13,9 +13,11 @@ package (this link is for the x86_64 platform)</a> that works.
 (2) We installed the Ubuntu 16.04 fail2ban package.
 
 (3) We created a new fail2ban so-called "action" module,
-/etc/fail2ban/action.d/firehol.conf, to allow it to tweak the
-"fail2ban" ipset via a script which on our machines lives at
-/usr/local/ch-tools3/fail2banTweakFireholBlacklist:
+/etc/fail2ban/action.d/firehol.conf (shown directly below).  
+It tells fail2ban what to do in order to tweak the ipset 
+called "fail2ban".  (As you can see below, the ipset can 
+be tweaked by calling a script which, on our machines, 
+lives at /usr/local/ch-tools3/fail2banTweakFireholBlacklist.)
 
 <pre>
 # Fail2Ban configuration file
@@ -70,14 +72,14 @@ actionunban = /usr/local/ch-tools3/fail2banTweakFireholBlacklist r &lt;ip>
 </pre>
 
 Below is the source code of the fail2banTweakFireholBlacklist script
-to be called by the above "action" module,
-/usr/local/ch-tools3/fail2banTweakFireholBlacklist.  (Note: Under
+that is called by the above "action" module.  (Note: Under
 Ubuntu, setuid scripts must be encapsulated in setuid C programs as
 shown below.  We didn't test the script without the setuid feature,
 which we felt was needed because we are expecting to call the same
 script from within other tools, such as Apache 2.4, that, unlike
-fail2ban, are never run as root.) Here is the source code for
-/usr/local/ch-tools3/fail2banTweakFireholBlacklist.c :
+fail2ban, are never run as root.  If that's not a requirement 
+for you, then you don't need a setuid script, and you can 
+call ipset directly in the action module.)
 
 <pre>
 #include &lt;stdio.h>
