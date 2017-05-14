@@ -207,21 +207,23 @@ Fail2ban's database of "found" and banned IPs,
 /var/lib/fail2ban/fail2ban.sqlite3, is persistent, while ipsets are
 ephemeral.  The telltale symptom was that in /var/log/fail2ban.log, we
 saw IPs being encountered that fail2ban considered already banned.
-In fact they were no longer banned, and fail2ban was
-encountering them because the ipset in which they had been originally entered had
-been replaced by an empty one at reboot time.  We adopted a crude but
-effective solution, which was to delete fail2ban's persistent database
-file at boot time by adding 
+
+Fail2ban was
+encountering these already-banned IPs because the ipset in which they 
+had been originally entered had
+been replaced by an empty one at reboot time -- thus unbanning all 
+IPs -- while fail2ban's persistent database continued to exhibit 
+them as banned.  Our solution was to delete fail2ban's database
+file at boot time by adding ...
 
 <pre>
 rm -f /var/lib/fail2ban/fail2ban.sqlite3 ## purge the fail2ban database
 </pre>
 
-...to /etc/rc.local.  Shortly thereafter, fail2ban automatically
-creates the database anew when it starts, and thus the ipset and the
-database start out empty (and therefore are synchronized) at each
+...to /etc/rc.local.  Shortly thereafter in the boot process, fail2ban automatically
+creates a new empty database for itself, and thus the ipset and the
+database start out empty after each
 reboot.  There must be a better way to do this -- one that would
 permit the contents of fail2ban's persistent database to remain
-effective across reboots, as it is designed to do.  But this method
-works, and it probably doesn't make much difference to our systems
-because they usually run for many days without rebooting.
+effective across reboots, as it is designed to do.  On the other hand, this simple method
+works, and it probably doesn't make much difference if reboots are infrequent.
