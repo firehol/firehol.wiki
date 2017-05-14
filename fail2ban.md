@@ -8,7 +8,7 @@ firehol.  Therefore we installed version 3.1.1.  We built it from
 <a href="https://github.com/firehol/firehol.git">source</a>, but
 Debian has <a
 href="https://packages.debian.org/stretch/all/firehol/download">a
-package</a> that should work.
+package (this link is for the x86_64 platform)</a> that works.
 
 (2) We installed the Ubuntu 16.04 fail2ban package.
 
