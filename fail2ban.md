@@ -226,4 +226,4 @@ database start out empty after each
 reboot.  There must be a better way to do this -- one that would
 permit the contents of fail2ban's persistent database to remain
 effective across reboots, as it is designed to do.  On the other hand, this simple method
-works, and it probably doesn't make much difference if reboots are infrequent.
+works, and if reboots are infrequent, the loss of banned-IP state probably doesn't make much difference.
