@@ -1,4 +1,4 @@
-Please make sure you have read the [FireQOS tutorial](https://github.com/ktsaou/firehol/wiki/FireQOS-Tutorial). It will help you understand better what is explained in this page.
+Please make sure you have read the [FireQOS tutorial](https://github.com/firehol/firehol/wiki/FireQOS-Tutorial). It will help you understand better what is explained in this page.
 
 ## Sharing the same internet link across multiple organizations
 
