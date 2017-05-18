@@ -215,8 +215,7 @@ been replaced by an empty one at reboot time -- thus unbanning all
 IPs -- while fail2ban's persistent database continued to exhibit 
 them as banned.  
 
-The problem is easily remedied by making fail2ban's database ephemeral.  
-We make it maintain its database in memory rather than in an sqlite database by tweaking /etc/fail2ban/fail2ban.conf, changing:
+The problem is easily remedied by maintaining fail2ban's database in memory, changing:
 
 <pre>
 dbfile = /var/lib/fail2ban/fail2ban.sqlite3
@@ -228,4 +227,4 @@ to:
 dbfile = :memory:
 </pre>
 
-If reboots are infrequent, the loss of banned-IP state probably doesn't make much difference.
+If reboots are infrequent, the loss of banned-IP state at reboot time probably doesn't make much difference.
