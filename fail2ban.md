@@ -213,17 +213,19 @@ encountering these already-banned IPs because the ipset in which they
 had been originally entered had
 been replaced by an empty one at reboot time -- thus unbanning all 
 IPs -- while fail2ban's persistent database continued to exhibit 
-them as banned.  Our solution was to delete fail2ban's database
-file at boot time by adding ...
+them as banned.  
+
+The problem is easily remedied by making fail2ban's database ephemeral.  
+We make it maintain its database in memory rather than in an sqlite database by tweaking /etc/fail2ban/fail2ban.conf, changing:
 
 <pre>
-rm -f /var/lib/fail2ban/fail2ban.sqlite3 ## purge the fail2ban database
+dbfile = /var/lib/fail2ban/fail2ban.sqlite3
 </pre>
 
-...to /etc/rc.local.  Shortly thereafter in the boot process, fail2ban automatically
-creates a new empty database for itself, and thus the ipset and the
-database start out empty after each
-reboot.  There must be a better way to do this -- one that would
-permit the contents of fail2ban's persistent database to remain
-effective across reboots, as it is designed to do.  On the other hand, this simple method
-works, and if reboots are infrequent, the loss of banned-IP state probably doesn't make much difference.
+to:
+
+<pre>
+dbfile = :memory:
+</pre>
+
+If reboots are infrequent, the loss of banned-IP state probably doesn't make much difference.
