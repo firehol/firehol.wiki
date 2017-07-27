@@ -3,7 +3,7 @@
 ## Background
 MARKs allow marking traffic with an ID, so that the marked packets will carry a label or tag.
 
-One packets have been marked, the marking can be used to take decisions based on it:
+Once packets have been marked, the marking can be used to take decisions based on it:
 
 - Allow or deny access (in firehol)
 - classify packets for traffic shaping (in fireqos)
