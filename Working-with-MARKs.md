@@ -29,25 +29,25 @@ What are these options:
 
 1. Each mark type has a **minimum** and a **maximum** value.
 
- Although MARKs are 32 bit numbers (0 to 4294967295), when we bitmask them we actually use a few of these bits for each mark type. We allocate a certain number of bits dedicated to each mark type.
+  Although MARKs are 32 bit numbers (0 to 4294967295), when we bitmask them we actually use a few of these bits for each mark type. We allocate a certain number of bits dedicated to each mark type.
 
- For example, for our 4 mark types A, B, C, D we could use 8 bits for each. This means each mark type will get a value from 0 to 255 and all 32 bits will be used. Or we could use 8 bits for A, B (values 0 - 255) and 4 bits for C and D (values 0 - 15). Or 10 bits for A (values 0 - 1023), 6 bits for B (values 0 - 63), 5 bits for C (values 0 - 31) and just 1 bit for D (values 0 - 1).
+  For example, for our 4 mark types A, B, C, D we could use 8 bits for each. This means each mark type will get a value from 0 to 255 and all 32 bits will be used. Or we could use 8 bits for A, B (values 0 - 255) and 4 bits for C and D (values 0 - 15). Or 10 bits for A (values 0 - 1023), 6 bits for B (values 0 - 63), 5 bits for C (values 0 - 31) and just 1 bit for D (values 0 - 1).
 
- When you define mark types in FireHOL you don't need to care about the bits used. You just say the number of values a mark type should have and FireHOL will make all the calculations. If you overflow the 32 bits, FireHOL will give you an error. The only thing to remember is that the possible values of each mark type should be a power of 2 (2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, etc.)
+  When you define mark types in FireHOL you don't need to care about the bits used. You just say the number of values a mark type should have and FireHOL will make all the calculations. If you overflow the 32 bits, FireHOL will give you an error. The only thing to remember is that the possible values of each mark type should be a power of 2 (2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, etc.)
 
 2. Each mark can be configured as **temporary** or **permanent**
 
- **permanent** saves this mark type to the connection tracker (CONNMARK), so that all packets related to the marked one, will automatically get the mark.
+  **permanent** saves this mark type to the connection tracker (CONNMARK), so that all packets related to the marked one, will automatically get the mark.
 
- **temporary** does not save this mark type to the connection tracker.
+  **temporary** does not save this mark type to the connection tracker.
 
 3. Each mark can be configured to be **stateless** or **stateful**
 
- This option controls which packets get marked by the `mark` helper.
+  This option controls which packets get marked by the `mark` helper.
 
- **stateless** will simply mark the packets the optional rule parameters of the `mark` helper match.
+  **stateless** will simply mark the all packets the optional rule parameters of the `mark` helper match.
 
- **stateful** will only mark the NEW packets of each connection that is matched by the `mark` helper optional rule parameters.
+  **stateful** will only mark the NEW packets of each connection that is matched by the `mark` helper optional rule parameters.
 
 **stateful/stateless** and **permanent/temporary** interact with each other. We will discuss this in detail at [Defining Mark Options](#defining-mark-options).
 
@@ -84,7 +84,7 @@ markdef qos 16
 markdef ipsec 2 classic
 ```
 
-### How match packets with specific marks
+### How to match packets with specific marks
 
 #### FireHOL
 
