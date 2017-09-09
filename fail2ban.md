@@ -11,7 +11,7 @@ To avoid problems with two independent processes (FireHOL and fail2ban) using th
 
     IPTABLES_CMD="/sbin/iptables -w"
 ---
-Another solution:
+Another solution (original solution on this wiki page):
 
 This Linux-based solution is tested under Ubuntu 16.04.  In it,
 fail2ban's banning and unbanning actions tweak an ipset named
