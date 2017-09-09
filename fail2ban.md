@@ -1,7 +1,7 @@
 For using fail2ban together with FireHOL, if you have a recent version of fail2ban, modify the jail.local file as follows:
 
-[DEFAULT]
-banaction = iptables-ipset-proto6-allports
+    [DEFAULT]
+   banaction = iptables-ipset-proto6-allports
 
 fail2ban then creates and manages its own ipsets (named f2b-xxxx), simply avoid using these ipset names so there is no interference with FireHOL.
 
