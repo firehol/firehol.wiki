@@ -7,6 +7,10 @@ fail2ban then creates and manages its own ipsets (named f2b-xxxx), simply avoid 
 
 This solution was tested with CentOS 7.3 and fail2ban 0.9.6 .
 
+To avoid problems with two independent processes (FireHOL and fail2ban) using the iptables command, a recent version of iptables should be used and the -w (Wait) switch should be given. fail2ban already does this by default, for FireHOL it might be necessary to add the following line to /etc/firehol/firehol-defaults.conf (adapt the iptables path according to your distro):
+
+    IPTABLES_CMD="/sbin/iptables -w"
+
 Original solution:
 
 This Linux-based solution is tested under Ubuntu 16.04.  In it,
