@@ -1,3 +1,14 @@
+For using fail2ban together with FireHOL, if you have a recent version of fail2ban, modify the jail.local file as follows:
+
+[DEFAULT]
+banaction = iptables-ipset-proto6-allports
+
+fail2ban then creates and manages its own ipsets (named f2b-xxxx), simply avoid using these ipset names so there is no interference with FireHOL.
+
+This solution was tested with CentOS 7.3 and fail2ban 0.9.6 .
+
+Original solution:
+
 This Linux-based solution is tested under Ubuntu 16.04.  In it,
 fail2ban's banning and unbanning actions tweak an ipset named
 "fail2ban" used by firehol as a blacklist.
