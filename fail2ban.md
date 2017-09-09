@@ -3,7 +3,7 @@ For using fail2ban together with FireHOL, if you have a recent version of fail2b
     [DEFAULT]
     banaction = iptables-ipset-proto6-allports
 
-fail2ban then creates and manages its own ipsets (named f2b-xxxx). Avoid using ipset names within your own scripts starting with f2b- to avoid naming conflicts.
+fail2ban then creates and manages its own ipsets (named f2b-xxxx). Don't use ipset names within your own scripts starting with f2b- to avoid naming conflicts.
 
 This solution was tested with CentOS 7.3 and fail2ban 0.9.6 .
 
