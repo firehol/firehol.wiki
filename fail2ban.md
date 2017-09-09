@@ -10,8 +10,8 @@ This solution was tested with CentOS 7.3 and fail2ban 0.9.6 .
 To avoid problems with two independent processes (FireHOL and fail2ban) using the iptables command, a recent version of iptables (>= 1.4.20) with the -w switch should be used (stock CentOS 7 is ok, CentOS 6 unfortunately not). fail2ban already does this by default on CentOS 7, for FireHOL it might be necessary to add the following line to /etc/firehol/firehol-defaults.conf (adapt the iptables path according to your distro):
 
     IPTABLES_CMD="/sbin/iptables -w"
-
-Original solution:
+---
+Another solution:
 
 This Linux-based solution is tested under Ubuntu 16.04.  In it,
 fail2ban's banning and unbanning actions tweak an ipset named
