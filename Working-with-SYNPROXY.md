@@ -399,7 +399,7 @@ It has been reported that SYNPROXY fails to work when the firewall is activated 
 To overcome the issue, you can add this at your `/etc/rc.local` or equivalent:
 
 ```sh
-# wait for conntract kernel module to be initialized
+# wait for conntrack kernel module to be initialized
 ok=60
 while [ $ok -ne 0 ]
 do
