@@ -10,7 +10,7 @@ To avoid problems with two independent processes (FireHOL and fail2ban) using th
 
 To ensure that fail2ban reinserts its iptables rules **after** restarting FireHOL, there are 2 solutions:
 
- - Using ` postprocess2` (requires firehol 3.1.6+): add the following line to the end of your firehol.conf script `    postprocess2 -warn /bin/fail2ban-client reload || return 1` (double-check that this is the correct path for ` fail2ban-client` as it will fail silently, and your fail2ban rules would not be applied)
+ - Using ` postprocess2` (requires firehol 3.1.6+): add the following line to the end of your firehol.conf script `    postprocess2 -warn /bin/fail2ban-client restart || return 1` (double-check that this is the correct path for ` fail2ban-client` as it will fail silently, and your fail2ban rules would not be applied)
  - Using a systemd override file for the fail2ban service (this is the recommended method if you use a systemd-based distribution): create ` /etc/systemd/system/fail2ban.service.d/override.conf` (or do `systemctl edit fail2ban`) with the following contents, then run `systemctl daemon-reload` to load the unit file override. This change ensures that fail2ban rules are properly deleted _before_ restarting firehol, and correctly applied _after_ firehol has finished starting up.
 
 ```ini
