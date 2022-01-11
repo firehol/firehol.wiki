@@ -10,7 +10,7 @@ update-alternatives --set ip6tables /usr/sbin/ip6tables-legacy
 apt-get install firehol firehol-tools
 ```
 
-The configure settings as per https://firehol.org/documentation/#firehol.
+Then configure settings as per https://firehol.org/documentation/#firehol.
 
 # references
 
