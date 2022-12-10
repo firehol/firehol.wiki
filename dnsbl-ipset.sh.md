@@ -23,7 +23,7 @@ To solve this problem you will go through a series of steps:
 
 1. You will examine if the attackers are using just a few IPs. You will be disappointed when you will realize that each of the fake posts was submitted from an IP that has been used just once today and once yesterday. So you cannot use the rate of requests per IP to detect them.
 
-2. Next, you will search for available blocklists on the net, hopping that these blocklists will match the attackers IPs. You will use FireHOL's [update-ipsets.sh](https://github.com/ktsaou/firehol/blob/master/contrib/update-ipsets.sh) to activate most or all [supported ipsets](https://github.com/ktsaou/blocklist-ipsets). You will be disappointed again, when you will realize that these blocklists managed to stop only 50% to 80% percent of the attack.
+2. Next, you will search for available blocklists on the net, hoping that these blocklists will match the attackers IPs. You will use FireHOL's [update-ipsets.sh](https://github.com/ktsaou/firehol/blob/master/contrib/update-ipsets.sh) to activate most or all [supported ipsets](https://github.com/ktsaou/blocklist-ipsets). You will be disappointed again, when you will realize that these blocklists managed to stop only 50% to 80% percent of the attack.
 
 What is next?
 
